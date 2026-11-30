@@ -1,8 +1,8 @@
 ==============================================================================
 AI-PLATFORM-REVIEWERS AUTHOR-PATCH LISTING (raw author %an, no aliasing)
-Source: github.com/mozilla-firefox/firefox   Paths: toolkit/components/ml, toolkit/components/pageextractor, toolkit/components/aboutinference, dom/onnx, third_party/llama.cpp, config/external/mozinference, browser/components/aiwindow/services   Since: 2026-05-27T21:09:03Z
+Source: github.com/mozilla-firefox/firefox   Paths: toolkit/components/ml, toolkit/components/pageextractor, toolkit/components/aboutinference, dom/onnx, third_party/llama.cpp, config/external/mozinference, browser/components/aiwindow/services   Since: 2026-06-03T19:00:26Z
 Excluded paths: (none)
-Authors: 47    Patches: 368    (Lando-format / Lando-author / merge / Revert commits already excluded)
+Authors: 44    Patches: 365    (Lando-format / Lando-author / merge / Revert commits already excluded)
 ==============================================================================
 
 Known aliases (applied in HTML report, NOT below):
@@ -11,7 +11,7 @@ Known aliases (applied in HTML report, NOT below):
 
 ==============================================================================
 
-[ 1] Valentin Pollet  —  92 patch(es)
+[ 1] Valentin Pollet  —  90 patch(es)
     ----------------------------------------------------------------------
       2026-11-21  6bffd2642e40  Bug 2082976 - Part 2: Add the memories on-device experiment to about:inference. r=gregtatum,fluent-reviewers,ai-platform-reviewers,flod
       2026-11-21  0ba89550b33f  Bug 2092325 - Size the llama.cpp context per generation. r=gregtatum,webidl,ai-platform-reviewers,yjamora,smaug
@@ -103,11 +103,12 @@ Known aliases (applied in HTML report, NOT below):
       2026-06-26  7ddd98990262  Bug 2043658 - Update llama.cpp to 74ade527 - Run mach vendor r=padenot
       2026-06-26  72284c652553  Bug 2043658 - Update llama.cpp to 74ade527 - Vendoring fixes r=jbowser,padenot
       2026-06-18  f3c135230eec  Bug 2015887 - Added missing fclose on exit of LlamaRunner::OnMetadataReceived r=jbowser,ai-platform-reviewers
-      2026-05-27  8e83a98b7f9d  Bug 2024445 - Changed MetadataCallback reference to its LlamaRunner to a weak pointer. r=gregtatum,ai-platform-reviewers,padenot
-      2026-05-27  dc0d8bbc54b0  Bug 2041340 - Fixed condition in LlamaGenerateTask::IsActive r=gregtatum,ai-platform-reviewers
 
-[ 2] Greg Tatum  —  82 patch(es)
+[ 2] Greg Tatum  —  85 patch(es)
     ----------------------------------------------------------------------
+      2026-11-25  d0004a6d12b3  Bug 2054218 - Add the AI driver binding layer for driving PageExtractor r=nordzilla,ai-platform-reviewers
+      2026-11-24  f7ac7e3d56d5  Bug 2054218 - Add the AI driver binding layer for driving PageExtractor r=nordzilla,ai-platform-reviewers
+      2026-11-23  e6369b23f30f  Bug 2054218 - Add the AI driver binding layer for driving PageExtractor r=nordzilla,ai-platform-reviewers
       2026-11-18  d93b4011d1f1  Bug 2012843 - Make OPFS use the system global's `storage` instead of a window's r=nordzilla,ai-platform-reviewers
       2026-11-18  1a6ef5b09779  Bug 2012843 - Add tests for parseUrl, getOwnerIcon, legacy migrations, and per-call hub overrides r=nordzilla,ai-platform-reviewers
       2026-11-18  920b8ba3b48f  Bug 2012843 - Repair stale entries from previous correctness bugs r=nordzilla,ai-platform-reviewers
@@ -265,8 +266,9 @@ Known aliases (applied in HTML report, NOT below):
       2026-06-15  d1477c436ae3  Bug 2030307 - Add browser_security_get_open_tabs.js security test r=gregtatum,ai-platform-reviewers,mlucks
       2026-06-08  1e0ac6f1c01a  Bug 2044189 - Route toolkit/ml telemetry notification_emails to firefox-ai-and-ml@mozilla.com r=ai-platform-reviewers,jbowser
 
-[ 5] Joe Bowser  —  20 patch(es)
+[ 5] Joe Bowser  —  21 patch(es)
     ----------------------------------------------------------------------
+      2026-11-24  b1aa4a0df09c  Bug 2095319 - Match transformers.js WordPiece normalization in vendored llama.cpp. r=valentinp,ai-platform-reviewers
       2026-11-20  470013defd94  Bug 2062441 - Make the semantic history search perftest fail when it measures nothing. r=ai-platform-reviewers,perftest-reviewers,thasan,aglavic
       2026-09-24  f342dc69d5bf  Bug 2066288 - Add a test that the next run waits for a cancelled generation r=ai-platform-reviewers,valentinp
       2026-09-24  902bc3e1d007  Bug 2066288 - End the run when a runWithGenerator consumer abandons the generator r=ai-platform-reviewers,valentinp
@@ -288,21 +290,7 @@ Known aliases (applied in HTML report, NOT below):
       2026-06-04  ff2569a4a447  Bug 2012177 - Add a "best-onnx" backend that chooses between onnx-native and wasm onnx r=tabbrowser-reviewers,ai-platform-reviewers,thasan,sthompson
       2026-06-04  7e024107d83e  Bug 2005365 - Collect inference metrics in the llama.cpp pipeline. r=thasan,ai-platform-reviewers
 
-[ 6] Rolf Rando  —  11 patch(es)
-    ----------------------------------------------------------------------
-      2026-09-02  a4ae60a8bf54  Bug 2066218 - Update autofill models, introduce smoke tests to check for regressions r=perftest-reviewers,credential-management-reviewers,ai-platform-reviewers,dimi,aglavic,valentinp
-      2026-08-22  d1744f6b82a7  Bug 2061823 - Add config for two head model r=NeilDeakin,perftest-reviewers,credential-management-reviewers,ai-platform-reviewers,nordzilla,sparky
-      2026-08-17  8546fa5ba0aa  Bug 2058723 - AITab generation code r=Mardak,ai-platform-reviewers,fluent-reviewers,flod,thasan
-      2026-08-13  18b914c18186  Bug 2058723 - AITab generation code r=Mardak,ai-platform-reviewers,fluent-reviewers,flod,thasan
-      2026-08-12  70fa6f817947  Bug 2054515 - add french contextual embedding support r=places-reviewers,ai-platform-reviewers,thasan,Standard8,yjamora
-      2026-07-28  50e2f3f40d99  Bug 2055930 - New engine architecture for Form Autofill model r=valentinp,credential-management-reviewers,ai-platform-reviewers,NeilDeakin,perftest-reviewers,dimi,mozperftest-reviewers,sparky,nordzilla
-      2026-07-07  fee77384a34f  Bug 2051778 - SmartWindow intent model for France r=Mardak,bjohns,ai-platform-reviewers,thasan
-      2026-07-01  2419e5fa3b50  Bug 2048511 - Failsafe and chunk size adjustments to support slower embedding models in the future r=mak,places-reviewers,ai-platform-reviewers,jbowser
-      2026-06-01  604a88d68b2b  Bug 2043884 - Fix broken semantic search test. Test needed to be brought up to date with system changes. Issue is with test only. r=ai-platform-reviewers,thasan
-      2026-05-30  552d2eb44338  Bug 2039131 - New table indicating state of semantic search db (current model, dimensions). Allow switching models used for embeddings via config and Nimbus r=places-reviewers,ai-platform-reviewers,mak,thasan
-      2026-05-29  fb46e0bc4ba8  Bug 2039101 - Turn on native coarse bit indexing, sqlite-vec to 0.1.10 r=mak,places-reviewers,ai-platform-reviewers,mzhang,thasan
-
-[ 7] Sylvestre Ledru  —  11 patch(es)
+[ 6] Sylvestre Ledru  —  11 patch(es)
     ----------------------------------------------------------------------
       2026-11-09  7bc1fdbf9e2a  Bug 2090866 - Move the delta stats into the generate resolve callback in TextGenerator::Generate (Coverity CID 1702186) r=ai-platform-reviewers,valentinp
       2026-10-15  2839514b9bb4  no bug - docs: use internal references for in-tree docs instead of firefox-source-docs URLs r=necko-reviewers,home-newtab-reviewers-rotation,nina-py,valentin DONTBUILD
@@ -316,7 +304,7 @@ Known aliases (applied in HTML report, NOT below):
       2026-07-03  bee3de6a7d01  Bug 2038819 - Convert toolkit/**/docs RST to Markdown r=firefox-source-docs-reviewers,extension-reviewers,search-reviewers,omc-reviewers,dom-core-reviewers,ai-platform-reviewers,smaug,Standard8,chutten,rpl,farre,mconley,sachung,ahal
       2026-06-14  4a428eca17e4  Bug 2045867 - Avoid removing an unregistered ipc:content-shutdown observer in MLEngineParent r=gregtatum,ai-platform-reviewers
 
-[ 8] Christopher DiPersio  —  8 patch(es)
+[ 7] Christopher DiPersio  —  8 patch(es)
     ----------------------------------------------------------------------
       2026-11-16  4e6f9b830697  Bug 2092619 - Implement Memories and Journeys maintenance telemetry r=cmurray,pdahiya
       2026-08-12  1f1514d1c2a8  Bug 2062278 - Memories Scheduler watermark is set to the timestamp of the session's last event r=cmurray
@@ -326,6 +314,17 @@ Known aliases (applied in HTML report, NOT below):
       2026-07-23  5235d59814a5  Bug 2057024 - Memories in v1 schema pre-source field do not convert to v2 r=cmurray,ai-platform-reviewers,thasan
       2026-07-10  653491171d39  Bug 2049391 - Implement Improved MemoryStore API with Enrichment Fields r=cmurray,ai-platform-reviewers,thasan
       2026-07-07  55ff9271c412  Bug 2049386 - Add Memories Enrichment Fields to Generation Output r=cmurray,ai-platform-reviewers,thasan,yjamora
+
+[ 8] Rolf Rando  —  8 patch(es)
+    ----------------------------------------------------------------------
+      2026-09-02  a4ae60a8bf54  Bug 2066218 - Update autofill models, introduce smoke tests to check for regressions r=perftest-reviewers,credential-management-reviewers,ai-platform-reviewers,dimi,aglavic,valentinp
+      2026-08-22  d1744f6b82a7  Bug 2061823 - Add config for two head model r=NeilDeakin,perftest-reviewers,credential-management-reviewers,ai-platform-reviewers,nordzilla,sparky
+      2026-08-17  8546fa5ba0aa  Bug 2058723 - AITab generation code r=Mardak,ai-platform-reviewers,fluent-reviewers,flod,thasan
+      2026-08-13  18b914c18186  Bug 2058723 - AITab generation code r=Mardak,ai-platform-reviewers,fluent-reviewers,flod,thasan
+      2026-08-12  70fa6f817947  Bug 2054515 - add french contextual embedding support r=places-reviewers,ai-platform-reviewers,thasan,Standard8,yjamora
+      2026-07-28  50e2f3f40d99  Bug 2055930 - New engine architecture for Form Autofill model r=valentinp,credential-management-reviewers,ai-platform-reviewers,NeilDeakin,perftest-reviewers,dimi,mozperftest-reviewers,sparky,nordzilla
+      2026-07-07  fee77384a34f  Bug 2051778 - SmartWindow intent model for France r=Mardak,bjohns,ai-platform-reviewers,thasan
+      2026-07-01  2419e5fa3b50  Bug 2048511 - Failsafe and chunk size adjustments to support slower embedding models in the future r=mak,places-reviewers,ai-platform-reviewers,jbowser
 
 [ 9] Erik Nordin  —  6 patch(es)
     ----------------------------------------------------------------------
@@ -354,15 +353,7 @@ Known aliases (applied in HTML report, NOT below):
       2026-08-04  44a4b924ba68  Bug 2059751 - Rename ESLint exclusions for the eslint-plugin-sdl rule now that it is vendored. r=frontend-codestyle-reviewers,perftest-reviewers,mossop,sparky
       2026-08-04  5d4faac56ff1  Bug 2059751 - Rename ESLint exclusions for the eslint-plugin-sdl rule now that it is vendored. r=frontend-codestyle-reviewers,perftest-reviewers,mossop,sparky
 
-[12] Bryan Johns  —  5 patch(es)
-    ----------------------------------------------------------------------
-      2026-09-30  7241acfee727  Bug 2069436 - Added /answer path for search_the_web r=gazhibekova,ai-platform-reviewers,npodgurski
-      2026-09-03  28f0e573577b  Bug 2065298 - Exposing maxRetries switch to openaiEngine class r=rrando
-      2026-07-23  489a6bd8c2fa  Bug 2055850 - passing inference params via defined parameter inferenceParams r=simonf,ai-platform-reviewers,mshillabeer,valentinp,ai-security-reviewers
-      2026-07-22  2ca6fa221d80  Bug 2055850 - passing inference params via defined parameter inferenceParams r=simonf,ai-platform-reviewers,mshillabeer,valentinp,ai-security-reviewers
-      2026-05-29  4cbedf66a493  Bug 2033537 - added telemetry engine for running llm-based telemetry r=ai-platform-reviewers,mlucks,tetchart,thasan
-
-[13] Tyler Etchart  —  5 patch(es)
+[12] Tyler Etchart  —  5 patch(es)
     ----------------------------------------------------------------------
       2026-11-17  c9105d0f3f86  Bug 2094237 - added LLM tool call metadata to calls to help fix it for models like Gemini 3.8 and Gemini 4 argon r=ai-platform-reviewers,again,gregtatum
       2026-09-23  b10f889a3ddc  Bug 2073121 - Added snapshot promises tracking to monitor and updated LLM engine mock to support promise awaits instead of polling to help test flakiness r=ai-platform-reviewers,gregtatum,again
@@ -370,95 +361,104 @@ Known aliases (applied in HTML report, NOT below):
       2026-07-10  de6e5302260d  Bug 2046597 - Monitor agent runtime r=gregtatum,yjamora,ai-platform-reviewers
       2026-06-22  9a743a68374b  Bug 2048023 - Added User Agent to OpenAIPipeline run r=ai-platform-reviewers,npodgurski
 
-[14] Mathieu Leplatre  —  3 patch(es)
+[13] Bryan Johns  —  4 patch(es)
+    ----------------------------------------------------------------------
+      2026-09-30  7241acfee727  Bug 2069436 - Added /answer path for search_the_web r=gazhibekova,ai-platform-reviewers,npodgurski
+      2026-09-03  28f0e573577b  Bug 2065298 - Exposing maxRetries switch to openaiEngine class r=rrando
+      2026-07-23  489a6bd8c2fa  Bug 2055850 - passing inference params via defined parameter inferenceParams r=simonf,ai-platform-reviewers,mshillabeer,valentinp,ai-security-reviewers
+      2026-07-22  2ca6fa221d80  Bug 2055850 - passing inference params via defined parameter inferenceParams r=simonf,ai-platform-reviewers,mshillabeer,valentinp,ai-security-reviewers
+
+[14] Ed Lee  —  3 patch(es)
+    ----------------------------------------------------------------------
+      2026-11-30  42a7e5683b50  Bug 2095679 - stop waiting for an ML engine that will never be ready r=ai-platform-reviewers
+      2026-11-25  c13bd33fb095  Bug 2097507 - close an ML engine whose idle shutdown crosses terminate() r=ai-platform-reviewers,valentinp
+      2026-11-23  eb850ab5b300  Bug 2094298 - part 2: declare Smart Window lazy getters with XPCOMUtils.declareLazy r=ai-security-reviewers,mzhang,jlewis
+
+[15] Mathieu Leplatre  —  3 patch(es)
     ----------------------------------------------------------------------
       2026-06-29  c0ca49e2b3c8  Bug 2043699 - Remove fallback URIs for Remote Settings attachments r=acottner,ai-platform-reviewers,omc-reviewers,dmose,jbowser,search-reviewers
       2026-06-23  f9519bc75219  Bug 2043699 - Remove fallback URIs for Remote Settings attachments r=acottner,ai-platform-reviewers,omc-reviewers,dmose,jbowser,search-reviewers
       2026-06-16  0e1e88227a25  Bug 2043699 - Remove fallback URIs for Remote Settings attachments r=acottner,ai-platform-reviewers,omc-reviewers,dmose,jbowser
 
-[15] Nika Layzell  —  3 patch(es)
+[16] Nika Layzell  —  3 patch(es)
     ----------------------------------------------------------------------
       2026-08-31  c51090b13586  Bug 2052614 - Add a structured RemoteType representation. r=ipc-reviewers,necko-reviewers,geckoview-reviewers,extension-reviewers,media-playback-reviewers,webrtc-reviewers,places-reviewers,layout-reviewers,dom-worker-reviewers,ai-platform-reviewers,sandbox-reviewers,janerik,emilio,hiro,kershaw,bwc,asuth,mccr8,alwu,nordzilla,valentin,bobowen
       2026-08-07  ef4f6e06d630  Bug 2055554 - Part 2: Track loaded origins in content processes, r=necko-reviewers,dom-worker-reviewers,ai-platform-reviewers,vhilla,asuth,permissions-reviewers,valentin,timhuang
       2026-06-25  46570b8ffe7f  Bug 2006467 - Part 5: Stop using blob based workers for onnx_fallback test, r=ai-platform-reviewers,jbowser
 
-[16] Vasish Baungally  —  3 patch(es)
+[17] Vasish Baungally  —  3 patch(es)
     ----------------------------------------------------------------------
       2026-08-18  60e482af8dea  Bug 2062696 - Improve group naming for Auto Tab Grouping. r=jlewis,cdipersio,ai-platform-reviewers,valentinp
       2026-08-08  b556f787a56a  Bug 2061853 - Add Auto Tab Grouping model for Smart Window name generation. r=jlewis,ai-platform-reviewers,valentinp
       2026-08-06  7d249b9965ab  Bug 2060260 - Add agglomerative clustering algorithm for Auto Tab Grouping. r=rrando,jlewis,tabbrowser-reviewers,ai-platform-reviewers,dao,valentinp
 
-[17] az  —  3 patch(es)
+[18] az  —  3 patch(es)
     ----------------------------------------------------------------------
       2026-11-17  3355e8e3ef57  Bug 2069379 - Part 2: Test that SpeechRecognition.start() fails, then recovers, after an abandoned HWInference launch. r=padenot,ai-platform-reviewers,media-webspeech-reviewers,valentinp
       2026-11-17  aac4e21e8e93  Bug 2069379 - Part 1: Fix SpeechRecognition.start() hanging when the HWInference process does not come up. r=ai-platform-reviewers,valentinp
       2026-11-17  955a88d7c96d  Bug 2082990 - Part 3: Tell unbound utility actors when their launch fails. r=ipc-reviewers,win-reviewers,ai-platform-reviewers,gstoll,valentinp,nika
 
-[18] Alex G  —  2 patch(es)
+[19] Alex G  —  2 patch(es)
     ----------------------------------------------------------------------
       2026-11-16  b7aff88740d2  Bug 2091558 - [Monitor Agent][Models] Add "Write it for me" to the monitor create form r=ai-platform-reviewers,fluent-reviewers,tetchart,yjamora,flod,thasan
       2026-10-20  6ac6e2b7394e  Bug 2082500 - [Monitor Agent][Models] Preserve the MLPA 429 error code so monitors can tell an exhausted budget from rate limiting r=fluent-reviewers,ai-platform-reviewers,yjamora,bolsson,npodgurski
 
-[19] Damien Carver  —  2 patch(es)
+[20] Damien Carver  —  2 patch(es)
     ----------------------------------------------------------------------
       2026-11-05  d6e6e4211833  Bug 2086657 - Replace prefix: with logModule: in the console.createInstance calls (Automatic fixes). r=saschanaz,search-reviewers,fxview-reviewers,urlbar-reviewers,daleharvey,timhuang,jsudiaman,frontend-codestyle-reviewers,Standard8
       2026-11-04  f0755bc46327  Bug 2084854 - Rename the "ML:OpenAIPipeline" and "ML:LlamaCppPipeline" log modules to "GeckoMLOpenAIPipeline" and "GeckoMLLlamaCppPipeline". r=ai-platform-reviewers,valentinp
 
-[20] Fred Chasen  —  2 patch(es)
+[21] Fred Chasen  —  2 patch(es)
     ----------------------------------------------------------------------
       2026-11-04  362fcb56e211  Bug 2088755 - Update EngineDispatcher to only be idle when nothing is running. r=ai-platform-reviewers,valentinp
       2026-11-02  a048299413f0  Bug 2084354 - Add a widget-generation ML feature, service type and purpose r=ai-platform-reviewers,cmurray,nordzilla
 
-[21] Matthew Tighe  —  2 patch(es)
+[22] Matthew Tighe  —  2 patch(es)
     ----------------------------------------------------------------------
       2026-08-21  a7fd05236f35  Bug 2051605 - add metadata to page extractor to check for paywalled content r=ai-platform-reviewers,thasan
       2026-08-21  7a8016c94ae3  Bug 2062980 - allow for extraction of simple, human-readable text from PageExtractor r=ai-platform-reviewers,thasan
 
-[22] Ryan VanderMeulen  —  2 patch(es)
+[23] Ryan VanderMeulen  —  2 patch(es)
     ----------------------------------------------------------------------
       2026-09-17  28030c037bf1  Bug 2039862 - Update onnxruntime toolchain to v1.30.0. r=firefox-build-system-reviewers,ai-platform-reviewers,sergesanspaille,valentinp
       2026-08-11  ed892d0b5aa1  Bug 2062445 - Run the native ML tests on win32. r=ai-platform-reviewers,valentinp
 
-[23] cary  —  2 patch(es)
+[24] cary  —  2 patch(es)
     ----------------------------------------------------------------------
       2026-08-11  f4142bc4db1a  Bug 2054096: Develop prompting and code for new tab PUWYLO chip or card r=ai-platform-reviewers,ai-security-reviewers,cdipersio,thasan,tetchart
       2026-08-10  db2d8e456cb1  Bug 2054096: Develop prompting and code for new tab PUWYLO chip or card r=ai-platform-reviewers,ai-security-reviewers,cdipersio,thasan,tetchart
 
-[24] Alastor Wu  —  1 patch(es)
+[25] Alastor Wu  —  1 patch(es)
     ----------------------------------------------------------------------
       2026-06-29  6555dc0b78de  Bug 1962876 - Part 2: Let browser control tab mute via MediaController. r=media-playback-reviewers,tabbrowser-reviewers,tgiles,geckoview-reviewers,tcampbell,padenot,jsudiaman
 
-[25] Alex Hochheiden  —  1 patch(es)
+[26] Alex Hochheiden  —  1 patch(es)
     ----------------------------------------------------------------------
       2026-09-07  0d97f3e47929  Bug 2069656 - Add the annotations future import to the modules FA102 flags r=linter-reviewers,sylvestre
 
-[26] Andrea Marchesini  —  1 patch(es)
+[27] Andrea Marchesini  —  1 patch(es)
     ----------------------------------------------------------------------
       2026-10-21  f1e40fd5ea7d  Bug 2081104 - Create an abstraction layer around the auth flow for smartwindow r=firefox-desktop-core-reviewers ,ai-platform-reviewers,ai-security-reviewers,yjamora,mossop,pdahiya,bjohns
 
-[27] Calixte Denizet  —  1 patch(es)
+[28] Calixte Denizet  —  1 patch(es)
     ----------------------------------------------------------------------
       2026-08-22  f1a38aa08e46  Bug 2053383 - Standardize the pdf.js module and actor names on the PdfJs capitalization. r=dholbert,geckoview-reviewers,tabbrowser-reviewers,ai-platform-reviewers,jsudiaman,ohall
 
-[28] Chidam Gopal  —  1 patch(es)
+[29] Chidam Gopal  —  1 patch(es)
     ----------------------------------------------------------------------
       2026-06-24  2d2fc923cec1  Bug 2044529 - Generate memories from sessions and establish lineage r=ai-platform-reviewers,tetchart,Mardak,cmurray,thasan
 
-[29] Dale Harvey  —  1 patch(es)
+[30] Dale Harvey  —  1 patch(es)
     ----------------------------------------------------------------------
       2026-08-25  bda2a76f166a  Bug 2065430 - Migrate various actors to moz-src. r=mossop,perftest-reviewers,necko-reviewers,credential-management-reviewers,tabbrowser-reviewers,urlbar-reviewers,layout-reviewers,ai-platform-reviewers,kpatenio,mkennedy,dao,sparky,dshin,dimi,valentin
 
-[30] Dão Gottwald  —  1 patch(es)
+[31] Dão Gottwald  —  1 patch(es)
     ----------------------------------------------------------------------
       2026-10-09  61926a0075fa  Bug 2076596 - Correct the JSDoc types of getInferenceOptions, getAccuracyStats and computeRandScore. r=ai-platform-reviewers,nordzilla
 
-[31] Giulia Cardieri  —  1 patch(es)
+[32] Giulia Cardieri  —  1 patch(es)
     ----------------------------------------------------------------------
       2026-11-03  f8b5c29bfebf  Bug 2072806: Abort AITab generation when the chat stop button is clicked r=omarg,mzhang,ai-platform-reviewers,thasan
-
-[32] Kagami Sascha Rosylight  —  1 patch(es)
-    ----------------------------------------------------------------------
-      2026-05-28  c72cf2e6da5d  Bug 2031661 - Part 1: Add missing cycle collection entries in toolkit/ r=extension-reviewers,credential-management-reviewers,ai-platform-reviewers,robwu,dimi
 
 [33] Keith Cirkel  —  1 patch(es)
     ----------------------------------------------------------------------
@@ -472,50 +472,38 @@ Known aliases (applied in HTML report, NOT below):
     ----------------------------------------------------------------------
       2026-08-17  eab7cdd693e5  Bug 2024015 - Add a catch for MLEngine.runWithGenerator completionPromise and reset ChatStore before the chat_storage assertion r=ai-platform-reviewers,jlewis,cdipersio,gregtatum
 
-[36] Michael Kaply  —  1 patch(es)
-    ----------------------------------------------------------------------
-      2026-05-28  2aa5871b9684  Bug 2007024 - Add an enterprise policy for remote settings. r=decoder,fluent-reviewers,bolsson,ai-platform-reviewers,gregtatum,urlbar-reviewers,adw,thecount
-
-[37] MoHan Zhang  —  1 patch(es)
+[36] MoHan Zhang  —  1 patch(es)
     ----------------------------------------------------------------------
       2026-11-02  34be9e315584  Bug 2083856 - Keep the URLs of anchors around block content in extracted page text r=rrando,ai-platform-reviewers,ai-security-reviewers,thasan
 
-[38] Molly Shillabeer  —  1 patch(es)
-    ----------------------------------------------------------------------
-      2026-06-02  edb32f2c1557  Bug 2034914 - Part 1: Add anonymous fetch option to PageExtractorParent to be used by serp urls r=ai-platform-reviewers,gregtatum,freddyb
-
-[39] Neil Deakin  —  1 patch(es)
+[37] Neil Deakin  —  1 patch(es)
     ----------------------------------------------------------------------
       2026-10-13  8b2be85c999a  Bug 2080429, add missing splitContext function, r=ai-platform-reviewers,nordzilla
 
-[40] Omar Gonzalez  —  1 patch(es)
+[38] Omar Gonzalez  —  1 patch(es)
     ----------------------------------------------------------------------
       2026-08-08  462662b02b6d  Bug 2058227 - Integrate Smart Form Fill LLM prompts r=ai-platform-reviewers,tliu,jlewis,thasan
 
-[41] Ryan Curran  —  1 patch(es)
+[39] Ryan Curran  —  1 patch(es)
     ----------------------------------------------------------------------
       2026-11-17  274c1fb48ae2  Bug 2088997 - Part 2: Skip four browser-chrome tests that fail mostly on the macOS tart VMs. r=intermittent-reviewers,extension-reviewers,sessionstore-reviewers,places-reviewers,ai-platform-reviewers,nsharpley,aryx,mak,valentinp,rpl
 
-[42] Sebastian Hengst  —  1 patch(es)
+[40] Sebastian Hengst  —  1 patch(es)
     ----------------------------------------------------------------------
       2026-07-27  1cd5155da24e  Bug 2057902 - skip tests with Nova design enabled if they fail permanently or frequently. r=webcompat-reviewers,twisniewski
 
-[43] Timothy Nikkel  —  1 patch(es)
+[41] Timothy Nikkel  —  1 patch(es)
     ----------------------------------------------------------------------
       2026-08-17  e3bfebe1ae03  Bug 2063948. Make third_party/llama.cpp vendor again. r=padenot
 
-[44] Tom Schuster  —  1 patch(es)
-    ----------------------------------------------------------------------
-      2026-06-01  0de07c477148  Bug 2041607 - Stop using blob based Workers for ML tests. r=ai-platform-reviewers,gregtatum
-
-[45] calixteman  —  1 patch(es)
+[42] calixteman  —  1 patch(es)
     ----------------------------------------------------------------------
       2026-11-04  2257ad6d5f54  Bug 2085462 - Reject pending PDF text requests on actor destruction. r=gregtatum,ai-platform-reviewers
 
-[46] gazhibekova-hub  —  1 patch(es)
+[43] gazhibekova-hub  —  1 patch(es)
     ----------------------------------------------------------------------
       2026-07-17  a82e56b40cb4  Bug 2046183 - Implement V0 Search Loop validatio, orchestration, and tool gating for search_the_web r=ai-platform-reviewers,bjohns,simonf,tetchart,npodgurski,thasan
 
-[47] serge-sans-paille  —  1 patch(es)
+[44] serge-sans-paille  —  1 patch(es)
     ----------------------------------------------------------------------
       2026-10-08  79d9708987a3  Bug 2077605 - Register SOURCE_HEADERS for third_party/ r=webrtc-reviewers,media-webspeech-reviewers,ng,padenot

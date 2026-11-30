@@ -1,8 +1,8 @@
 ==============================================================================
 WEBRTC-REVIEWERS AUTHOR-PATCH LISTING (raw author %an, no aliasing)
-Source: github.com/mozilla-firefox/firefox   Paths: dom/media/webrtc, dom/media/systemservices   Since: 2026-05-27T21:09:03Z
+Source: github.com/mozilla-firefox/firefox   Paths: dom/media/webrtc, dom/media/systemservices   Since: 2026-06-03T19:00:26Z
 Excluded paths: (none)
-Authors: 46    Patches: 430    (Lando-format / Lando-author / merge / Revert commits already excluded)
+Authors: 42    Patches: 401    (Lando-format / Lando-author / merge / Revert commits already excluded)
 ==============================================================================
 
 Known aliases (applied in HTML report, NOT below):
@@ -11,8 +11,9 @@ Known aliases (applied in HTML report, NOT below):
 
 ==============================================================================
 
-[ 1] Andreas Pehrson  —  76 patch(es)
+[ 1] Andreas Pehrson  —  77 patch(es)
     ----------------------------------------------------------------------
+      2026-11-25  129606a33ede  Bug 2014007 - Publish the Android encoder's max frame size to libwebrtc so the source is downscaled to it. r=webrtc-reviewers,geckoview-reviewers,media-playback-reviewers,ng,aosmond,nalexander
       2026-11-20  df0c497fce4e  Bug 2053926 - Build upstream libwebrtc jni_zero Java sources for Android. r=webrtc-reviewers,geckoview-reviewers,mjf,nalexander,ahochheiden
       2026-11-20  ce170c6ce1e9  Bug 2053926 - Vendor UsedReflectively.java with libwebrtc. r=webrtc-reviewers,mjf
       2026-11-19  60f8ba66b9fe  Bug 2088450 - Use libwebrtc's bitrate limits for simulcast layers and lower our singlecast minimum. r=webrtc-reviewers,bwc
@@ -90,7 +91,7 @@ Known aliases (applied in HTML report, NOT below):
       2026-06-30  5c0ebc3bf96e  Bug 2049310 - Do fractional framerate decimation for cameras to reach requested rate on average. r=jib
       2026-06-17  ed1c85f5d368  Bug 2027384: Add gtest. r=dbaker
 
-[ 2] Byron Campen  —  68 patch(es)
+[ 2] Byron Campen  —  62 patch(es)
     ----------------------------------------------------------------------
       2026-11-20  26552520a0c9  Bug 2093665: Handle this case instead of asserting. r=mjf
       2026-11-20  42f5eaf646f4  Bug 2093665: Inline this so we can react after the removal is complete. r=mjf
@@ -154,15 +155,12 @@ Known aliases (applied in HTML report, NOT below):
       2026-06-08  381dc2fa7e46  Bug 2016190: Pay attention to config for rtx/red. r=dbaker
       2026-06-03  496c6dadb87d  Bug 1805480: Remove the cache-clearing side effect of TS_NONE. r=mjf
       2026-06-03  7bade2a8d77a  Bug 1805480: Fire closed updates for transports that are torn down, even if they were never active. r=mjf
-      2026-05-29  6100d2789e95  Bug 2040478 (MOZ) - Rename GetRealTimeClockRaw, and update a test for a newly-populated stat (was always 0 previously). r=mjf
-      2026-05-29  6c4455d9fab4  Bug 2040478 (MOZ) - Remove the CallBasicStats override. r=mjf
-      2026-05-28  0e1e2bb02847  Bug 2042957: Stop using FindUnassociatedTransceiver on application m-sections. r=dbaker
-      2026-05-28  408d89cfb809  Bug 2042957: Only attempt to associate transceivers when remote m-section is receiving. r=dbaker
-      2026-05-27  a6ffbe2601d5  Bug 2036464: Make this mainthread only. r=mjf
-      2026-05-18  8279579096af  Bug 2040478 - updated default_config_env for v149
 
-[ 3] Michael Froman  —  53 patch(es)
+[ 3] Michael Froman  —  54 patch(es)
     ----------------------------------------------------------------------
+      2026-11-24  06e3f331d155  Bug 2058576 - Use uint16_t for the port types in PWebrtcTCPSocket::AsyncOpen. r=webrtc-reviewers,bwc
+      2026-11-24  65b9e12f7f20  Bug 2026779 - Convert expiration defines in RTCCertificate.cpp to constexpr r=webrtc-reviewers,bwc
+      2026-11-24  8c95b70c5b92  Bug 2097378 - add the --skip-gap-check flag when updating the default config for libwebrtc updates. r=bwc
       2026-11-19  74b4aee276af  Bug 2095210 (MOZ) - upstream removed loss notification support
       2026-11-19  e9516087c7ae  Bug 2095210 - updated default_config_env for v159
       2026-11-18  b4245d6c2fc6  Bug 2093201 - Unlink dropped pool candidates from their socket. r=bwc
@@ -214,8 +212,6 @@ Known aliases (applied in HTML report, NOT below):
       2026-06-22  9dfa15d50b47  Bug 2046649 - read stun msg id safely from possbily misaligned buffer. r=dbaker
       2026-06-04  c727979bcf8d  Bug 2044828 - remove unused macros from r_macros.h r=bwc
       2026-06-04  72484decb855  Bug 2044828 - remove unused NR_reg_set_bytes and NR_reg_set2_string. r=bwc
-      2026-06-01  a7679f7d3850  Bug 2042479 - add python script to check for missing branch-head commits. r=dbaker
-      2026-06-01  d1fddfc21cc3  Bug 2042479 - add python script to show branch-head commits for libwebrtc. r=dbaker
 
 [ 4] Nicolas Grunbaum  —  38 patch(es)
     ----------------------------------------------------------------------
@@ -258,7 +254,7 @@ Known aliases (applied in HTML report, NOT below):
       2026-07-07  ef2936547b97  Bug 2000975 - report outbound-rtp stats in stable;r=dbaker,bwc
       2026-07-01  bac4e9ee6b48  Bug 2051003 - reject PT range 64-95 for RTCP MUX;r=dbaker
 
-[ 5] Daniel Holbert  —  29 patch(es)
+[ 5] Daniel Holbert  —  21 patch(es)
     ----------------------------------------------------------------------
       2026-06-13  5902016d8dba  Bug 2047299: Use MakeUnique (instead of foo.reset(new T()) to repopulate a UniquePtr in JsepCodecDescription.h. r=webrtc-reviewers,bwc
       2026-06-13  7e8aa82e37de  Bug 2047299: Migrate Sdp::Clone() (and its concrete-class overrides) to return UniquePtr. r=webrtc-reviewers,bwc
@@ -281,16 +277,8 @@ Known aliases (applied in HTML report, NOT below):
       2026-06-12  907ecff60d27  Bug 2047290: Change GmpVideoCodec::CreateEncoder() to return std::unique_ptr. r=webrtc-reviewers,bwc
       2026-06-10  9a89af7544f0  Bug 2046535: Apply code formatting in dom/media/webrtc/libwebrtcglue. r=webrtc-reviewers,bwc DONTBUILD
       2026-06-05  3a33cc1c12ef  Bug 2044510: Pass already_AddRefed types by-value instead of by rvalue reference, in dom/{ipc,mathml,media,notification,streams}. r=dom-core-reviewers,media-playback-reviewers,webrtc-reviewers,smaug,pehrsons,aosmond
-      2026-06-01  3c0bbecfeeb1  Bug 2044085: Use 'std::make_unique' for allocation (instead of 'new') for std::unique_ptr-typed variables, in dom/media/webrtc/. r=webrtc-reviewers,bwc
-      2026-06-01  92a0b89dfe75  Bug 2044085: Use 'MakeUnique' for allocation (instead of 'new') for UniquePtr-typed variables, in dom/media/webrtc/. r=webrtc-reviewers,bwc
-      2026-06-01  cf18974b66b7  Bug 2044118: Use MakeRefPtr to do allocation for more RefPtr variables in dom/media/webrtc/. r=webrtc-reviewers,bwc
-      2026-06-01  43ea41eec30a  Bug 2044089: Use MakeRefPtr to do allocation for various RefPtr variables in dom/media/webrtc/. r=webrtc-reviewers,bwc
-      2026-06-01  28954649f5d5  Bug 2043860: Use MakeUnique instead of 'new' to populate UniquePtrs in dom/media/webrtc/{jsep,sdp}. r=webrtc-reviewers,bwc
-      2026-06-01  567bcbf4ba13  Bug 2043860: Change SdpAttributeList::SetAttribute() and its callers to transfer ownership using UniquePtr. r=webrtc-reviewers,bwc
-      2026-06-01  5e9255499f12  Bug 2043860: Change SdpAttribute::Clone() to provide the clone in a UniquePtr. r=webrtc-reviewers,bwc
-      2026-06-01  47dee9bf0986  Bug 2043860: In SdpAttributeList concrete classes, store attributes in UniquePtrs instead of raw pointers. r=webrtc-reviewers,bwc
 
-[ 6] Daniel Baker  —  20 patch(es)
+[ 6] Daniel Baker  —  19 patch(es)
     ----------------------------------------------------------------------
       2026-10-27  d67faa2e7f33  Bug 2082538 - Let remote H.264 max-fs/max-mbps override the profile-level-id limits. r=webrtc-reviewers,pehrsons
       2026-10-16  6ecca5943074  Bug 1909443 - Don't emit fmtp or rtcp-fb for payload types excluded by setCodecPreferences. r=bwc,webrtc-reviewers
@@ -311,9 +299,8 @@ Known aliases (applied in HTML report, NOT below):
       2026-07-07  df0c3ce3eb7c  Bug 2042589 - Prevent RTCRtpSender conduit transmit churn for a trackless sender. r=webrtc-reviewers,pehrsons
       2026-07-07  97aabe35b47c  Bug 2042589 - Filter remote r=webrtc-reviewers,ng,pehrsons,bwc entries that duplicate our send SSRCs in RecvTrackSetRemote.
       2026-06-22  0e780c277049  Bug 2036456 - Parse and properly use Opus ptime/minptime/maxptime from r=ng in sipcc SDP parser
-      2026-05-29  e2a9ff1eeb37  Bug 1802849 - Read camera rotation from a window context so it tracks device rotation on Android. r=pehrsons,geckoview-reviewers,m_kato
 
-[ 7] serge-sans-paille  —  18 patch(es)
+[ 7] serge-sans-paille  —  17 patch(es)
     ----------------------------------------------------------------------
       2026-10-28  fe120fc5eb43  Bug 2086509 - Remove non-idempotent changes from bug 2079602 r=emilio,webrtc-reviewers,mjf
       2026-10-27  ccee8f28885b  Bug 2079602 - Remove redundant UniquePtr<...> ... = std::make_unique(...) r=nika,necko-reviewers,ipc-reviewers,application-update-reviewers,media-playback-reviewers,webrtc-reviewers,profiler-reviewers,win-reviewers,dom-worker-reviewers,gtk-reviewers,mossop,gstoll,bwc,canova,kershaw,edenchuang,stransky,padenot,yjuglaret,geckoview-reviewers,devtools-reviewers,cookie-reviewers,places-reviewers,dom-storage-reviewers,firefox-style-system-reviewers,layout-reviewers,sandbox-reviewers,webdriver-reviewers,geoprovider-reviewers,crashreporting-reviewers,device-api-reviewers,media-webspeech-reviewers,mac-reviewers,chutten,bobowen,nchevobbe,timhuang,pehrsons,dshin,mstange,jari,m_kato,spohl,masayuki
@@ -332,27 +319,8 @@ Known aliases (applied in HTML report, NOT below):
       2026-07-07  2d22532d2bab  Bug 2052508 - Activate clang-tidy's modernize-use-transparent-functors check r=emilio,webrtc-reviewers,sylvestre,bwc
       2026-06-18  5bd2bdf96845  Bug 2047510 - Activate clang-tidy's modernize-type-traits check r=sylvestre,media-playback-reviewers,webrtc-reviewers,firefox-style-system-reviewers,layout-reviewers,janerik,aosmond,TYLin,bwc,emilio
       2026-06-17  5ca354175b07  Bug 2041298 - Comply with clang-tidy's modernize-use-nullptr check for dom/ r=media-playback-reviewers,webrtc-reviewers,pehrsons,aosmond,firefox-animation-reviewers,mccr8,hiro
-      2026-05-27  a3de9e7e8744  Bug 2040927 - Activate performance-inefficient-string-concatenation clang-tidy check r=emilio,webrtc-reviewers,bwc
 
-[ 8] Philipp Hancke  —  15 patch(es)
-    ----------------------------------------------------------------------
-      2026-11-05  cbecddbf24f0  Bug 2088985: Update the audio receive stream's sync group in place r=pehrsons
-      2026-10-28  64a0f13ed45a  Bug 2057265: Implement RTCEncodingOptions.keyFrame in RTCRtpSender.setParameters r=bwc,webidl,smaug
-      2026-10-15  acdee14ad3d9  Bug 2074737: implement webrtc stats targetBitrate and remove totalEncodedBytesTarget r=bwc,webidl,smaug
-      2026-09-17  ed1f83e4ff90  Bug 2071008: suppress dtls error on ice failures r=bwc
-      2026-08-18  ca4fce5c5859  Bug 2022715: implement RTCConfiguration.alwaysNegotiateDataChannels r=bwc,webidl,saschanaz,smaug
-      2026-07-17  9e4231190d2c  Bug 2048521: implement webrtc rtxSsrc and retransmission stats r=bwc,webidl,smaug
-      2026-07-13  b8f869b898fb  Bug 2054208: don't send DTMF on a disabled sender r=bwc
-      2026-07-13  6f706ad9371a  Bug 2053510: (attempt to) deflake test_peerConnection_setParameters_audioActive.html r=bwc
-      2026-07-08  58c402846b98  Bug 1813848: wire up RTCRtpEncodingParameters.active for audio r=bwc
-      2026-06-18  8c6cf37262aa  Bug 2047693: implement candidate-pair packetsSent/packetsReceived r=bwc,webidl,emilio
-      2026-06-18  731e3a8c1875  Bug 2048150: add IPC serialization for keyFramesEncoded stats r=pehrsons
-      2026-06-17  09dbf44d8bc6  Bug 2048150: implement webrtc outbound-rtp keyFramesEncoded stats r=pehrsons,webidl,smaug
-      2026-06-15  631e1d9fefbd  Bug 2019349: Implement RTCTransportStats (bytes|packets)(Sent|Received) r=bwc,smaug,webidl
-      2026-06-03  22ef5960cc46  Bug 1225723: fix webrtc-stats transportId references r=bwc,smaug,webidl,pehrsons
-      2026-06-01  6c012f4fa6f7  Bug 1225723: implement (some of) RTCTransportStats r=bwc,webidl,smaug
-
-[ 9] Sylvestre Ledru  —  14 patch(es)
+[ 8] Sylvestre Ledru  —  14 patch(es)
     ----------------------------------------------------------------------
       2026-11-04  9e4bf186859a  Bug 2089038 - Move the send parameters into the RTCRtpSender::SetParameters task instead of copying them (Coverity CID 1704421) r=bwc
       2026-11-04  3aed86863fd5  Bug 2088803 - Avoid copying the media type info into JsepTrack and JsepTransceiver (Coverity CIDs 1703934, 1703916) r=dbaker
@@ -369,21 +337,23 @@ Known aliases (applied in HTML report, NOT below):
       2026-07-21  0a948b6e566e  Bug 2056243 - Move Maybe<RTCErrorParams> in MediaTransportChild Recv handlers. r=webrtc-reviewers,bwc
       2026-07-21  ba5e645ed3e3  Bug 2056243 - Move Maybe<RTCErrorParams> in MediaTransportHandlerSTS state-change handlers. r=webrtc-reviewers,bwc
 
-[10] az  —  11 patch(es)
+[ 9] Philipp Hancke  —  13 patch(es)
     ----------------------------------------------------------------------
-      2026-07-15  90968e9918a2  Bug 2052237 - Keep hardware H.264 decode for WebRTC when no software decoder is available. r=dbaker
-      2026-07-06  0157fffe8fe6  Bug 2052237 - Remove H.264 Access Unit Delimiter NALs before WebRTC OpenH264 decoder. r=dbaker
-      2026-06-22  6783fdc435ad  Bug 2048617 - Parse VP8/VP9 quantization parameters in the WebRTC platform decoder for the qpSum stat r=pehrsons
-      2026-05-30  c94701b2fb6a  Bug 2037810 - Part 8: Reject WebRTC MediaCapabilities H.264 queries when resolution/framerate exceeds the requested level r=pehrsons,jib
-      2026-05-30  b4921b60b045  Bug 2037810 - Part 6: Integrate H.264 FMTP parser usage into Media Capabilities and WebrtcGmpVideoCodec support functions r=pehrsons,jib
-      2026-05-30  250dcf38e3ee  Bug 2037810 - Part 5: Add H.264 FMTP parser and GTests r=pehrsons
-      2026-05-30  44f91d83acc4  Bug 2037810 - Part 2: Improve accuracy of Media Capabilities support queries based on media resolution/framerate. Uses PDM/PEMFactory checks to more easily allow additional verification in the future. r=pehrsons
-      2026-05-29  2c54b598575c  Bug 2037810 - Part 8: Reject WebRTC MediaCapabilities H.264 queries when resolution/framerate exceeds the requested level r=pehrsons,jib
-      2026-05-29  cb6c70254a0b  Bug 2037810 - Part 6: Integrate H.264 FMTP parser usage into Media Capabilities and WebrtcGmpVideoCodec support functions r=pehrsons,jib
-      2026-05-29  6809ded0d5b5  Bug 2037810 - Part 5: Add H.264 FMTP parser and GTests r=pehrsons
-      2026-05-29  2e5cac84c535  Bug 2037810 - Part 2: Improve accuracy of Media Capabilities support queries based on media resolution/framerate. Uses PDM/PEMFactory checks to more easily allow additional verification in the future. r=pehrsons
+      2026-11-05  cbecddbf24f0  Bug 2088985: Update the audio receive stream's sync group in place r=pehrsons
+      2026-10-28  64a0f13ed45a  Bug 2057265: Implement RTCEncodingOptions.keyFrame in RTCRtpSender.setParameters r=bwc,webidl,smaug
+      2026-10-15  acdee14ad3d9  Bug 2074737: implement webrtc stats targetBitrate and remove totalEncodedBytesTarget r=bwc,webidl,smaug
+      2026-09-17  ed1f83e4ff90  Bug 2071008: suppress dtls error on ice failures r=bwc
+      2026-08-18  ca4fce5c5859  Bug 2022715: implement RTCConfiguration.alwaysNegotiateDataChannels r=bwc,webidl,saschanaz,smaug
+      2026-07-17  9e4231190d2c  Bug 2048521: implement webrtc rtxSsrc and retransmission stats r=bwc,webidl,smaug
+      2026-07-13  b8f869b898fb  Bug 2054208: don't send DTMF on a disabled sender r=bwc
+      2026-07-13  6f706ad9371a  Bug 2053510: (attempt to) deflake test_peerConnection_setParameters_audioActive.html r=bwc
+      2026-07-08  58c402846b98  Bug 1813848: wire up RTCRtpEncodingParameters.active for audio r=bwc
+      2026-06-18  8c6cf37262aa  Bug 2047693: implement candidate-pair packetsSent/packetsReceived r=bwc,webidl,emilio
+      2026-06-18  731e3a8c1875  Bug 2048150: add IPC serialization for keyFramesEncoded stats r=pehrsons
+      2026-06-17  09dbf44d8bc6  Bug 2048150: implement webrtc outbound-rtp keyFramesEncoded stats r=pehrsons,webidl,smaug
+      2026-06-15  631e1d9fefbd  Bug 2019349: Implement RTCTransportStats (bytes|packets)(Sent|Received) r=bwc,smaug,webidl
 
-[11] Anna Weine  —  10 patch(es)
+[10] Anna Weine  —  9 patch(es)
     ----------------------------------------------------------------------
       2026-09-25  2146b63ac3a0  Bug 2072206 - Reject local descriptions whose DTLS fingerprint was modified r=webrtc-reviewers,bwc
       2026-09-14  6ac277500440  Bug 2047968 - Don't send the ML-KEM key share for WebRTC DTLS by default r=bwc
@@ -394,9 +364,8 @@ Known aliases (applied in HTML report, NOT below):
       2026-06-08  f4d23030a8c7  Bug 1805446 - Implement getRemoteCertificates r=webidl,webrtc-reviewers,smaug,bwc
       2026-06-08  477b74694ee6  Bug 1805446 - Implement getRemoteCertificates r=webidl,webrtc-reviewers,smaug,bwc
       2026-06-04  6a5aa130d8db  Bug 2041174 - Update webrtcdtls.KEA expiration to FF 158 r=webrtc-reviewers,bwc
-      2026-06-01  3dff814f6a32  Bug 2019389 - Implement RTCTransportStats.tlsVersion/dtlsCipher/srtpCipher r=webidl,webrtc-reviewers,bwc,smaug
 
-[12] Alastor Wu  —  8 patch(es)
+[11] Alastor Wu  —  8 patch(es)
     ----------------------------------------------------------------------
       2026-06-04  195069d1394d  Bug 2044124 - Part 26: Use MOZ_LOG_FMT in gmp. r=media-playback-reviewers,webrtc-reviewers,aosmond,bwc
       2026-06-04  bb3d6473fabb  Bug 2044124 - Part 22: Use MOZ_LOG_FMT in webrtc jsapi, sdp and logging bridges. r=webrtc-reviewers,bwc
@@ -407,17 +376,18 @@ Known aliases (applied in HTML report, NOT below):
       2026-06-04  53bb624d2303  Bug 2044124 - Part 19: Use MOZ_LOG_FMT in webrtc MOZ_LOG-based logs. r=webrtc-reviewers,bwc
       2026-06-04  3c035e5c409a  Bug 2044124 - Part 14: Use MOZ_LOG_FMT in systemservices. r=webrtc-reviewers,pehrsons
 
-[13] Chun-Min Chang  —  7 patch(es)
+[12] Chun-Min Chang  —  8 patch(es)
     ----------------------------------------------------------------------
+      2026-11-25  17f59ece74fa  Bug 2073405 - Add a mochitest for VP8 and VP9 senders at an odd resolution. r=webrtc-reviewers,bwc
+      2026-11-23  87b0e6537121  Bug 2071133 - Describe encoder input with ImagePixelFormat r=media-playback-reviewers,webrtc-reviewers,pehrsons,alwu
       2026-11-20  bcf3b8d9cfde  Bug 2071133 - Describe encoder input with ImagePixelFormat r=media-playback-reviewers,webrtc-reviewers,pehrsons,alwu
       2026-11-13  1196a14f92dc  Bug 2054640 - Test direct srcObject resource selection r=webrtc-reviewers,dbaker
       2026-11-13  ec086cd87f52  Bug 2054640 - Test primed peerIdentity MediaStream sinks r=webrtc-reviewers,dbaker
       2026-10-06  48d9b1dd2acc  Bug 2066289 - Reject malformed planar image picture geometry r=media-playback-reviewers,webrtc-reviewers,gfx-reviewers,pehrsons,alwu,bradwerth
       2026-07-10  356865dc0655  Bug 2045379 - Return nsresult from AudioPacketizer::Input and guard sample-count calculation r=media-playback-reviewers,webrtc-reviewers,bwc,alwu
       2026-07-09  e98c0c450b40  Bug 2045379 - Return nsresult from AudioPacketizer::Input and guard sample-count calculation r=media-playback-reviewers,webrtc-reviewers,bwc,alwu
-      2026-05-29  b190420418d1  Bug 2040529 - Map webrtc::H264Level to H264_LEVEL by enumerator name r=webrtc-reviewers,dbaker
 
-[14] Andrew Osmond  —  5 patch(es)
+[13] Andrew Osmond  —  5 patch(es)
     ----------------------------------------------------------------------
       2026-11-16  5e9cd4194e59  Bug 2092617 - Part 4. Add a mochitest for receiving VP9 with spatial layers. r=webrtc-reviewers,pehrsons
       2026-11-16  930cb2f5737a  Bug 2092617 - Part 1. Disable VP9 quality scaling when sending several spatial layers. r=webrtc-reviewers,pehrsons
@@ -425,81 +395,86 @@ Known aliases (applied in HTML report, NOT below):
       2026-10-06  fa8ca72860ba  Bug 1988531 - Part 3. Update media test annotations for Android isolated process. r=media-playback-reviewers,webrtc-reviewers,pehrsons,padenot
       2026-08-26  6c793c29341b  Bug 2066498 - Switch Android to new encoder creation strategy to only prefer platform for hardware encoders. r=webrtc-reviewers,pehrsons
 
-[15] Jens Stutte  —  4 patch(es)
+[14] Jens Stutte  —  4 patch(es)
     ----------------------------------------------------------------------
       2026-10-06  775ebad2ccf3  Bug 2077997 - Give dcsctp a real clock by implementing DcSctpSocketCallbacks::Now(). r=webrtc-reviewers,bwc
       2026-10-06  26560438237f  Bug 2077997 - Use the WebIDL spelling of maxPacketLifeTime in the dcsctp interop test. r=webrtc-reviewers,bwc
       2026-10-05  1bc3ef9fb160  Bug 2078004 - Skip polling a process for WebRTC stats history while its previous reply is outstanding. r=webrtc-reviewers,ng,jib
       2026-09-18  7587ade26b11  Bug 1973646 - Use std::source_location in WebrtcLocation. r=webrtc-reviewers,pehrsons
 
-[16] Lars Eggert  —  4 patch(es)
+[15] Lars Eggert  —  4 patch(es)
     ----------------------------------------------------------------------
       2026-10-29  1298e77b1c0f  Bug 2077172 - Update docs and comments that described the socket process. r=necko-reviewers,ipc-reviewers,webrtc-reviewers,sandbox-reviewers,crashreporting-reviewers,chumphreys,jesup,bwc
       2026-10-29  742b6f512cb8  Bug 2077172 - Remove the media transport IPC and the socket process bridge. r=webrtc-reviewers,necko-reviewers,ipc-reviewers,bwc,valentin
       2026-10-29  552864078bdd  Bug 2077172 - Always run WebRTC media transport in the content process. r=webrtc-reviewers,sandbox-reviewers,bobowen,bwc
       2026-10-29  c41d0b5b2ae0  Bug 2077172 - Remove the unused WebSocketConnection classes and fold WebSocketChannel helpers. r=necko-reviewers,webrtc-reviewers,bwc,valentin
 
-[17] Nika Layzell  —  4 patch(es)
+[16] Nika Layzell  —  4 patch(es)
     ----------------------------------------------------------------------
       2026-08-31  c51090b13586  Bug 2052614 - Add a structured RemoteType representation. r=ipc-reviewers,necko-reviewers,geckoview-reviewers,extension-reviewers,media-playback-reviewers,webrtc-reviewers,places-reviewers,layout-reviewers,dom-worker-reviewers,ai-platform-reviewers,sandbox-reviewers,janerik,emilio,hiro,kershaw,bwc,asuth,mccr8,alwu,nordzilla,valentin,bobowen
       2026-08-18  bba02ee0e47d  Bug 2056357 - Part 1: Unify IPDL actor devirutalization logic, and require types to be fully qualified, r=ipc-reviewers,necko-reviewers,dom-storage-reviewers,jesup,mccr8
       2026-08-13  858573a9f98f  Bug 2056357 - Part 1: Unify IPDL actor devirutalization logic, and require types to be fully qualified, r=ipc-reviewers,necko-reviewers,dom-storage-reviewers,jesup,mccr8
       2026-06-29  12dece120f68  Bug 2048423 - Part 2: Simplify RunnableMethod and InvokeAsync method handling, r=xpcom-reviewers,necko-reviewers,extension-reviewers,media-playback-reviewers,webrtc-reviewers,win-reviewers,layout-reviewers,dom-worker-reviewers,alwu,asuth,pehrsons,valentin,emilio,robwu,sandbox-reviewers,gstoll,bobowen
 
-[18] Ryan VanderMeulen  —  4 patch(es)
+[17] Ryan VanderMeulen  —  4 patch(es)
     ----------------------------------------------------------------------
       2026-11-09  0cc6ebbaf802  Bug 2091076 - Suppress the deprecation javac lint in WebRTC's Android Java. r=webrtc-reviewers,mjf
       2026-11-04  e4ab83126e0e  Bug 2088574 - Always enforce the STUN rate limits and only assert on exceeding them in Nightly. r=bwc
       2026-07-06  b8fd9b52c7e3  Bug 1965053 - suppress -Wcomma and -Wtautological-type-limit-compare spam from the abseil build. r=mjf
       2026-07-06  17c9305a6759  Bug 2051377 - update PeerConnectionCtx.cpp to new absl_nonnull attribute syntax. r=mjf
 
-[19] Dan Baker  —  3 patch(es)
+[18] Dan Baker  —  3 patch(es)
     ----------------------------------------------------------------------
       2026-09-17  46654f4e465a  Bug 2072400 (MOZ) - Track RTP sources locally in AudioConduit/VideoConduit after libwebrtc removed call-layer GetSources();r=webrtc-reviewers,pehrsons
       2026-09-16  6de37f960413  Bug 2072400 - updated default_config_env for v155
       2026-09-08  76cbb5410ee4  Bug 2069067 - updated default_config_env for v154
 
-[20] Florian Quèze  —  3 patch(es)
+[19] Florian Quèze  —  3 patch(es)
     ----------------------------------------------------------------------
       2026-10-08  6f7037f8e865  Bug 2079736 - Remove macOS 14.70 conditions from mochitest suites that no longer run there. r=aryx,media-playback-reviewers,search-reviewers,webrtc-reviewers,devtools-reviewers,tabbrowser-reviewers,places-reviewers,firefox-style-system-reviewers,sandbox-reviewers,niklas,Standard8,dshin,aosmond,bobowen,mjf,bomsy
       2026-10-07  5d6730069fc8  Bug 2078158 - Re-enable tests disabled on Linux that pass there on try. r=aryx,necko-reviewers,webdriver-reviewers,webcompat-reviewers,media-playback-reviewers,webrtc-reviewers,devtools-reviewers,dom-storage-reviewers,firefox-style-system-reviewers,layout-reviewers,device-api-reviewers,Sasha,Gijs,padenot,twisniewski,gstoll,dshin,jdescottes,bwc,masayuki,edgar,valentin,jesup
       2026-10-07  c56d6aa21d08  Bug 2078158 - Re-enable tests disabled on Windows that pass there on try. r=aryx,necko-reviewers,mtigley,webcompat-reviewers,extension-reviewers,settings-reviewers,application-update-reviewers,credential-management-reviewers,search-reviewers,webrtc-reviewers,devtools-reviewers,tabbrowser-reviewers,profiler-reviewers,migration-reviewers,urlbar-reviewers,firefox-style-system-reviewers,layout-reviewers,sandbox-reviewers,crashreporting-reviewers,Gijs,Standard8,manuel,gcardieri,niklas,twisniewski,bobowen,dshin,canova,jdescottes,bwc,mconley,cdupuis,valentin,robwu
 
-[21] Jeff Muizelaar  —  3 patch(es)
+[20] az  —  3 patch(es)
     ----------------------------------------------------------------------
-      2026-05-29  ae9b62d0a087  Bug 1654642 - Enable transport-cc for audio codecs; r=bwc,dbaker
-      2026-05-28  6321f4d25838  Bug 2043413 - Avoid sending null data to NewArrayBufferWithUserOwnedContents() r=webrtc-reviewers,dbaker,pehrsons
-      2026-05-28  0d5b7855478e  Bug 2042881 - Configure audio send stream bitrate range and BWE allocation. r=webrtc-reviewers,dbaker
+      2026-07-15  90968e9918a2  Bug 2052237 - Keep hardware H.264 decode for WebRTC when no software decoder is available. r=dbaker
+      2026-07-06  0157fffe8fe6  Bug 2052237 - Remove H.264 Access Unit Delimiter NALs before WebRTC OpenH264 decoder. r=dbaker
+      2026-06-22  6783fdc435ad  Bug 2048617 - Parse VP8/VP9 quantization parameters in the WebRTC platform decoder for the qpSum stat r=pehrsons
 
-[22] Alex Franchuk  —  2 patch(es)
-    ----------------------------------------------------------------------
-      2026-05-28  7f9380c2516c  Bug 2011922 - Add more IPCMessageUtils specializations for STL types r=nika,necko-reviewers,media-playback-reviewers,webrtc-reviewers,bwc,aosmond
-      2026-05-27  3fe4cdbf48a0  Bug 2011922 - Add more IPCMessageUtils specializations for STL types r=nika,necko-reviewers,media-playback-reviewers,webrtc-reviewers,bwc,aosmond
-
-[23] Alexandra Borovova  —  2 patch(es)
+[21] Alexandra Borovova  —  2 patch(es)
     ----------------------------------------------------------------------
       2026-06-23  eef67eea00ca  Bug 2041678 - Invalidate device cache when recording a browser window on desktop in the privileged context. r=webrtc-reviewers,pehrsons,jib
       2026-06-23  014a7422887a  Bug 2041678 - Allow capturing a browser in a priviliged context beyond Nighly. r=webrtc-reviewers,pehrsons
 
-[24] Andrew McCreight  —  2 patch(es)
+[22] Andrew McCreight  —  2 patch(es)
     ----------------------------------------------------------------------
       2026-08-21  ebfe5a48e753  Bug 2063717, part 2 - Replace uses of services::GetAsyncShutdownService(). r=xpcom-reviewers,webrtc-reviewers,places-reviewers,media-playback-reviewers,emilio,padenot,pehrsons,Standard8
       2026-08-18  874a3483e357  Bug 2063717, part 2 - Replace uses of services::GetAsyncShutdownService(). r=xpcom-reviewers,webrtc-reviewers,places-reviewers,media-playback-reviewers,emilio,padenot,pehrsons,Standard8
 
-[25] Keith Cirkel  —  2 patch(es)
+[23] Arnaud Bienner  —  2 patch(es)
+    ----------------------------------------------------------------------
+      2026-11-24  fc978f34cf01  Bug 2095944 - Use new Atomic::load method in dom/media/webrtc. r=webrtc-reviewers,mjf
+      2026-11-18  ace887715a4e  Bug 2089597 - nsBaseHashTable: rename PtrGetWeak to GetRawPtr. r=xpcom-reviewers,necko-reviewers,webrtc-reviewers,dom-storage-reviewers,layout-reviewers,gamepad-reviewers,chumphreys,jesup,bwc,saschanaz,emilio,janv
+
+[24] Keith Cirkel  —  2 patch(es)
     ----------------------------------------------------------------------
       2026-08-12  0b8e483660a6  Bug 2045043 - Part 62 - Fixup final classes using _FINAL cycle collecting isupports macro in dom/media r=smaug
       2026-06-09  f72f3f6b870c  Bug 2045043 - Part 2 - Fixup final classes using _FINAL cycle collecting isupports macro in dom/media r=media-playback-reviewers,webrtc-reviewers,alwu,pehrsons
 
-[26] Martin Sirringhaus  —  2 patch(es)
+[25] Martin Sirringhaus  —  2 patch(es)
     ----------------------------------------------------------------------
       2026-09-30  a7482b1babe9  Bug 1797270 - Make WebRTC work with FIPS enabled r=keeler,webrtc-reviewers,kershaw,bwc,webidl,smaug,ipc-reviewers
       2026-09-25  b42e262b3431  Bug 1797270 - Make WebRTC work with FIPS enabled r=keeler,webrtc-reviewers,kershaw,bwc,webidl,smaug,ipc-reviewers
 
-[27] Nico Grunbaum  —  2 patch(es)
+[26] Nico Grunbaum  —  2 patch(es)
     ----------------------------------------------------------------------
       2026-06-16  64ee9356cd91  Bug 2047265 (MOZ) - switch from deprecated OnDroppedFrame to OnFrameDropped
       2026-06-12  28feeae34abb  Bug 2047265 - updated default_config_env for v150
+
+[27] Paul Adenot  —  2 patch(es)
+    ----------------------------------------------------------------------
+      2026-11-25  e4c54effc0a0  Bug 2069282 - Test that repeated SpeechRecognition sessions do not re-prompt for the microphone. r=webrtc-reviewers,jib,pehrsons
+      2026-09-02  4691cfeac0ad  Bug 2058923 - Handle rejection of fire-and-forget play() calls in WebRTC mochitest helpers. r=webrtc-reviewers,bwc
 
 [28] Timothy Nikkel  —  2 patch(es)
     ----------------------------------------------------------------------
@@ -515,66 +490,50 @@ Known aliases (applied in HTML report, NOT below):
     ----------------------------------------------------------------------
       2026-10-15  7f30f992f9d8  Bug 2038789 - Add backend target resolution and use it for `mach gtest` r=mjf
 
-[31] Arnaud Bienner  —  1 patch(es)
-    ----------------------------------------------------------------------
-      2026-11-18  ace887715a4e  Bug 2089597 - nsBaseHashTable: rename PtrGetWeak to GetRawPtr. r=xpcom-reviewers,necko-reviewers,webrtc-reviewers,dom-storage-reviewers,layout-reviewers,gamepad-reviewers,chumphreys,jesup,bwc,saschanaz,emilio,janv
-
-[32] Dale Harvey  —  1 patch(es)
+[31] Dale Harvey  —  1 patch(es)
     ----------------------------------------------------------------------
       2026-10-14  42ce30444242  Bug 2080638 - Use moz-src for dom/media r=webrtc-reviewers,ng
 
-[33] Emilio Cobos Álvarez  —  1 patch(es)
+[32] Emilio Cobos Álvarez  —  1 patch(es)
     ----------------------------------------------------------------------
       2026-08-27  5708a8ea6501  Bug 2067071 - Fix a couple rust nightly warnings. r=gfx-reviewers,firefox-style-system-reviewers,dshin
 
-[34] Jan-Ivar Bruaroey  —  1 patch(es)
+[33] Jan-Ivar Bruaroey  —  1 patch(es)
     ----------------------------------------------------------------------
       2026-09-23  5e3436479eb7  Bug 2067816 - Store desktop capture sources in an nsTArray instead of a map. r=pehrsons
 
-[35] Jan-Niklas Jaeschke  —  1 patch(es)
+[34] Jan-Niklas Jaeschke  —  1 patch(es)
     ----------------------------------------------------------------------
       2026-09-23  ea97a01126f9  Bug 2048943 - Part 2: Qualify mozilla::Range<T> ahead of nsRange rename. r=dom-core-reviewers,media-playback-reviewers,webrtc-reviewers,padenot,keithamus,mjf,ipc-reviewers
 
-[36] John M. Schanck  —  1 patch(es)
+[35] John M. Schanck  —  1 patch(es)
     ----------------------------------------------------------------------
       2026-10-08  10f497b13fab  Bug 2079527 - avoid constructing CERTCertificates for the peer in TransportLayerDtls. r=webrtc-reviewers,bwc
 
-[37] Manuel Bucher  —  1 patch(es)
-    ----------------------------------------------------------------------
-      2026-06-01  385ca3a838f0  Bug 2035872 - Move originAttributes to socket base class nsASocketHandler r=necko-reviewers,webrtc-reviewers,bwc,kershaw
-
-[38] Masayuki Nakano  —  1 patch(es)
+[36] Masayuki Nakano  —  1 patch(es)
     ----------------------------------------------------------------------
       2026-06-09  6388e5884115  Bug 2044523 - Make `nsPIDOMWindow.h` stop including `nsPIDOMWindowInlines.h` r=dom-core-reviewers,geckoview-reviewers,media-playback-reviewers,webrtc-reviewers,win-reviewers,layout-reviewers,manuel,aosmond,smaug,bwc,gstoll,dholbert,farre,m_kato
 
-[39] Paul Adenot  —  1 patch(es)
-    ----------------------------------------------------------------------
-      2026-09-02  4691cfeac0ad  Bug 2058923 - Handle rejection of fire-and-forget play() calls in WebRTC mochitest helpers. r=webrtc-reviewers,bwc
-
-[40] Resonance  —  1 patch(es)
+[37] Resonance  —  1 patch(es)
     ----------------------------------------------------------------------
       2026-11-09  58ec5dbda849  Bug 2083466 - Request a SystemClockDriver graph for remote audio tracks in RTCRtpReceiver. r=karlt,webrtc-reviewers,bwc
 
-[41] Ryan Curran  —  1 patch(es)
-    ----------------------------------------------------------------------
-      2026-05-29  d51f90c6573d  Bug 2037084 - Enable crashtest (opt) on macosx1500-aarch64-vms r=media-playback-reviewers,webrtc-reviewers,bwc,padenot
-
-[42] Seungmin Kim  —  1 patch(es)
+[38] Seungmin Kim  —  1 patch(es)
     ----------------------------------------------------------------------
       2026-10-20  b07104df94c1  Bug 2083702 - Paint I420 frames libwebrtc decodes itself in the color space they declare. r=webrtc-reviewers,pehrsons,gfx-reviewers,bradwerth
 
-[43] Tom Schuster  —  1 patch(es)
+[39] Tom Schuster  —  1 patch(es)
     ----------------------------------------------------------------------
       2026-10-21  f0db5b0a357d  Bug 2072261 - Part 2: Block WebRTC connections with Connection Allowlists. r=bwc
 
-[44] Valentin Gosu  —  1 patch(es)
+[40] Valentin Gosu  —  1 patch(es)
     ----------------------------------------------------------------------
       2026-10-23  fe252098380d  Bug 1876483 - Stop calling nsIURIMutator.setSpec outside necko, and add a lint to prevent new callers. r=necko-reviewers,geckoview-reviewers,webrtc-reviewers,places-reviewers,layout-reviewers,dshin,bwc,m_kato,mak,ini
 
-[45] William McDonald  —  1 patch(es)
+[41] William McDonald  —  1 patch(es)
     ----------------------------------------------------------------------
       2026-08-18  3789074e335c  Bug 1034964 - Use regular nomination with ICE-Lite peers. r=webrtc-reviewers,bwc
 
-[46] rnvannatta  —  1 patch(es)
+[42] rnvannatta  —  1 patch(es)
     ----------------------------------------------------------------------
       2026-07-26  d6b3f25c2e04  Bug 2052617 - Fix off by one error in YuvStamper::WriteDigit. r=webrtc-reviewers,mjf
