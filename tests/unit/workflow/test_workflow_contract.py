@@ -278,3 +278,8 @@ def test_rebases_onto_main_before_pushing(workflow_text):
 def test_one_refresh_at_a_time(workflow_text):
     """Two runs would both rebase regenerated outputs onto each other."""
     assert "concurrency:\n  group: weekly-refresh\n  cancel-in-progress: false" in workflow_text
+
+
+def test_scheduled_for_monday_9am_pacific(workflow_text):
+    """A timezone, not a UTC offset, so the hour holds across DST."""
+    assert "- cron: '0 9 * * 1'\n      timezone: \"America/Los_Angeles\"" in workflow_text
