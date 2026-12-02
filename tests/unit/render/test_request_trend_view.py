@@ -91,3 +91,11 @@ def test_pending_split_toggle_defaults_to_age():
     toggle = html.split('id="request-pending-split"', 1)[1].split("</div>", 1)[0]
     assert 'data-split="age" aria-pressed="true"' in toggle
     assert 'data-split="origin" aria-pressed="false"' in toggle
+
+
+def test_split_toggle_does_not_share_the_libwebrtc_filter_class():
+    # The libwebrtc table queries every `.lw-filter` on the page.
+    html = render_html(_MINIMAL_DATA)
+    toggle = re.search(r'id="request-pending-split".*?</div>', html, re.DOTALL)
+    assert toggle and "split-pill" in toggle.group(0)
+    assert "lw-filter\"" not in toggle.group(0)

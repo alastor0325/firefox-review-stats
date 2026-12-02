@@ -452,10 +452,10 @@
   .lw-stack-table-wrap summary { cursor: pointer; color: var(--ink-soft); }
   .lw-fix-where { display: inline-block; min-width: 170px; }
   .lw-filters { display: flex; flex-wrap: wrap; gap: 6px; margin: 2px 0 10px; }
-  .lw-filter { font-family: var(--mono); font-size: 11px; padding: 3px 9px; border-radius: 999px;
+  .lw-filter, .split-pill { font-family: var(--mono); font-size: 11px; padding: 3px 9px; border-radius: 999px;
                border: 1px solid var(--rule); background: var(--surface); color: var(--ink);
                cursor: pointer; }
-  .lw-filter[aria-pressed="true"] { background: var(--pill-active); color: var(--pill-active-fg);
+  .lw-filter[aria-pressed="true"], .split-pill[aria-pressed="true"] { background: var(--pill-active); color: var(--pill-active-fg);
                                     border-color: var(--pill-active); }
   .lw-filter-n { opacity: 0.7; }
   .lw-chip.is-match { background: var(--ink); color: var(--paper); }
@@ -1614,8 +1614,8 @@ __GH_CORNER__
   <section class="request-trend">
     <h2>Pending review requests — <span class="request-trend-group"></span> <span class="info" data-tip="At the end of each ISO week: review requests to the group, from any author, that have no reviewer response yet. The dashed line is the total; the buttons split it by how long requests have waited or by who wrote the patch. The current week is counted up to the last refresh. The period buttons set how many weeks are shown."></span></h2>
     <div class="lw-filters" id="request-pending-split" role="group" aria-label="Split pending requests by">
-      <button type="button" class="lw-filter" data-split="age" aria-pressed="true">By age</button>
-      <button type="button" class="lw-filter" data-split="origin" aria-pressed="false">By author</button>
+      <button type="button" class="split-pill" data-split="age" aria-pressed="true">By age</button>
+      <button type="button" class="split-pill" data-split="origin" aria-pressed="false">By author</button>
     </div>
     <div class="chart-box tall"><canvas id="chart-request-pending"></canvas></div>
     <div class="footer-note">A request starts when the group is added as a reviewer (or at revision creation). It ends at the first comment, accept or request-changes by any reviewer other than the author (bots excluded), the same first reaction as "time to react", or when the revision is abandoned, landed or the group is removed. "Changes planned" pauses the wait and "requested review" resumes it, with age counted from the resume (so a draft starts waiting when review is requested). A re-request after a review is not counted. Includes revisions that never landed. <span id="request-trend-coverage"></span></div>
@@ -4084,7 +4084,7 @@ function renderRequestTrend(periodKey) {
   if (rt.n_fetch_failures) coverage += ` ${plural(rt.n_fetch_failures, 'revision', 'revisions')} could not be fetched on the last refresh; the last known state is used.`;
   document.getElementById('request-trend-coverage').textContent = coverage;
   const view = sliceRequestTrend(rt, periodKey);
-  document.querySelectorAll('#request-pending-split .lw-filter').forEach(b => {
+  document.querySelectorAll('#request-pending-split .split-pill').forEach(b => {
     b.setAttribute('aria-pressed', String(b.dataset.split === requestPendingSplit));
   });
 
@@ -4179,7 +4179,7 @@ function renderRequestTrend(periodKey) {
   });
 }
 
-document.querySelectorAll('#request-pending-split .lw-filter').forEach(btn => {
+document.querySelectorAll('#request-pending-split .split-pill').forEach(btn => {
   btn.addEventListener('click', () => {
     requestPendingSplit = btn.dataset.split;
     renderRequestTrend(PERIOD_TO_KEY[document.body.dataset.period] || '6m');
