@@ -1607,6 +1607,27 @@ __GH_CORNER__
   </section>
 </div>
 
+<!-- ============= REVIEW REQUESTS (6m / 3m / 1m) ============= -->
+<div id="request-trend-block" class="team-only total-only" style="display:none">
+  <h2 class="page-divider">Review requests <em>— all authors, by week</em></h2>
+
+  <section class="request-trend">
+    <h2>Pending review requests — <span class="request-trend-group"></span> <span class="info" data-tip="At the end of each ISO week: review requests to the group, from any author, that have no reviewer response yet. The dashed line is the total; the buttons split it by how long requests have waited or by who wrote the patch. The current week is counted up to the last refresh. The period buttons set how many weeks are shown."></span></h2>
+    <div class="lw-filters" id="request-pending-split" role="group" aria-label="Split pending requests by">
+      <button type="button" class="lw-filter" data-split="age" aria-pressed="true">By age</button>
+      <button type="button" class="lw-filter" data-split="origin" aria-pressed="false">By author</button>
+    </div>
+    <div class="chart-box tall"><canvas id="chart-request-pending"></canvas></div>
+    <div class="footer-note">A request starts when the group is added as a reviewer (or at revision creation). It ends at the first comment, accept or request-changes by any reviewer other than the author (bots excluded), the same first reaction as "time to react", or when the revision is abandoned, landed or the group is removed. "Changes planned" pauses the wait and "requested review" resumes it, with age counted from the resume (so a draft starts waiting when review is requested). A re-request after a review is not counted. Includes revisions that never landed. <span id="request-trend-coverage"></span></div>
+  </section>
+
+  <section class="request-trend">
+    <h2>New review requests per week — by author <span class="info" data-tip="Review requests to the group, counted in the ISO week the revision was created, split by who wrote the patch. Bar height is the week's total."></span></h2>
+    <div class="chart-box tall"><canvas id="chart-request-new"></canvas></div>
+    <div class="footer-note">"Team" = listed members. "Mozilla" = other Mozilla staff, from a curated list. "External" = everyone else, including contractors.</div>
+  </section>
+</div>
+
 <!-- ============= TEAM WAIT-TIME (most recent week only) ============= -->
 <div id="phab-section-week" class="team-only weekly-only" style="display:none">
   <h2 class="page-divider">Review wait time <em>— most recent week</em></h2>
@@ -1930,6 +1951,13 @@ headerMeta.appendChild(timeLine);
 
 const PERIOD_TO_KEY = { 'total': '6m', '1m': '1m', '3m': '3m' };
 
+// Review-request charts: how many trailing ISO weeks each period shows
+// (null = the whole 6-month series). 13 and 5 weeks cover the 90 and 30
+// days the 3m / 1m Phab windows use. The pending chart's split toggle is
+// kept here so it survives period changes.
+const REQUEST_TREND_WEEKS = { '6m': null, '3m': 13, '1m': 5 };
+let requestPendingSplit = 'age';
+
 // Track Chart instances so re-renders can destroy them before
 // creating a replacement on the same <canvas> — Chart.js otherwise
 // errors out with "Canvas is already in use by chart #N".
@@ -2027,6 +2055,7 @@ function renderTeamTotalView(periodKey) {
 
   // Phab section for the same window
   renderPhabTotalView(periodKey);
+  renderRequestTrend(periodKey);
 
   attachTooltips(document);
 }
@@ -2157,8 +2186,8 @@ const VIEW_SECONDARY_AXIS = {
 
 let applyingHash = false;
 
-function writeHash() {
-  if (applyingHash) return;
+// `view[/axis]` for what is on screen now.
+function currentHash() {
   const v = document.body.dataset.view;
   let h = v;
   const secondary = VIEW_SECONDARY_AXIS[v];
@@ -2166,6 +2195,12 @@ function writeHash() {
     const current = document.body.dataset[secondary.axis] || secondary.def;
     h += '/' + (secondary.toHash ? (secondary.toHash[current] || current) : current);
   }
+  return h;
+}
+
+function writeHash() {
+  if (applyingHash) return;
+  const h = currentHash();
   if (('#' + h) === location.hash) return;
   setHash(h);
 }
@@ -2180,6 +2215,7 @@ function applyHash() {
   const raw = location.hash.replace(/^#/, '');
   if (!raw) return;
   // A third segment names one item in the subview; see `target` above.
+  // Otherwise the last segment may name a chart (see openChart).
   const [v, sub, card] = raw.split('/');
   // Only switch to a view whose tab is actually present/visible.
   if (!visibleAxisValues('view').includes(v)) return;
@@ -2196,6 +2232,9 @@ function applyHash() {
       secondary.set(resolved);
       const open = card && secondary.target && secondary.target[resolved];
       if (open) open(decodeURIComponent(card));
+      else if (card) openChart(decodeURIComponent(card));
+    } else if (sub) {
+      openChart(decodeURIComponent(sub));
     }
   } finally {
     applyingHash = false;
@@ -2235,6 +2274,41 @@ function copyCardLink(ev, a) {
     a._reset = setTimeout(() => a.classList.remove('is-copied'), 1500);
   };
   if (navigator.clipboard) navigator.clipboard.writeText(location.href).then(done, () => {});
+}
+
+// Chart anchors. Every section holding a chart gets the metric cards' link
+// icon, so one chart can be linked directly: #<view>[/<period>]/<chart>, e.g.
+// #team/1m/request-pending. The chart's name is its canvas id without
+// "chart-", and the link carries the view and period on screen when it is
+// used, since that is what decides whether the chart is shown at all.
+document.querySelectorAll('section canvas[id^="chart-"]').forEach(canvas => {
+  const sec = canvas.closest('section');
+  const h2 = sec && sec.querySelector('h2');
+  if (!h2 || sec.dataset.chart) return;  // one link per section
+  sec.dataset.chart = canvas.id.slice('chart-'.length);
+  const a = document.createElement('a');
+  a.className = 'pm-row-link chart-link';
+  a.textContent = '\u{1F517}';
+  a.title = 'Copy link to this chart';
+  a.setAttribute('aria-label', 'Copy link to this chart');
+  const point = () => { a.href = '#' + currentHash() + '/' + sec.dataset.chart; };
+  point();
+  a.addEventListener('pointerenter', point);
+  a.addEventListener('focus', point);
+  a.addEventListener('click', ev => { point(); copyCardLink(ev, a); });
+  h2.appendChild(a);
+});
+
+// Scroll a chart into view, clear of the sticky .top-bar (same offset as
+// openMetricCard). A name not on the page, or a chart the view/period
+// doesn't show, leaves the scroll position alone.
+function openChart(name) {
+  const sec = document.querySelector(`section[data-chart="${CSS.escape(name)}"]`);
+  if (!sec || !sec.offsetParent) return;
+  const bar = document.querySelector('.top-bar');
+  document.documentElement.style.scrollPaddingTop =
+    ((bar ? bar.offsetHeight : 0) + 12) + 'px';
+  sec.scrollIntoView({ block: 'start' });
 }
 
 // If the report was generated before `team_views` was introduced,
@@ -3985,6 +4059,131 @@ new Chart(document.getElementById('chart-trend-all'), {
     scales: { y: { beginAtZero: true } },
     maintainAspectRatio: false,
   },
+});
+
+// --- Review requests to the group: pending + new per week ---
+// From PHAB_DATA.request_trend (all authors, landed or not), drawn in the
+// 6m / 3m / 1m views with only that period's trailing weeks. Absent for
+// teams without a group PHID, in which case the block stays hidden.
+function sliceRequestTrend(rt, periodKey) {
+  const n = REQUEST_TREND_WEEKS[periodKey];
+  const tail = arr => (n ? arr.slice(-n) : arr);
+  return { weeks: tail(rt.weeks), pending: tail(rt.pending), new_requests: tail(rt.new_requests) };
+}
+
+function renderRequestTrend(periodKey) {
+  const rt = PHAB_DATA && PHAB_DATA.request_trend;
+  if (!rt || !rt.weeks.length) return;
+  document.getElementById('request-trend-block').style.display = '';
+  document.querySelectorAll('.request-trend-group').forEach(el => { el.textContent = DATA.meta.group; });
+  const days = rt.overdue_days;
+  let coverage = `${plural(rt.n_requests, 'request', 'requests')} counted: created in the 6-month window or the 30 days before it, plus older ones still waiting.`
+    + ' Requests that had already waited over 30 days when the window opened and were answered since are not fetched, so the first weeks can read low.';
+  if (rt.n_restricted) coverage += ` Not counted: ${plural(rt.n_restricted, 'restricted (security) revision', 'restricted (security) revisions')}, which need a Phabricator login to read.`;
+  if (rt.n_skipped) coverage += ` Not counted: ${plural(rt.n_skipped, 'older revision', 'older revisions')} whose creation is no longer on the page.`;
+  if (rt.n_fetch_failures) coverage += ` ${plural(rt.n_fetch_failures, 'revision', 'revisions')} could not be fetched on the last refresh; the last known state is used.`;
+  document.getElementById('request-trend-coverage').textContent = coverage;
+  const view = sliceRequestTrend(rt, periodKey);
+  document.querySelectorAll('#request-pending-split .lw-filter').forEach(b => {
+    b.setAttribute('aria-pressed', String(b.dataset.split === requestPendingSplit));
+  });
+
+  // Total is always on; the breakdown lines follow the "Split by" toggle.
+  // Both splits partition the same pending set, so either adds up to it.
+  const line = (label, value, c, group) => ({
+    label, group, data: view.pending.map(r => value(r)),
+    borderColor: c, backgroundColor: c, borderWidth: 2,
+    pointRadius: 3, pointHoverRadius: 5, tension: 0.25, fill: false,
+  });
+  const shown = ds => ds.group === 'total' || ds.group === requestPendingSplit;
+  const pendingSets = [
+    // Transparent fill so the legend swatch shows the dashed outline.
+    { ...line('Total pending', r => r.not_overdue + r.overdue, '#16110D', 'total'),
+      borderWidth: 3, borderDash: [6, 4],
+      backgroundColor: 'rgba(0, 0, 0, 0)', pointBackgroundColor: '#16110D' },
+    line(`Not overdue (< ${days} d)`, r => r.not_overdue, COLOR_NAVY, 'age'),
+    line(`Overdue (${days}+ d)`, r => r.overdue, COLOR_RED, 'age'),
+    line('Team', r => r.team, COLOR_NAVY, 'origin'),
+    line('Mozilla (not team)', r => r.mozilla, COLOR_MUSTARD, 'origin'),
+    line('External', r => r.external, COLOR_FOREST, 'origin'),
+  ];
+  pendingSets.forEach(ds => { ds.hidden = !shown(ds); });
+  resetChart('chart-request-pending');
+  teamCharts['chart-request-pending'] = new Chart(document.getElementById('chart-request-pending'), {
+    type: 'line',
+    data: { labels: view.weeks, datasets: pendingSets },
+    options: {
+      interaction: { mode: 'index', intersect: false },
+      plugins: {
+        legend: {
+          position: 'bottom',
+          labels: { filter: item => shown(pendingSets[item.datasetIndex]) },
+        },
+        tooltip: { callbacks: {
+          title: weeklyTooltip.callbacks.title,
+          footer: items => {
+            if (!items.length) return '';
+            const r = view.pending[items[0].dataIndex];
+            return [
+              `age: ${r.not_overdue} not overdue, ${r.overdue} overdue`,
+              `author: team ${r.team}, Mozilla ${r.mozilla}, external ${r.external}`,
+            ];
+          },
+        }},
+      },
+      scales: { y: { beginAtZero: true, title: { display: true, text: 'pending requests' } } },
+      maintainAspectRatio: false,
+    },
+  });
+
+  const bar = (label, key, c) => ({
+    label, data: view.new_requests.map(r => r[key]),
+    backgroundColor: c, borderColor: '#FFFFFF', borderWidth: { top: 2 },
+    borderSkipped: 'bottom', stack: 'origin',
+  });
+  resetChart('chart-request-new');
+  teamCharts['chart-request-new'] = new Chart(document.getElementById('chart-request-new'), {
+    type: 'bar',
+    data: {
+      labels: view.weeks,
+      datasets: [
+        bar('Team', 'team', COLOR_NAVY),
+        bar('Mozilla (not team)', 'mozilla', COLOR_MUSTARD),
+        bar('External', 'external', COLOR_FOREST),
+      ],
+    },
+    options: {
+      interaction: { mode: 'index', intersect: false },
+      plugins: {
+        legend: { position: 'bottom' },
+        tooltip: { callbacks: {
+          title: weeklyTooltip.callbacks.title,
+          footer: items => {
+            if (!items.length) return '';
+            const r = view.new_requests[items[0].dataIndex];
+            const out = [`${plural(r.team + r.mozilla + r.external, 'new request', 'new requests')}`];
+            const ext = r.external_authors;
+            if (ext.length) {
+              out.push('external: ' + ext.slice(0, 6).join(', ') + (ext.length > 6 ? ', …' : ''));
+            }
+            return out;
+          },
+        }},
+      },
+      scales: {
+        x: { stacked: true },
+        y: { stacked: true, beginAtZero: true, title: { display: true, text: 'new requests' } },
+      },
+      maintainAspectRatio: false,
+    },
+  });
+}
+
+document.querySelectorAll('#request-pending-split .lw-filter').forEach(btn => {
+  btn.addEventListener('click', () => {
+    requestPendingSplit = btn.dataset.split;
+    renderRequestTrend(PERIOD_TO_KEY[document.body.dataset.period] || '6m');
+  });
 });
 
 // =============================================================

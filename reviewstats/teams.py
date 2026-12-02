@@ -15,6 +15,11 @@ Each `Team` bundles the four knobs every report needs:
   review don't count as "landed without team review"). Unlike
   `members`, these never appear in any load-distribution view — they
   are not treated as team members, only as trusted approvers.
+* `group_phid` — the review group's Phab project PHID. Revision
+  search only resolves a project reviewer from its PHID, so this
+  gates the review-request trend charts (all authors, including
+  unlanded revisions); it is on the group's `/tag/<group>/` page.
+  None turns them off for a team.
 * `has_roadmap` — whether this team maintains a curated roadmap, which
   gates the Media Health view. Unlike the other four views, that one is
   not a lens on review process (which is generic across teams) but on
@@ -37,6 +42,7 @@ class Team:
     members: dict[str, str]
     approved_reviewers: frozenset[str] = field(default_factory=frozenset)
     has_roadmap: bool = False
+    group_phid: str | None = None
 
 
 PLAYBACK_TEAM = Team(
@@ -64,6 +70,7 @@ PLAYBACK_TEAM = Team(
     # The media roadmap is curated in the investigation repo; this is the
     # only team with one, so the Media Health view is playback-only.
     has_roadmap=True,
+    group_phid="PHID-PROJ-arjysec4yk5uvikldh4p",
 )
 
 
@@ -71,6 +78,7 @@ WEBRTC_TEAM = Team(
     slug="webrtc",
     display_name="webrtc-reviewers",
     group="webrtc-reviewers",
+    group_phid="PHID-PROJ-dqefqwhdc5bytdu7aj3r",
     # WebRTC code lives in two trees under dom/media. third_party/
     # libwebrtc is a synced upstream and intentionally out of scope
     # — its commits are mostly bulk-import noise.
@@ -92,6 +100,7 @@ GFX_TEAM = Team(
     slug="gfx",
     display_name="gfx-reviewers",
     group="gfx-reviewers",
+    group_phid="PHID-PROJ-h4zotikg6il5tivcpjod",
     # Scope matches what the gfx team actually reviews day-to-day:
     # the gfx tree plus image (decoders), dom/canvas, and dom/webgpu.
     # Restricting to gfx/ alone would miss image (aosmond, tnikkel),
@@ -137,6 +146,7 @@ LAYOUT_TEAM = Team(
     slug="layout",
     display_name="layout-reviewers",
     group="layout-reviewers",
+    group_phid="PHID-PROJ-eq3xkdzr25tjzkci5bjj",
     # All of layout/, including layout/style. The style system has its
     # own group (firefox-style-system-reviewers is the more common tag
     # there, 251 uses vs 69 over 6 months), but this roster reviews
@@ -168,6 +178,7 @@ DOM_CORE_TEAM = Team(
     slug="dom-core",
     display_name="dom-core-reviewers",
     group="dom-core-reviewers",
+    group_phid="PHID-PROJ-3nvaavtwsqqipjcchdmd",
     # An ALLOW-LIST, not `dom/` minus excludes. dom/ is a federation of
     # review groups and dom-core is not the dominant reviewer in most
     # of it: scoping to all of dom/ measures 27% team review, so 73% of
@@ -233,6 +244,7 @@ TRANSLATIONS_TEAM = Team(
     slug="translations",
     display_name="translations-reviewers",
     group="translations-reviewers",
+    group_phid="PHID-PROJ-m3yy47g3xppf3djz6l6c",
     # The translations engine (toolkit) and its browser UI. 6 months of
     # landings measure 70% team review over these two roots. The group
     # also signs off on scattered UI touch points (preferences, urlbar,
@@ -258,6 +270,7 @@ AI_PLATFORM_TEAM = Team(
     slug="ai-platform",
     display_name="ai-platform-reviewers",
     group="ai-platform-reviewers",
+    group_phid="PHID-PROJ-xxkitorhpzb7wsoo3cfp",
     # The ML inference engine and everything built only for it. The
     # first three paths are mots' "Machine Learning: Platform"
     # submodule; the rest sit outside it, but this roster does 70-85% of

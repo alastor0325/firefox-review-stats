@@ -18,13 +18,34 @@ from datetime import datetime, timezone
 from typing import Callable, Iterable
 
 
-_HOST = "https://phabricator.services.mozilla.com"
+HOST = "https://phabricator.services.mozilla.com"
+_HOST = HOST
 _UA = (
     "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) "
     "AppleWebKit/537.36 (KHTML, like Gecko) "
     "Chrome/120.0.0.0 Safari/537.36"
 )
-_BOT_HANDLES = frozenset({"phab-bot", "Lando", "lando", "lando-bot"})
+# Accounts whose comments are automated, never a human review. The
+# review bots post on most revisions, so leaving them out made their
+# comment count as the first reaction.
+_BOT_HANDLES = frozenset({
+    "phab-bot", "Lando", "lando", "lando-bot", "Herald",
+    "reviewbot", "reviewhelper-bot", "media-bot", "hackbot",
+})
+
+# Bump when `parse_timeline` output changes, so raw_data entries written
+# by an older parser are re-parsed from the HTML cache.
+# 2: every title of a transaction group is parsed (landing, "planned
+#    changes", and create / add-reviewer titles that weren't first).
+# 3: review-bot comments no longer count as the first reaction in the
+#    stored time_to_react / time_to_accept.
+# 4: multi-reviewer titles ("added reviewers: a, b", "edited reviewers,
+#    added: …; removed: …") give one add/remove-reviewer event each.
+PARSER_VERSION = 4
+
+# Revision states after which the page no longer changes in ways the
+# stats read. Any other state means a cached page can be stale.
+TERMINAL_STATUSES = frozenset({"Closed", "Abandoned"})
 
 # Action verbs we recognise (Phab's wording, lowercased). Order matters
 # only for `_REVIEW_ACTIONS`; the verb→action map is exhaustive over what
@@ -40,6 +61,9 @@ _VERB_TO_ACTION: list[tuple[re.Pattern, str]] = [
     (re.compile(r"^requested review of this revision\b"),    "request-review"),
     (re.compile(r"^published this revision\b"),              "publish"),
     (re.compile(r"^closed this revision\b"),                 "close"),
+    (re.compile(r"^planned changes to this revision\b"),     "plan-changes"),
+    # Landing: an actor-less title "Closed by commit r… (authored by X)".
+    (re.compile(r"^Closed by commit\b"),                     "close"),
     (re.compile(r"^updated this revision\b"),                "update-diff"),
     (re.compile(r"^added (?:a comment|inline comments?)\b"), "comment"),
     (re.compile(r"^added a reviewer\b"),                     "add-reviewer"),
@@ -65,20 +89,29 @@ _TRANSACTION_SPLIT_RE = re.compile(
     r'<div class="phui-timeline-shell[^"]*" data-sigil="transaction anchor-container"'
 )
 
-# Within one transaction block: the FIRST actor handle (person or system
-# like "Herald") + the verb/body that follows + the precise print-only
-# timestamp. Bots use bare `phui-handle`; users use `phui-handle
-# phui-link-person`; either way we want the first handle in the chunk.
-_ENTRY_RE = re.compile(
-    r'class="phui-handle[^"]*"[^>]*>([^<]+)</a>'
-    r'(.*?)'
-    r'<span class="print-only"[^>]*>([^<]+)</span>',
-    re.DOTALL,
+# One transaction group can hold several titles (e.g. "planned changes"
+# then "created this revision", or "This revision was landed…" then
+# "Closed by commit…" then "X added a commit"). They share the group's
+# single print-only timestamp, so each title is parsed as its own event.
+_TITLE_RE = re.compile(
+    r'<div class="phui-timeline-title[^"]*">(.*?)</div>', re.DOTALL
 )
+# Bots use bare `phui-handle`; users use `phui-handle phui-link-person`.
+_HANDLE_RE = re.compile(r'class="phui-handle[^"]*"[^>]*>([^<]+)</a>')
+_PRINT_ONLY_RE = re.compile(r'<span class="print-only"[^>]*>([^<]+)</span>')
 
 _TS_RE = re.compile(
     r"(\d{4})-(\d{2})-(\d{2})\s+(\d{2}):(\d{2}):(\d{2})\s*\(UTC([+-]\d+)\)"
 )
+
+# The revision state tag ("Needs Review", "Closed", …) in the page header.
+_STATUS_RE = re.compile(
+    r'<div class="phui-header-subheader"><span class="phui-tag-view[^"]*">'
+    r'<span class="phui-tag-core[^"]*">(?:<span[^>]*></span>)?([^<]+)</span>'
+)
+# Restricted (security) revisions serve Phab's Login page, with a 200,
+# to anonymous fetches.
+_LOGIN_TITLE_RE = re.compile(r"<title>\s*Login\b")
 
 # Page header always has: `Authored by <strong><a href="/p/<handle>/">...`.
 # Reliable even when the timeline pages out the `created this revision`
@@ -211,6 +244,55 @@ class PlaywrightFetcher:
         if self._pw:
             self._pw.stop()
 
+    def _load(
+        self, go: Callable, url: str, *, max_retries: int,
+    ) -> str:
+        """Run `go()` (returns a Response) until a 200, backing off on
+        429 / 5xx. Returns the page HTML."""
+        import time
+        backoff = 30.0
+        last_err = ""
+        for attempt in range(max_retries):
+            resp = go()
+            status = resp.status if resp else 0
+            if status == 200:
+                return self._page.content()
+            last_err = f"HTTP {status}"
+            if str(status) in _RETRY_STATUSES and attempt < max_retries - 1:
+                time.sleep(backoff)
+                backoff = min(backoff * 2, 300.0)
+                continue
+            break
+        raise FetchError(f"{url}: {last_err}")
+
+    def fetch_url(
+        self, url: str, *, timeout: float = 20.0,
+        max_retries: int = _MAX_RETRIES,
+    ) -> str:
+        ms = int(timeout * 1000)
+        return self._load(
+            lambda: self._page.goto(url, timeout=ms), url,
+            max_retries=max_retries,
+        )
+
+    def submit_form(
+        self, url: str, *, timeout: float = 60.0,
+        max_retries: int = _MAX_RETRIES,
+    ) -> str:
+        """Load a pre-filled form and click its submit button. Returns
+        the HTML of the page the submit navigates to."""
+        ms = int(timeout * 1000)
+
+        def go():
+            resp = self._page.goto(url, timeout=ms)
+            if not resp or resp.status != 200:
+                return resp
+            with self._page.expect_navigation(timeout=ms) as nav:
+                self._page.click("button[type=submit]")
+            return nav.value
+
+        return self._load(go, url, max_retries=max_retries)
+
     def fetch(
         self,
         d_number: int | str,
@@ -218,24 +300,10 @@ class PlaywrightFetcher:
         timeout: float = 20.0,
         max_retries: int = _MAX_RETRIES,
     ) -> str:
-        import time
         d_int = int(str(d_number).lstrip("D"))
-        url = f"{_HOST}/D{d_int}"
-        backoff = 30.0
-        last_err = ""
-        for attempt in range(max_retries):
-            resp = self._page.goto(url, timeout=int(timeout * 1000))
-            status = resp.status if resp else 0
-            if status == 200:
-                return self._page.content()
-            if str(status) in _RETRY_STATUSES and attempt < max_retries - 1:
-                last_err = f"HTTP {status}"
-                time.sleep(backoff)
-                backoff = min(backoff * 2, 300.0)
-                continue
-            last_err = f"HTTP {status}"
-            break
-        raise FetchError(f"{url}: {last_err}")
+        return self.fetch_url(
+            f"{_HOST}/D{d_int}", timeout=timeout, max_retries=max_retries,
+        )
 
 
 def _parse_timestamp(s: str) -> datetime | None:
@@ -264,6 +332,46 @@ _REVIEWER_TARGET_RE = re.compile(
 )
 
 
+# Several reviewers in one transaction: "added reviewers: a, b, c" and
+# "edited reviewers, added: a; removed: b, c" (both seen on D208060).
+_PLURAL_REVIEWERS_RE = re.compile(r"^(added|removed) reviewers:(.*)$")
+_EDITED_REVIEWERS_RE = re.compile(r"^edited reviewers,(.*)$")
+_EDITED_PART_RE = re.compile(r"\b(added|removed):([^;]*)")
+_HANDLE_TOKEN_RE = re.compile(r"[A-Za-z0-9_.\-]+")
+
+
+def _handle_list(text: str) -> list[str]:
+    """Handles in a comma-separated list ending in "." (tag-stripped).
+
+    Tag stripping leaves the sentence end as " ." — whatever follows it
+    (the "Jun 10 2024, 3:34 PM" timestamp) is not part of the list.
+    """
+    out = []
+    for piece in re.split(r"\s\.(?:\s|$)", text, maxsplit=1)[0].split(","):
+        m = _HANDLE_TOKEN_RE.match(piece.strip())
+        handle = m.group(0).rstrip(".") if m else ""
+        if handle:
+            out.append(handle)
+    return out
+
+
+def _reviewer_changes(verb_text: str) -> list[tuple[str, str]]:
+    """`(action, target)` per reviewer for the multi-reviewer forms, or
+    [] for any other title."""
+    verb = {"added": "add-reviewer", "removed": "remove-reviewer"}
+    m = _PLURAL_REVIEWERS_RE.match(verb_text)
+    if m:
+        return [(verb[m.group(1)], h) for h in _handle_list(m.group(2))]
+    m = _EDITED_REVIEWERS_RE.match(verb_text)
+    if m:
+        return [
+            (verb[part.group(1)], h)
+            for part in _EDITED_PART_RE.finditer(m.group(1))
+            for h in _handle_list(part.group(2))
+        ]
+    return []
+
+
 def _extract_target(action: str, body_text: str) -> str | None:
     if action not in ("add-reviewer", "remove-reviewer"):
         return None
@@ -281,36 +389,76 @@ def extract_author_handle(html: str) -> str | None:
     return m.group(1) if m else None
 
 
+def _strip_tags(html: str) -> str:
+    return re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", html)).strip()
+
+
+def _parse_title(title_html: str) -> tuple[str, str]:
+    """`(actor, verb_text)` of one title. Actor is "" when the title
+    doesn't start with a handle (e.g. "Closed by commit …")."""
+    text = _strip_tags(title_html)
+    m = _HANDLE_RE.search(title_html)
+    actor = m.group(1).strip() if m else ""
+    if actor and text.startswith(actor):
+        return actor, text[len(actor):].lstrip(". ").strip()
+    return "", text
+
+
+def extract_status(html: str) -> str | None:
+    """The revision state shown in the page header, e.g. "Needs Review"."""
+    m = _STATUS_RE.search(html)
+    return m.group(1).strip() if m else None
+
+
+def is_login_page(html: str) -> bool:
+    return bool(_LOGIN_TITLE_RE.search(html))
+
+
+def events_from_raw(raw: dict) -> list[Event]:
+    """Rebuild `Event`s from a persisted raw_data entry."""
+    return [
+        Event(
+            timestamp=datetime.fromisoformat(e["ts"]),
+            actor=e.get("actor") or "",
+            action=e["action"],
+            raw_verb="",  # not persisted
+            target=e.get("target"),
+        )
+        for e in raw.get("events", [])
+    ]
+
+
 def parse_timeline(html: str) -> list[Event]:
     events: list[Event] = []
     chunks = _TRANSACTION_SPLIT_RE.split(html)
     # First chunk is the page preamble before any transaction — skip.
     for chunk in chunks[1:]:
-        match = _ENTRY_RE.search(chunk)
-        if not match:
-            continue
-        actor = match.group(1).strip()
-        body_html = match.group(2)
-        ts_str = match.group(3)
-
-        verb_text = re.sub(r"<[^>]+>", " ", body_html)
-        verb_text = re.sub(r"\s+", " ", verb_text).strip()
-        verb_text = verb_text.lstrip(". ").strip()
-
-        action, raw_verb = _verb_to_action(verb_text)
-        ts = _parse_timestamp(ts_str)
+        ts_match = _PRINT_ONLY_RE.search(chunk)
+        ts = _parse_timestamp(ts_match.group(1)) if ts_match else None
         if ts is None:
             continue
-        target = _extract_target(action, verb_text)
-        events.append(
-            Event(
-                timestamp=ts,
-                actor=actor,
-                action=action,
-                raw_verb=raw_verb,
-                target=target,
+        for title_html in _TITLE_RE.findall(chunk):
+            actor, verb_text = _parse_title(title_html)
+            if not verb_text:
+                continue
+            changes = _reviewer_changes(verb_text)
+            if changes:
+                events.extend(
+                    Event(timestamp=ts, actor=actor, action=action,
+                          raw_verb=verb_text[:120], target=target)
+                    for action, target in changes
+                )
+                continue
+            action, raw_verb = _verb_to_action(verb_text)
+            events.append(
+                Event(
+                    timestamp=ts,
+                    actor=actor,
+                    action=action,
+                    raw_verb=raw_verb,
+                    target=_extract_target(action, verb_text),
+                )
             )
-        )
     return events
 
 

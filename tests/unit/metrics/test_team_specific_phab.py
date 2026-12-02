@@ -93,6 +93,8 @@ def test_parse_html_to_raw_does_not_carry_team_specific_fields():
     agnostic_fields = {
         "d_number", "author", "created_at", "events",
         "time_to_react_seconds", "time_to_accept_seconds",
+        # Page-level state, also team-agnostic.
+        "parser_version", "status", "restricted",
     }
     team_specific_fields = {
         "queue_added_at", "queue_seconds", "queue_to_accept_seconds",

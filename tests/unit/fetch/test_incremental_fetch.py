@@ -6,12 +6,19 @@ fetches instead of the ~10 they should be.
 
 from pathlib import Path
 
-from analyze_phab import select_fetch_targets
+import json
+
+from analyze_phab import is_open_revision, select_fetch_targets
+from reviewstats.phab_html import PARSER_VERSION
 
 
-def _touch(path: Path) -> None:
+def _touch(path: Path, payload: dict | None = None) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text("{}")
+    path.write_text(json.dumps(payload or {}))
+
+
+def _current() -> dict:
+    return {"parser_version": PARSER_VERSION}
 
 
 class TestSelectFetchTargets:
@@ -75,7 +82,7 @@ class TestSelectFetchTargets:
         existing = [f"D{i}" for i in range(1000, 1500)]
         new = [f"D{i}" for i in range(2000, 2005)]
         for d in existing:
-            _touch(raw / f"{d}.json")
+            _touch(raw / f"{d}.json", _current())
             _touch(html / f"{d}.html")
         skip, from_cache, to_fetch = select_fetch_targets(
             existing + new, raw_dir=raw, html_cache_dir=html,
@@ -91,3 +98,42 @@ class TestSelectFetchTargets:
             [], raw_dir=tmp_path / "raw", html_cache_dir=tmp_path / "html",
         )
         assert skip == from_cache == to_fetch == []
+
+
+class TestParserVersion:
+    def test_outdated_raw_with_cache_is_reparsed_not_fetched(self, tmp_path):
+        raw, html = tmp_path / "raw", tmp_path / "html"
+        _touch(raw / "D1.json", {"parser_version": PARSER_VERSION - 1})
+        _touch(raw / "D2.json")  # written before versions existed
+        _touch(html / "D1.html")
+        _touch(html / "D2.html")
+        assert select_fetch_targets(["D1", "D2"], raw_dir=raw,
+                                    html_cache_dir=html) == ([], ["D1", "D2"], [])
+
+    def test_outdated_raw_without_cache_is_kept(self, tmp_path):
+        """A parser upgrade never costs a network fetch."""
+        raw, html = tmp_path / "raw", tmp_path / "html"
+        _touch(raw / "D1.json")
+        assert select_fetch_targets(["D1"], raw_dir=raw,
+                                    html_cache_dir=html) == (["D1"], [], [])
+
+
+class TestIsOpenRevision:
+    def test_open_states_need_refresh(self):
+        assert is_open_revision({"status": "Needs Review"})
+        assert is_open_revision({"status": "Accepted"})
+
+    def test_terminal_legacy_and_restricted_are_final(self):
+        assert not is_open_revision({"status": "Closed"})
+        assert not is_open_revision({"status": "Abandoned"})
+        assert not is_open_revision({})  # before status was recorded
+        assert not is_open_revision({"status": None, "restricted": True})
+        assert not is_open_revision(None)
+
+    def test_landed_revision_left_open_is_final(self):
+        """A backed-out revision stays "Needs Revision" after landing;
+        refetching it every week would only spend the rate limit."""
+        assert not is_open_revision({
+            "status": "Needs Revision",
+            "events": [{"ts": "2026-01-01T00:00:00+00:00", "actor": "",
+                        "action": "close"}]})
