@@ -1,8 +1,8 @@
 ==============================================================================
 AI-PLATFORM-REVIEWERS AUTHOR-PATCH LISTING (raw author %an, no aliasing)
-Source: github.com/mozilla-firefox/firefox   Paths: toolkit/components/ml, toolkit/components/pageextractor, toolkit/components/aboutinference, dom/onnx, third_party/llama.cpp, config/external/mozinference, browser/components/aiwindow/services   Since: 2026-06-03T19:00:26Z
+Source: github.com/mozilla-firefox/firefox   Paths: toolkit/components/ml, toolkit/components/pageextractor, toolkit/components/aboutinference, dom/onnx, third_party/llama.cpp, config/external/mozinference, browser/components/aiwindow/services   Since: 2026-06-05T22:19:07Z
 Excluded paths: (none)
-Authors: 44    Patches: 365    (Lando-format / Lando-author / merge / Revert commits already excluded)
+Authors: 44    Patches: 369    (Lando-format / Lando-author / merge / Revert commits already excluded)
 ==============================================================================
 
 Known aliases (applied in HTML report, NOT below):
@@ -11,8 +11,10 @@ Known aliases (applied in HTML report, NOT below):
 
 ==============================================================================
 
-[ 1] Valentin Pollet  —  90 patch(es)
+[ 1] Valentin Pollet  —  92 patch(es)
     ----------------------------------------------------------------------
+      2026-12-02  c08bc393aa2a  Bug 2100152 - Honor max_length for feature-extraction requests. r=ai-platform-reviewers,nordzilla
+      2026-12-02  95848b6b5956  Bug 2100152 - Add a perftest for contextual embeddings over even and uneven batches. r=ai-platform-reviewers,perftest-reviewers,mozperftest-reviewers,nordzilla,kshampur
       2026-11-21  6bffd2642e40  Bug 2082976 - Part 2: Add the memories on-device experiment to about:inference. r=gregtatum,fluent-reviewers,ai-platform-reviewers,flod
       2026-11-21  0ba89550b33f  Bug 2092325 - Size the llama.cpp context per generation. r=gregtatum,webidl,ai-platform-reviewers,yjamora,smaug
       2026-11-21  f0bf24d66018  Bug 2082976 - Part 1: Add fixed inputs for memories generation, merging and filtering. r=gregtatum,ai-platform-reviewers
@@ -104,8 +106,9 @@ Known aliases (applied in HTML report, NOT below):
       2026-06-26  72284c652553  Bug 2043658 - Update llama.cpp to 74ade527 - Vendoring fixes r=jbowser,padenot
       2026-06-18  f3c135230eec  Bug 2015887 - Added missing fclose on exit of LlamaRunner::OnMetadataReceived r=jbowser,ai-platform-reviewers
 
-[ 2] Greg Tatum  —  85 patch(es)
+[ 2] Greg Tatum  —  86 patch(es)
     ----------------------------------------------------------------------
+      2026-12-01  261ee66fb119  Bug 2100040 - Add a fetch disable to the ONNX backend r=nordzilla,ai-platform-reviewers
       2026-11-25  d0004a6d12b3  Bug 2054218 - Add the AI driver binding layer for driving PageExtractor r=nordzilla,ai-platform-reviewers
       2026-11-24  f7ac7e3d56d5  Bug 2054218 - Add the AI driver binding layer for driving PageExtractor r=nordzilla,ai-platform-reviewers
       2026-11-23  e6369b23f30f  Bug 2054218 - Add the AI driver binding layer for driving PageExtractor r=nordzilla,ai-platform-reviewers
@@ -266,7 +269,7 @@ Known aliases (applied in HTML report, NOT below):
       2026-06-15  d1477c436ae3  Bug 2030307 - Add browser_security_get_open_tabs.js security test r=gregtatum,ai-platform-reviewers,mlucks
       2026-06-08  1e0ac6f1c01a  Bug 2044189 - Route toolkit/ml telemetry notification_emails to firefox-ai-and-ml@mozilla.com r=ai-platform-reviewers,jbowser
 
-[ 5] Joe Bowser  —  21 patch(es)
+[ 5] Joe Bowser  —  19 patch(es)
     ----------------------------------------------------------------------
       2026-11-24  b1aa4a0df09c  Bug 2095319 - Match transformers.js WordPiece normalization in vendored llama.cpp. r=valentinp,ai-platform-reviewers
       2026-11-20  470013defd94  Bug 2062441 - Make the semantic history search perftest fail when it measures nothing. r=ai-platform-reviewers,perftest-reviewers,thasan,aglavic
@@ -287,8 +290,6 @@ Known aliases (applied in HTML report, NOT below):
       2026-07-08  2956c527b695  Bug 2047025 - Add SmolLM2 structural smoke via perftest harness r=ai-platform-reviewers,perftest-reviewers,mozperftest-reviewers,valentinp,sparky
       2026-07-08  f5622aa3444d  Bug 2047025 - Add structural smoke add_tasks to browser_ml_native.js r=ai-platform-reviewers,thasan
       2026-06-10  ebfa0da43e2f  Bug 2005369 - Collect inference metrics in the static embeddings pipeline. r=thasan,ai-platform-reviewers
-      2026-06-04  ff2569a4a447  Bug 2012177 - Add a "best-onnx" backend that chooses between onnx-native and wasm onnx r=tabbrowser-reviewers,ai-platform-reviewers,thasan,sthompson
-      2026-06-04  7e024107d83e  Bug 2005365 - Collect inference metrics in the llama.cpp pipeline. r=thasan,ai-platform-reviewers
 
 [ 6] Sylvestre Ledru  —  11 patch(es)
     ----------------------------------------------------------------------
@@ -304,7 +305,20 @@ Known aliases (applied in HTML report, NOT below):
       2026-07-03  bee3de6a7d01  Bug 2038819 - Convert toolkit/**/docs RST to Markdown r=firefox-source-docs-reviewers,extension-reviewers,search-reviewers,omc-reviewers,dom-core-reviewers,ai-platform-reviewers,smaug,Standard8,chutten,rpl,farre,mconley,sachung,ahal
       2026-06-14  4a428eca17e4  Bug 2045867 - Avoid removing an unregistered ipc:content-shutdown observer in MLEngineParent r=gregtatum,ai-platform-reviewers
 
-[ 7] Christopher DiPersio  —  8 patch(es)
+[ 7] Rolf Rando  —  10 patch(es)
+    ----------------------------------------------------------------------
+      2026-12-02  d3514940e7ac  Bug 2095815 - Use contextual embeddings by default for Places semantic history and update its default settings. r=vazish,places-reviewers,urlbar-reviewers,ai-platform-reviewers,jteow,thasan,gcardieri
+      2026-11-30  9def1782fd8e  Bug 2095815 - Use contextual embeddings by default for Places semantic history and update its default settings. r=vazish,places-reviewers,urlbar-reviewers,ai-platform-reviewers,jteow,thasan
+      2026-09-02  a4ae60a8bf54  Bug 2066218 - Update autofill models, introduce smoke tests to check for regressions r=perftest-reviewers,credential-management-reviewers,ai-platform-reviewers,dimi,aglavic,valentinp
+      2026-08-22  d1744f6b82a7  Bug 2061823 - Add config for two head model r=NeilDeakin,perftest-reviewers,credential-management-reviewers,ai-platform-reviewers,nordzilla,sparky
+      2026-08-17  8546fa5ba0aa  Bug 2058723 - AITab generation code r=Mardak,ai-platform-reviewers,fluent-reviewers,flod,thasan
+      2026-08-13  18b914c18186  Bug 2058723 - AITab generation code r=Mardak,ai-platform-reviewers,fluent-reviewers,flod,thasan
+      2026-08-12  70fa6f817947  Bug 2054515 - add french contextual embedding support r=places-reviewers,ai-platform-reviewers,thasan,Standard8,yjamora
+      2026-07-28  50e2f3f40d99  Bug 2055930 - New engine architecture for Form Autofill model r=valentinp,credential-management-reviewers,ai-platform-reviewers,NeilDeakin,perftest-reviewers,dimi,mozperftest-reviewers,sparky,nordzilla
+      2026-07-07  fee77384a34f  Bug 2051778 - SmartWindow intent model for France r=Mardak,bjohns,ai-platform-reviewers,thasan
+      2026-07-01  2419e5fa3b50  Bug 2048511 - Failsafe and chunk size adjustments to support slower embedding models in the future r=mak,places-reviewers,ai-platform-reviewers,jbowser
+
+[ 8] Christopher DiPersio  —  8 patch(es)
     ----------------------------------------------------------------------
       2026-11-16  4e6f9b830697  Bug 2092619 - Implement Memories and Journeys maintenance telemetry r=cmurray,pdahiya
       2026-08-12  1f1514d1c2a8  Bug 2062278 - Memories Scheduler watermark is set to the timestamp of the session's last event r=cmurray
@@ -314,17 +328,6 @@ Known aliases (applied in HTML report, NOT below):
       2026-07-23  5235d59814a5  Bug 2057024 - Memories in v1 schema pre-source field do not convert to v2 r=cmurray,ai-platform-reviewers,thasan
       2026-07-10  653491171d39  Bug 2049391 - Implement Improved MemoryStore API with Enrichment Fields r=cmurray,ai-platform-reviewers,thasan
       2026-07-07  55ff9271c412  Bug 2049386 - Add Memories Enrichment Fields to Generation Output r=cmurray,ai-platform-reviewers,thasan,yjamora
-
-[ 8] Rolf Rando  —  8 patch(es)
-    ----------------------------------------------------------------------
-      2026-09-02  a4ae60a8bf54  Bug 2066218 - Update autofill models, introduce smoke tests to check for regressions r=perftest-reviewers,credential-management-reviewers,ai-platform-reviewers,dimi,aglavic,valentinp
-      2026-08-22  d1744f6b82a7  Bug 2061823 - Add config for two head model r=NeilDeakin,perftest-reviewers,credential-management-reviewers,ai-platform-reviewers,nordzilla,sparky
-      2026-08-17  8546fa5ba0aa  Bug 2058723 - AITab generation code r=Mardak,ai-platform-reviewers,fluent-reviewers,flod,thasan
-      2026-08-13  18b914c18186  Bug 2058723 - AITab generation code r=Mardak,ai-platform-reviewers,fluent-reviewers,flod,thasan
-      2026-08-12  70fa6f817947  Bug 2054515 - add french contextual embedding support r=places-reviewers,ai-platform-reviewers,thasan,Standard8,yjamora
-      2026-07-28  50e2f3f40d99  Bug 2055930 - New engine architecture for Form Autofill model r=valentinp,credential-management-reviewers,ai-platform-reviewers,NeilDeakin,perftest-reviewers,dimi,mozperftest-reviewers,sparky,nordzilla
-      2026-07-07  fee77384a34f  Bug 2051778 - SmartWindow intent model for France r=Mardak,bjohns,ai-platform-reviewers,thasan
-      2026-07-01  2419e5fa3b50  Bug 2048511 - Failsafe and chunk size adjustments to support slower embedding models in the future r=mak,places-reviewers,ai-platform-reviewers,jbowser
 
 [ 9] Erik Nordin  —  6 patch(es)
     ----------------------------------------------------------------------
@@ -368,8 +371,9 @@ Known aliases (applied in HTML report, NOT below):
       2026-07-23  489a6bd8c2fa  Bug 2055850 - passing inference params via defined parameter inferenceParams r=simonf,ai-platform-reviewers,mshillabeer,valentinp,ai-security-reviewers
       2026-07-22  2ca6fa221d80  Bug 2055850 - passing inference params via defined parameter inferenceParams r=simonf,ai-platform-reviewers,mshillabeer,valentinp,ai-security-reviewers
 
-[14] Ed Lee  —  3 patch(es)
+[14] Ed Lee  —  4 patch(es)
     ----------------------------------------------------------------------
+      2026-11-30  1d75adc070f9  Bug 1987878 - keep the first generation running long enough for the llama.cpp overlap guard test to overlap r=valentinp,ai-platform-reviewers
       2026-11-30  42a7e5683b50  Bug 2095679 - stop waiting for an ML engine that will never be ready r=ai-platform-reviewers
       2026-11-25  c13bd33fb095  Bug 2097507 - close an ML engine whose idle shutdown crosses terminate() r=ai-platform-reviewers,valentinp
       2026-11-23  eb850ab5b300  Bug 2094298 - part 2: declare Smart Window lazy getters with XPCOMUtils.declareLazy r=ai-security-reviewers,mzhang,jlewis

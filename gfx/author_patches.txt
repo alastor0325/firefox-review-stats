@@ -1,8 +1,8 @@
 ==============================================================================
 GFX-REVIEWERS AUTHOR-PATCH LISTING (raw author %an, no aliasing)
-Source: github.com/mozilla-firefox/firefox   Paths: gfx, image, dom/canvas, dom/webgpu   Since: 2026-06-03T19:00:26Z
+Source: github.com/mozilla-firefox/firefox   Paths: gfx, image, dom/canvas, dom/webgpu   Since: 2026-06-05T22:19:07Z
 Excluded paths: gfx/angle, gfx/cairo, gfx/skia, gfx/harfbuzz, gfx/ots, gfx/sfntly, gfx/graphite2
-Authors: 147    Patches: 2307    (Lando-format / Lando-author / merge / Revert commits already excluded)
+Authors: 150    Patches: 2300    (Lando-format / Lando-author / merge / Revert commits already excluded)
 ==============================================================================
 
 Known aliases (applied in HTML report, NOT below):
@@ -11,8 +11,10 @@ Known aliases (applied in HTML report, NOT below):
 
 ==============================================================================
 
-[ 1] Nicolas Silva  —  417 patch(es)
+[ 1] Nicolas Silva  —  418 patch(es)
     ----------------------------------------------------------------------
+      2026-12-02  31f7586679b4  Bug 2098454 - Adjust reftest fuzz for solid SVG path fills with WebRender. r=gfx-reviewers,bradwerth
+      2026-12-02  336a44e87d9a  Bug 2098454 - Make edges that cancel out in paths also cancel out once tiled. r=gfx-reviewers,gfx-webrender-reviewers,gw
       2026-11-26  869ba04fd214  Bug 2094614 - Skip WebRender hit-test results whose layers id is not in the APZ tree. r=botond
       2026-11-25  af9015f431bd  Bug 2094614 - Use the traversed pipeline id for sticky frame spatial nodes. r=gw
       2026-11-24  9441965be6f5  Bug 2073135 - Clear all aspects of depth-stencil attachments when resolving WebGL2 framebuffer data. r=gfx-reviewers,gw
@@ -429,9 +431,8 @@ Known aliases (applied in HTML report, NOT below):
       2026-06-09  5822de517bfa  Bug 2043502 - Annotate buffer addresses as HIGHP_FS_ADDRESS to avoid truncation. r=gfx-reviewers,aosmond
       2026-06-09  3c16aee41958  Bug 2023886 - Port the normal border code path from brush to quad. r=gw
       2026-06-08  5cc53a52a62e  Bug 2023886 - Port the normal border code path from brush to quad. r=gw
-      2026-06-04  da4735559860  Bug 2023886 - Port the normal border code path from brush to quad. r=gw
 
-[ 2] Glenn Watson  —  317 patch(es)
+[ 2] Glenn Watson  —  316 patch(es)
     ----------------------------------------------------------------------
       2026-11-29  cb57cc56779f  Bug 1990674 - Don't let the dirty region decide the scale of an oversized surface. r=gfx-reviewers,nical
       2026-11-29  e842ff755abb  Bug 2023989 - Keep the sign of the SVG filter graph's subregion to device mapping. r=gfx-reviewers,nical
@@ -749,7 +750,6 @@ Known aliases (applied in HTML report, NOT below):
       2026-06-07  879c62a58f39  Bug 2044860 - Remove sticky previously-applied-offset from WebRender r=gfx-reviewers,aosmond
       2026-06-07  437a2a9b2e7b  Bug 2044856 - Normalize external scroll offset in the DL builder r=gfx-reviewers,aosmond
       2026-06-07  040e6d80a624  Bug 2044850 - Build clip-tree node snapped clip rect on demand r=gfx-reviewers,aosmond
-      2026-06-03  d5009a5aac18  Bug 2044211 - Refactor text runs to store glyphs with device offsets r=gfx-reviewers,aosmond
 
 [ 3] Sotaro Ikeda  —  134 patch(es)
     ----------------------------------------------------------------------
@@ -888,8 +888,12 @@ Known aliases (applied in HTML report, NOT below):
       2026-06-18  5641ea933052  Bug 2046254 - Add AImageReader support on Android r=media-playback-reviewers,gfx-reviewers,alwu,jnicol
       2026-06-09  b95fb403384a  Bug 2045177 - Allow more underlays if forced in TileCacheInstance::can_promote_to_surface() r=gfx-reviewers,bradwerth
 
-[ 4] Jonathan Kew  —  107 patch(es)
+[ 4] Jonathan Kew  —  110 patch(es)
     ----------------------------------------------------------------------
+      2026-12-02  124c6dd1888d  Bug 2093718 - Pass the foreground color explicitly when painting color glyphs. r=gfx-reviewers,gfx-text-reviewers,lsalzman
+      2026-12-02  7fe1bc6dcbc7  Bug 2100101 - Don't apply the text color's alpha twice to COLR foreground layers drawn through WebRender. r=gfx-reviewers,gfx-text-reviewers,lsalzman
+      2026-12-02  ca4a0934a584  Bug 2093718 - Pass the foreground color explicitly when painting color glyphs. r=gfx-reviewers,gfx-text-reviewers,lsalzman
+      2026-12-02  8b4b019287a8  Bug 2100101 - Don't apply the text color's alpha twice to COLR foreground layers drawn through WebRender. r=gfx-reviewers,gfx-text-reviewers,lsalzman
       2026-11-26  62b9b911fab5  Bug 2096482 - Check the shaped glyph, not the unset glyph record, when deciding whether to filter Format characters. r=gfx-reviewers,lsalzman
       2026-11-26  89e42ea20fab  Bug 2096482 - Skip the default-ignorable property lookup for Latin-1 text when shaping. r=gfx-reviewers,lsalzman
       2026-11-26  e84f83dddc9f  Bug 2096482 - Group the per-run shaping parameters into a ShapingParams struct. r=gfx-reviewers,lsalzman
@@ -996,7 +1000,6 @@ Known aliases (applied in HTML report, NOT below):
       2026-06-11  e4536593ab41  Bug 2045771 - Validate kern subtable length. r=emilio
       2026-06-11  cc628ba19058  Bug 2045378 - Validate font descriptor in UnscaledFontFontconfig::CreateFromFontDescriptor. r=gfx-reviewers,lsalzman,aosmond
       2026-06-10  24130114c143  Bug 2045733 - Check for font support before using the capital es-zet (U+1E9E) in uppercase transform. r=layout-reviewers,emilio
-      2026-06-04  a76e3c8c520c  Bug 2037909 - Check the default font's Family is initialized before trying to look up the face, to ensure we have a usable default font. r=layout-reviewers,emilio
 
 [ 5] Lee Salzman  —  101 patch(es)
     ----------------------------------------------------------------------
@@ -1198,7 +1201,7 @@ Known aliases (applied in HTML report, NOT below):
       2026-06-21  05414b2e89dd  Bug 2045775. r=gfx-reviewers,lsalzman
       2026-06-15  a7849068e58c  Bug 2045624. r=gfx-reviewers,nical
 
-[ 7] Emilio Cobos Álvarez  —  88 patch(es)
+[ 7] Emilio Cobos Álvarez  —  87 patch(es)
     ----------------------------------------------------------------------
       2026-11-27  42a9c443cbe6  Bug 2098329 - Use PointKey for path interning. r=nical,gfx-reviewers
       2026-11-26  cc426706f519  Bug 2093782 - Move CreateSimilarDrawTargetForFilter replay into DrawTarget. r=lsalzman,gfx-reviewers
@@ -1287,10 +1290,12 @@ Known aliases (applied in HTML report, NOT below):
       2026-06-17  66ee04b96478  Bug 2045512 - Tweak an assert to fix webdriver print tests.
       2026-06-17  215a8372ff82  Bug 2045512 - Give canvas recording surfaces their own type. r=lsalzman
       2026-06-09  c4aab1ba6aad  Bug 2046162 - Remove some redundant pub qualifiers. r=gfx-reviewers,aosmond
-      2026-06-05  8a2eeff8e8bd  Bug 2044694 - Move ScrollOffsetUpdateType out of FrameMetrics to avoid unnecessary FrameMetrics.h includes. r=botond,layout-reviewers,TYLin
 
-[ 8] Jamie Nicol  —  79 patch(es)
+[ 8] Jamie Nicol  —  80 patch(es)
     ----------------------------------------------------------------------
+      2026-11-30  df1cf32a6d5a  Bug 2096534 - Create GL context using ANGLE's Vulkan backend if enabled. r=gfx-reviewers,wsmind
+      2026-11-30  7f187519a794  Bug 2096534 - Hook up blocklist and pref for Vulkan ANGLE on Android. r=gfx-reviewers,geckoview-reviewers,nical,jonalmeida
+      2026-11-30  162fe08082fb  Bug 2096534 - Unify Webrender and WebGL's Android ANGLE display creation paths. r=gfx-reviewers,sotaro
       2026-11-20  bee85a7cb141  Bug 2093989 - Explicitly select the GLES ANGLE backend on Android. r=gfx-reviewers,bradwerth
       2026-11-20  972a4a212a09  Bug 2093320 - Distinguish ANGLE backend support from the backend in use. r=gfx-reviewers,bradwerth
       2026-11-20  a2a56acd6718  Bug 2093320 - Add infrastructure for exposing available EGL device extensions. r=gfx-reviewers,bradwerth
@@ -1368,79 +1373,8 @@ Known aliases (applied in HTML report, NOT below):
       2026-06-09  3e3eb04372b1  Bug 2046027 - Handle ANGLE-on-Metal renderer strings in SanitizeRenderer. r=gfx-reviewers,aosmond
       2026-06-08  ddd240668eae  Bug 2045041 - Avoid creating compat profile GL contexts for WebGL 1. r=gfx-reviewers,lsalzman
       2026-06-08  122b6a1549ae  Bug 2045041 - Require GL_SHADING_LANGUAGE_VERSION >= 150 on desktop GL contexts for WebGL. r=gfx-reviewers,lsalzman
-      2026-06-04  79e09bcdc57a  Bug 2045022 - Avoid loading unsuffixed glGetGraphicsResetStatus symbol when function is not core. r=gfx-reviewers,lsalzman
-      2026-06-04  a96b4d19fbbc  Bug 2045022 - Avoid loading unsuffixed KHR_debug symbols when functions are not core. r=gfx-reviewers,lsalzman
 
-[ 9] Hiroyuki Ikezoe  —  66 patch(es)
-    ----------------------------------------------------------------------
-      2026-11-08  da3736dac7cd  Bug 2065376 - Hand a double tap to the root content APZC enclosing it. r=botond
-      2026-11-02  313edf711aa7  Bug 2077760 - Don't transfer APZTestData to the new APZCTreeManager on layer tree adoption. r=tnikkel
-      2026-10-29  6e9b55e44cc1  Bug 2086198 - Bail out of APZCCallbackHelper::UpdateRootFrame when the root scroll container is gone. r=layout-reviewers,tnikkel
-      2026-10-28  970947d891c6  Bug 2086198 - Bail out of APZCCallbackHelper::UpdateRootFrame when the root scroll container is gone. r=layout-reviewers,tnikkel
-      2026-10-20  b402ca7911cb  Bug 2082215 - Compute ZoomToRect's minimum zoom against the composition size without the dynamic toolbar for pages shorter than 100lvh. r=ajakobi
-      2026-10-20  d86a2bcff70f  Bug 2082215 - Make the page height in helper_zoomToFocusedInput_dynamic_toolbar_bug1828235.html halfway between 100svh and 100lvh. r=ajakobi
-      2026-10-07  4186fa8e9a6d  Bug 2076005 - Make the APZ event buffer max age prefs unsigned. r=canalun
-      2026-10-06  7f97c05f47fc  Bug 2074199 - Make ScrollToCSSPixelsForApz report whether the scroll frame is still alive. r=layout-reviewers,emilio
-      2026-10-05  a7c93bd80447  Bug 2076356 - Fail NotifyChildCreated in ContentCompositorBridgeParent like the other child layer tree messages. r=gfx-reviewers,lsalzman
-      2026-09-25  4916396a4538  Bug 2013264 - Move position:fixed content while the dynamic toolbar is in transition with the software keyboard visible. r=botond,geckoview-reviewers,owlish
-      2026-09-25  ba587a432f02  Bug 2013264 - Move position:fixed content while the dynamic toolbar is in transition with the software keyboard visible. r=botond,geckoview-reviewers,owlish
-      2026-09-17  a4cb3dee073a  Bug 2059195 - Clear WebRenderScrollData referent ids that the sender doesn't actually embed. r=botond
-      2026-09-17  fa31398de650  Bug 2059195 - Track each pipeline's embedder LayersId in CompositorBridgeParent::LayerTreeState. r=gfx-reviewers,aosmond
-      2026-09-13  f0927ac7fabc  Bug 2059195 - Clear WebRenderScrollData referent ids that the sender doesn't actually embed. r=botond
-      2026-09-13  a53710780cc4  Bug 2059195 - Track each pipeline's embedder LayersId in CompositorBridgeParent::LayerTreeState. r=gfx-reviewers,aosmond
-      2026-08-31  440bc0a800c2  Bug 2059195 - Reject WebRenderScrollData whose referent isn't actually embedded by the sender. r=botond
-      2026-08-31  016dbe1ee147  Bug 2059195 - Track each pipeline's embedder LayersId in CompositorBridgeParent::LayerTreeState. r=gfx-reviewers,aosmond
-      2026-08-10  03666146cce8  Bug 2059190 - Reject WebRenderScrollData referencing the same LayersId more than once. r=botond
-      2026-07-31  f66e509a3edb  Bug 2059593 - Stop passing BrowsingContext over IPC in the AutoScroll actors. r=Gijs
-      2026-07-29  968cc858c7ed  Bug 2059273 - Skip browser_test_autoscrolling_in_oop_frame.js on Wayland. r=botond
-      2026-07-29  cfaa1bf99e53  Bug 2057878 - Adjust browser_test_autoscrolling_in_extension_popup_window.js  annotation. r=botond
-      2026-07-29  cd2e7572edec  Bug 2058189 - Re-enable test_group_double_tap_zoom-2.html with Nova. r=tnikkel
-      2026-07-29  9b2306754beb  Bug 2058791 - Restore the scroll offset as well as the resolution in helper_doubletap_zoom_oopif-2.html. r=tnikkel
-      2026-07-29  cf13a1c9d108  Bug 2058721 - Double tap on a place close to the `target2`. r=tnikkel
-      2026-07-29  f1c7b829af5b  Bug 2058721 - Avoid reentrant calls of afterpaint function in helper_doubletap_zoom_smooth.html. r=tnikkel
-      2026-07-28  dc08fe5e170f  Bug 2058115 - Touch down slightly off the document's left edge, not exactly on it. r=botond
-      2026-07-23  b675a1d7aba6  Bug 2055072 - Handle width/height as scroll-linked effective properties. r=botond
-      2026-07-18  93a3a49dcabc  Bug 2055764 - Enable sidebar.revamp in the gfx/layers/apz browserSidebarRevamp.toml manifest. r=sfoster
-      2026-07-13  c3d332f65346  Bug 2035957 - Ignore zero delta smooth script scroll operation if there's no user triggered animation. r=botond
-      2026-07-13  c7dfce09cae1  Bug 2035957 - Ignore zero delta smooth script scroll operation if there's no user triggered animation. r=botond
-      2026-07-12  fad3cc026275  Bug 2053281 - Snapshot ScrollTimeline scroll state eagerly. r=layout-scroll-driven-animation-reviewers,boris
-      2026-07-10  063af963ddd8  Bug 2053004 - Clear the visual scroll update when applying a paint-skip scroll offset update. r=botond
-      2026-07-07  b83c48e0ccc4  Bug 2052759 - Find the nearest scroll ID by walking the scroll-container ancestor chain for fast-path apz-aware notifiction. r=botond
-      2026-07-07  76725a83d799  Bug 1931090 - Terminate the synthesized pan gesture block when transmogrifying a pan-end into a pan-start. r=botond
-      2026-07-06  139e4f2bd960  Bug 2034907 - Keep the visual and layout scroll offsets in sync in FrameMetrics::UpdatePendingScrollInfo. r=botond
-      2026-06-29  4dcea594ef64  Bug 2048760 - Use the APZ scroll generation to detect pending APZ scrolls in NotifyMainThreadTransaction. r=botond
-      2026-06-29  0e1036872e1e  Bug 2048760 - Reflect APZ scroll generation via ScrollToCSSPixelsForApz rather than ResetScrollInfoIfNeeded. r=botond
-      2026-06-29  6c622b6ed2d0  Bug 2048760 - Propagate ScrollContainerFrame::mScrollGenerationOnApz to APZ via ScrollMetadata. r=botond
-      2026-06-25  fe900c10bc55  Bug 2038639 - Run APZUpdater::ClearTree directly when the updater thread never came up. r=gfx-reviewers,sotaro
-      2026-06-25  4450a3173282  Bug 2038639 - Track WebRenderBridgeParent root-ness with a stable flag. r=gfx-reviewers,sotaro
-      2026-06-23  97510265f9f4  Bug 2049544 - Avoid an edge tap in the doubletap-zoom OOPIF subframe-3/4 tests. r=tnikkel
-      2026-06-19  e0e35ed1e777  Bug 2039987 - Don't resurrect an erased layer tree state when clearing mWebRenderAPI on shutdown. r=gfx-reviewers,nical
-      2026-06-19  4439b9c38e0b  Bug 2039987 - Encapsulate CompositorBridgeParent's indirect layer tree map; forbid operator[]. r=gfx-reviewers,nical
-      2026-06-16  b807e28c107c  Bug 2047787 - Allow 0.5px difference between window.scrollY and window.scrollMaxY. r=ajakobi
-      2026-06-14  3f31ea360b96  Bug 1942692 - Un-nest ScrollSnapRange. r=ajakobi,layout-reviewers,emilio
-      2026-06-13  5edd898c6ba4  Bug 1942692 - Un-nest ScrollSnapRange. r=ajakobi,layout-reviewers,emilio
-      2026-06-04  44dea302ae26  Bug 2044829 - Narrow the APZ-aware listener fast-path IPC to non-passive touchmove listeners only. r=botond
-      2026-06-04  11ba0b67094e  Bug 2044829 - Only wait for content response on first touch-move when the APZ-aware listener was just discovered via the fast path. r=botond
-      2026-06-04  da66f8e44a54  Bug 2041154 - Do not wait the additional content response for touchmove during fast-fling. r=botond
-      2026-06-04  4e66d86bb046  Bug 2041154 - Factor out the utility function for fast fling. r=botond
-      2026-06-04  5e16117b69bf  Bug 2041154 - Add mochitests for first touch-move content-response wait across the four eApzAwareListeners / eIrregularArea dispatch-to-content cases. r=botond
-      2026-06-04  656c61951aae  Bug 2041154 - Wait for a content response on the first touch-move if needed. r=botond
-      2026-06-04  a7cf5ef9044c  Bug 2041154 - Fast-path notify APZ on non-passive APZ-aware listener registration. r=botond
-      2026-06-04  b038350254bd  Bug 2041154 - Encapsulate the long-tap touchmove content-response condition in a TouchBlockState method. r=botond
-      2026-06-04  8008521c09ec  Bug 2041154 - Propagate the initial touch move information to InputQueue from APZCTreeManager. r=botond
-      2026-06-04  aedfae2a7a54  Bug 2041154 - Add mFirstMoveSeen to TouchCounter. r=botond
-      2026-06-04  2f092425d67e  Bug 2044829 - Narrow the APZ-aware listener fast-path IPC to non-passive touchmove listeners only. r=botond
-      2026-06-04  5e1be8b7ba0b  Bug 2044829 - Only wait for content response on first touch-move when the APZ-aware listener was just discovered via the fast path. r=botond
-      2026-06-04  0e8e1f40989c  Bug 2041154 - Do not wait the additional content response for touchmove during fast-fling. r=botond
-      2026-06-04  5aa21e186af9  Bug 2041154 - Factor out the utility function for fast fling. r=botond
-      2026-06-04  b99ea692a938  Bug 2041154 - Add mochitests for first touch-move content-response wait across the four eApzAwareListeners / eIrregularArea dispatch-to-content cases. r=botond
-      2026-06-04  10072211789a  Bug 2041154 - Wait for a content response on the first touch-move if needed. r=botond
-      2026-06-04  f7b7a2394baa  Bug 2041154 - Fast-path notify APZ on non-passive APZ-aware listener registration. r=botond
-      2026-06-04  f1ed0b7d9aa1  Bug 2041154 - Encapsulate the long-tap touchmove content-response condition in a TouchBlockState method. r=botond
-      2026-06-04  4fadd6573742  Bug 2041154 - Propagate the initial touch move information to InputQueue from APZCTreeManager. r=botond
-      2026-06-04  e9ef82decbb3  Bug 2041154 - Add mFirstMoveSeen to TouchCounter. r=botond
-
-[10] Andrew Osmond  —  61 patch(es)
+[ 9] Andrew Osmond  —  61 patch(es)
     ----------------------------------------------------------------------
       2026-11-25  378a827b74fb  Bug 2097830 - Part 1. Report which MediaCodec decoders support adaptive playback. r=media-playback-reviewers,azebrowski
       2026-11-23  7ca258791840  Bug 1791273 - Don't cache a WebRender font key when the font could not be queued. r=gfx-reviewers,nical
@@ -1504,7 +1438,7 @@ Known aliases (applied in HTML report, NOT below):
       2026-07-27  a7af2fec73d4  Bug 2057249 - Part 1. Allow swizzle to use specific SIMD implementation. r=gfx-reviewers,bradwerth
       2026-06-11  c3263fb1a5f3  Bug 2046633 - Update gfxFontEntry::FindOrMakeFont header comments. r=gfx-reviewers,lsalzman
 
-[11] Rémi Papillié  —  56 patch(es)
+[10] Rémi Papillié  —  55 patch(es)
     ----------------------------------------------------------------------
       2026-10-22  d2412cf89284  Bug 2084960 - Fix green video. r=gfx-reviewers,nical
       2026-10-21  69bc129b44d1  Bug 2058993 - Stricter check. r=lsalzman,gfx-reviewers
@@ -1561,10 +1495,10 @@ Known aliases (applied in HTML report, NOT below):
       2026-06-17  f11a2f6dcfd1  Bug 2047627 - Add operator += to vec2_scalar_ref in SWGL. r=gfx-reviewers,nical
       2026-06-17  0c72a0464f61  Bug 2047627 - Add support for vec3 *= float in SWGL. r=gfx-reviewers,nical
       2026-06-17  576d4e662a9f  Bug 2047627 - Add support for constructor vec3(float, vec2) in SWGL. r=gfx-reviewers,nical
-      2026-06-04  6e580d7b7d68  Bug 2035317 - Add support for pow(vec2, vec2) in SWGL. r=gfx-reviewers,jrmuizel
 
-[12] Erich Gubler  —  53 patch(es)
+[11] Erich Gubler  —  54 patch(es)
     ----------------------------------------------------------------------
+      2026-12-01  03d48d634e8d  Bug 2090809 - fix(opengl): validate `MacIOSurface` plane counts are <= 3 r=gfx-reviewers,nical
       2026-11-27  b6f067cc0f30  Bug 2097509 - chore(webgpu): update CTS to ba2dfb8be14ef738879e9b3f1014350f174d0c7e r=webgpu-reviewers,nical
       2026-11-13  6272f06d9868  Bug 2090893 - fix(canvas): `OffscreenCanvasDisplayHelper::InvalidateElement`: make `canvasElement` a `RefPtr` r=gfx-reviewers,nical
       2026-11-13  198002b7dda0  Bug 2091968 - refactor(thebes): use `GetAdjustedSpacingArray` in `gfxTextRun::GetAdvanceWidth` r=gfx-reviewers,nical
@@ -1619,8 +1553,10 @@ Known aliases (applied in HTML report, NOT below):
       2026-06-15  f67420a758a2  Bug 1908744 - chore(angle): update `KNOWN_ON_CI` renderer list with new ANGLE value r=gfx-reviewers,aosmond
       2026-06-08  6aee75811083  Bug 2042782 - fix(webgl): clamp `maxColorDrawBuffers` to `kMaxDrawBuffers` r=emilio
 
-[13] Brad Werth  —  48 patch(es)
+[12] Brad Werth  —  48 patch(es)
     ----------------------------------------------------------------------
+      2026-11-30  794e70f087c4  Bug 2096276: Allow CanvasTranslator::ReadNextEvent to recover from a failed semaphore wait. r=lsalzman
+      2026-11-30  3985af9d605f  Bug 2097292: Make ChunkPool.allocate_chunk inflate size to match alignment. r=nical
       2026-11-18  40261817d2f4  Bug 2094721 Part 1: Install the non-fatal X11 error handler in the GPU process. r=aosmond
       2026-11-17  413fd3d35b03  Bug 1732951 Part 14: Fixup NativeLayerRootWayland vsync callback in ::Shutdown(). r=gfx-reviewers,ahale
       2026-11-17  dc97529f4802  Bug 1732951 Part 13: Render software WebRender layers into mappable DMABuf surfaces in the GPU process. r=gtk-reviewers,stransky,gfx-reviewers,ahale
@@ -1667,8 +1603,55 @@ Known aliases (applied in HTML report, NOT below):
       2026-06-22  e3eaca16fddf  Bug 2045626: Compute range of convolve filter in integer domain. r=gfx-reviewers,lsalzman
       2026-06-18  2c015346fdb4  Bug 2045184: Make SharedContextWebgl destructor prevent resurrection. r=gfx-reviewers,lsalzman
       2026-06-10  0096399c9459  Bug 2040119: Enforce ownership of external image in WebRenderBridgeParent::UpdateSharedExternalImage. r=gfx-reviewers,lsalzman
-      2026-06-04  f8a9b3a8102f  Bug 2042451: Make AsyncImagePipelineManager::UpdateImageKeys hold strong reference to previous texture. r=gfx-reviewers,aosmond
-      2026-06-04  45aa7822a734  Bug 2042451: Make AsyncImagePipelineManager::UpdateImageKeys hold strong reference to previous texture. r=gfx-reviewers,aosmond
+
+[13] Hiroyuki Ikezoe  —  46 patch(es)
+    ----------------------------------------------------------------------
+      2026-11-08  da3736dac7cd  Bug 2065376 - Hand a double tap to the root content APZC enclosing it. r=botond
+      2026-11-02  313edf711aa7  Bug 2077760 - Don't transfer APZTestData to the new APZCTreeManager on layer tree adoption. r=tnikkel
+      2026-10-29  6e9b55e44cc1  Bug 2086198 - Bail out of APZCCallbackHelper::UpdateRootFrame when the root scroll container is gone. r=layout-reviewers,tnikkel
+      2026-10-28  970947d891c6  Bug 2086198 - Bail out of APZCCallbackHelper::UpdateRootFrame when the root scroll container is gone. r=layout-reviewers,tnikkel
+      2026-10-20  b402ca7911cb  Bug 2082215 - Compute ZoomToRect's minimum zoom against the composition size without the dynamic toolbar for pages shorter than 100lvh. r=ajakobi
+      2026-10-20  d86a2bcff70f  Bug 2082215 - Make the page height in helper_zoomToFocusedInput_dynamic_toolbar_bug1828235.html halfway between 100svh and 100lvh. r=ajakobi
+      2026-10-07  4186fa8e9a6d  Bug 2076005 - Make the APZ event buffer max age prefs unsigned. r=canalun
+      2026-10-06  7f97c05f47fc  Bug 2074199 - Make ScrollToCSSPixelsForApz report whether the scroll frame is still alive. r=layout-reviewers,emilio
+      2026-10-05  a7c93bd80447  Bug 2076356 - Fail NotifyChildCreated in ContentCompositorBridgeParent like the other child layer tree messages. r=gfx-reviewers,lsalzman
+      2026-09-25  4916396a4538  Bug 2013264 - Move position:fixed content while the dynamic toolbar is in transition with the software keyboard visible. r=botond,geckoview-reviewers,owlish
+      2026-09-25  ba587a432f02  Bug 2013264 - Move position:fixed content while the dynamic toolbar is in transition with the software keyboard visible. r=botond,geckoview-reviewers,owlish
+      2026-09-17  a4cb3dee073a  Bug 2059195 - Clear WebRenderScrollData referent ids that the sender doesn't actually embed. r=botond
+      2026-09-17  fa31398de650  Bug 2059195 - Track each pipeline's embedder LayersId in CompositorBridgeParent::LayerTreeState. r=gfx-reviewers,aosmond
+      2026-09-13  f0927ac7fabc  Bug 2059195 - Clear WebRenderScrollData referent ids that the sender doesn't actually embed. r=botond
+      2026-09-13  a53710780cc4  Bug 2059195 - Track each pipeline's embedder LayersId in CompositorBridgeParent::LayerTreeState. r=gfx-reviewers,aosmond
+      2026-08-31  440bc0a800c2  Bug 2059195 - Reject WebRenderScrollData whose referent isn't actually embedded by the sender. r=botond
+      2026-08-31  016dbe1ee147  Bug 2059195 - Track each pipeline's embedder LayersId in CompositorBridgeParent::LayerTreeState. r=gfx-reviewers,aosmond
+      2026-08-10  03666146cce8  Bug 2059190 - Reject WebRenderScrollData referencing the same LayersId more than once. r=botond
+      2026-07-31  f66e509a3edb  Bug 2059593 - Stop passing BrowsingContext over IPC in the AutoScroll actors. r=Gijs
+      2026-07-29  968cc858c7ed  Bug 2059273 - Skip browser_test_autoscrolling_in_oop_frame.js on Wayland. r=botond
+      2026-07-29  cfaa1bf99e53  Bug 2057878 - Adjust browser_test_autoscrolling_in_extension_popup_window.js  annotation. r=botond
+      2026-07-29  cd2e7572edec  Bug 2058189 - Re-enable test_group_double_tap_zoom-2.html with Nova. r=tnikkel
+      2026-07-29  9b2306754beb  Bug 2058791 - Restore the scroll offset as well as the resolution in helper_doubletap_zoom_oopif-2.html. r=tnikkel
+      2026-07-29  cf13a1c9d108  Bug 2058721 - Double tap on a place close to the `target2`. r=tnikkel
+      2026-07-29  f1c7b829af5b  Bug 2058721 - Avoid reentrant calls of afterpaint function in helper_doubletap_zoom_smooth.html. r=tnikkel
+      2026-07-28  dc08fe5e170f  Bug 2058115 - Touch down slightly off the document's left edge, not exactly on it. r=botond
+      2026-07-23  b675a1d7aba6  Bug 2055072 - Handle width/height as scroll-linked effective properties. r=botond
+      2026-07-18  93a3a49dcabc  Bug 2055764 - Enable sidebar.revamp in the gfx/layers/apz browserSidebarRevamp.toml manifest. r=sfoster
+      2026-07-13  c3d332f65346  Bug 2035957 - Ignore zero delta smooth script scroll operation if there's no user triggered animation. r=botond
+      2026-07-13  c7dfce09cae1  Bug 2035957 - Ignore zero delta smooth script scroll operation if there's no user triggered animation. r=botond
+      2026-07-12  fad3cc026275  Bug 2053281 - Snapshot ScrollTimeline scroll state eagerly. r=layout-scroll-driven-animation-reviewers,boris
+      2026-07-10  063af963ddd8  Bug 2053004 - Clear the visual scroll update when applying a paint-skip scroll offset update. r=botond
+      2026-07-07  b83c48e0ccc4  Bug 2052759 - Find the nearest scroll ID by walking the scroll-container ancestor chain for fast-path apz-aware notifiction. r=botond
+      2026-07-07  76725a83d799  Bug 1931090 - Terminate the synthesized pan gesture block when transmogrifying a pan-end into a pan-start. r=botond
+      2026-07-06  139e4f2bd960  Bug 2034907 - Keep the visual and layout scroll offsets in sync in FrameMetrics::UpdatePendingScrollInfo. r=botond
+      2026-06-29  4dcea594ef64  Bug 2048760 - Use the APZ scroll generation to detect pending APZ scrolls in NotifyMainThreadTransaction. r=botond
+      2026-06-29  0e1036872e1e  Bug 2048760 - Reflect APZ scroll generation via ScrollToCSSPixelsForApz rather than ResetScrollInfoIfNeeded. r=botond
+      2026-06-29  6c622b6ed2d0  Bug 2048760 - Propagate ScrollContainerFrame::mScrollGenerationOnApz to APZ via ScrollMetadata. r=botond
+      2026-06-25  fe900c10bc55  Bug 2038639 - Run APZUpdater::ClearTree directly when the updater thread never came up. r=gfx-reviewers,sotaro
+      2026-06-25  4450a3173282  Bug 2038639 - Track WebRenderBridgeParent root-ness with a stable flag. r=gfx-reviewers,sotaro
+      2026-06-23  97510265f9f4  Bug 2049544 - Avoid an edge tap in the doubletap-zoom OOPIF subframe-3/4 tests. r=tnikkel
+      2026-06-19  e0e35ed1e777  Bug 2039987 - Don't resurrect an erased layer tree state when clearing mWebRenderAPI on shutdown. r=gfx-reviewers,nical
+      2026-06-19  4439b9c38e0b  Bug 2039987 - Encapsulate CompositorBridgeParent's indirect layer tree map; forbid operator[]. r=gfx-reviewers,nical
+      2026-06-16  b807e28c107c  Bug 2047787 - Allow 0.5px difference between window.scrollY and window.scrollMaxY. r=ajakobi
+      2026-06-14  3f31ea360b96  Bug 1942692 - Un-nest ScrollSnapRange. r=ajakobi,layout-reviewers,emilio
+      2026-06-13  5edd898c6ba4  Bug 1942692 - Un-nest ScrollSnapRange. r=ajakobi,layout-reviewers,emilio
 
 [14] serge-sans-paille  —  36 patch(es)
     ----------------------------------------------------------------------
@@ -2078,7 +2061,21 @@ Known aliases (applied in HTML report, NOT below):
       2026-08-12  75bc0d62e619  Bug 2063087 - Add basic cbindgen.toml for gfx/fontations_glue r=jfkthame
       2026-07-20  f4efa409ca5e  Bug 2038941 - Initial addition of gfx/fontations_glue, vendor skrifa + read-font + font-types r=supply-chain-reviewers,jfkthame,sylvestre
 
-[30] Markus Stange  —  12 patch(es)
+[30] Jonatan Wallmander  —  11 patch(es)
+    ----------------------------------------------------------------------
+      2026-11-30  a93506fe7c95  Bug 2025390 - WebGL: Refactor/add checks for attribute count r=nical
+      2026-11-26  d990c38b03e8  Bug 2023749 - WebGL: Clarify integer conversions r=nical,ahale
+      2026-11-26  ec805ebc2638  Bug 2035464 - WebGL: Add check for total number of vertices in instanced drawing r=nical,ahale
+      2026-11-26  0e9a045959bd  Bug 2058038 - improve handling of textures to be synchronized r=ahale
+      2026-11-24  2ad213c7da00  Bug 2080142 - Improve integer range checking for GL_PACK_SKIP_ROWS. r=nical
+      2026-11-13  1cbe25092842  Bug 2025390 - WebGL: Refactor/add checks for attribute count r=nical
+      2026-11-06  341334fce5c7  Bug 1873784 - WebGL: Prevent uint64 rollover r=nical
+      2026-11-04  cc96a28bb18d  Bug 2025390 - WebGL: Refactor/add checks for attribute count r=nical
+      2026-11-02  0aa80c16d636  Bug 2059187 - Default-initialize padding bytes in Limits r=nical
+      2026-11-02  64892c7db7df  Bug 2076412 - Copy shared memory when updating uniform texture state. r=nical
+      2026-10-30  ce194fb30624  Bug 2084677 - Move memory statistics gathering operation to the canvas renderer thread. r=nical
+
+[31] Markus Stange  —  11 patch(es)
     ----------------------------------------------------------------------
       2026-11-23  6a10e868f76f  Bug 2080644 - Truncate the image URL in DecodePool profiler labels, and remove RasterImage::GetURIString. r=aosmond
       2026-11-19  5ea13f1aeb4a  Bug 2094308 - Accelerate small 2D canvases whose first draw is an accelerated canvas. r=lsalzman
@@ -2091,22 +2088,21 @@ Known aliases (applied in HTML report, NOT below):
       2026-10-05  047640b42b7b  Bug 2078056 - Use Skia instead of Cairo for pixel format conversion and drag/icon image DrawTargets. r=gfx-reviewers,gtk-reviewers,emilio,lsalzman
       2026-09-15  d6590d8e5588  Bug 2072075 - Remove the unused dynamic toolbar max height compositor channel. r=geckoview-reviewers,hiro
       2026-09-14  c5e7bfd98df5  Bug 2071981 - Add Rect operators to allow addition / subtraction with margins. r=gfx-reviewers,bradwerth
-      2026-06-04  a94f1018374d  Bug 2044160 - Remove line breaks from these macros. r=nical
 
-[31] Jonatan Wallmander  —  10 patch(es)
+[32] Jim Blandy  —  10 patch(es)
     ----------------------------------------------------------------------
-      2026-11-26  d990c38b03e8  Bug 2023749 - WebGL: Clarify integer conversions r=nical,ahale
-      2026-11-26  ec805ebc2638  Bug 2035464 - WebGL: Add check for total number of vertices in instanced drawing r=nical,ahale
-      2026-11-26  0e9a045959bd  Bug 2058038 - improve handling of textures to be synchronized r=ahale
-      2026-11-24  2ad213c7da00  Bug 2080142 - Improve integer range checking for GL_PACK_SKIP_ROWS. r=nical
-      2026-11-13  1cbe25092842  Bug 2025390 - WebGL: Refactor/add checks for attribute count r=nical
-      2026-11-06  341334fce5c7  Bug 1873784 - WebGL: Prevent uint64 rollover r=nical
-      2026-11-04  cc96a28bb18d  Bug 2025390 - WebGL: Refactor/add checks for attribute count r=nical
-      2026-11-02  0aa80c16d636  Bug 2059187 - Default-initialize padding bytes in Limits r=nical
-      2026-11-02  64892c7db7df  Bug 2076412 - Copy shared memory when updating uniform texture state. r=nical
-      2026-10-30  ce194fb30624  Bug 2084677 - Move memory statistics gathering operation to the canvas renderer thread. r=nical
+      2026-12-01  c6e7c52572f0  Bug 2099524 - Update review group name to `#gfx-webgpu-reviewers` r=gfx-webgpu-reviewers,ErichDonGubler
+      2026-12-01  f07b0505338f  Bug 2094866 - Update wgpu to upstream 9450c94c1 (2026-11-18) r=supply-chain-reviewers,aleiserson,gfx-webgpu-reviewers
+      2026-11-20  1def13459a52  Bug 2094798: Associate external memory with each WebGPU device, to encourage GC. r=webgpu-reviewers,aleiserson
+      2026-11-02  6abea445e825  Bug 2087311: Consolidate WebGPU checks behind `AllowWebGPU`. r=webgpu-reviewers,teoxoy
+      2026-11-02  3fb0b8c145c8  Bug 2087310: Check all prefs in `Instance::RequestAdapter`. r=webgpu-reviewers,teoxoy
+      2026-10-31  7a342abfeb9b  Bug 2087556: Document intended use of `dom.webgpu.blocked-domains`. r=webgpu-reviewers,teoxoy
+      2026-10-20  5e1c2c4a78b4  Bug 2083506 - Update wgpu to upstream e084b66aa (2026-10-18) r=webgpu-reviewers,supply-chain-reviewers,teoxoy
+      2026-08-06  26eaae988772  Bug 2058784: Place Pixman under `mach vendor` control. r=gfx-reviewers,bradwerth
+      2026-06-11  e74c8cb08aa9  Bug 2044325: Don't panic on wgpu device loss or internal error. r=webgpu-reviewers,aleiserson
+      2026-06-09  2e3206ed9b42  Bug 2045128: Update wgpu to upstream 6e8d0bd14 (2026-6-3) r=webgpu-reviewers,supply-chain-reviewers,nical
 
-[32] Kagami Sascha Rosylight  —  10 patch(es)
+[33] Kagami Sascha Rosylight  —  10 patch(es)
     ----------------------------------------------------------------------
       2026-11-25  99f4aa7bc8f8  Bug 1633547 - Part 2: Make PuppetSession run with xr pref r=gfx-reviewers,bradwerth
       2026-11-20  101379eafc8a  Bug 2091015 - Make GamepadHand implementation empty r=gamepad-reviewers,webidl,smaug,jesup
@@ -2118,19 +2114,6 @@ Known aliases (applied in HTML report, NOT below):
       2026-11-19  c1d11dcb40fb  Bug 2091015 - Make GamepadPose implementation empty r=gamepad-reviewers,webidl,smaug,jesup
       2026-11-05  71e4507e02aa  Bug 2089662 - Add [Deprecated] to deprecated Gamepad attributes r=dom-core-reviewers,webidl,edgar
       2026-08-04  f88354a77831  Bug 2059096 - Un-invert the inverted CMYK math r=aosmond
-
-[33] Martin Stransky  —  10 patch(es)
-    ----------------------------------------------------------------------
-      2026-11-20  5690aeb8527e  Bug 2095032 [Wayland] Allow to export wl_surface from WaylandSurfaceLock r=emilio,gtk-reviewers
-      2026-09-21  538319d56bba  Bug 2066397 [Wayland] Update color management for RGB/HDR surfaces r=emilio,gtk-reviewers
-      2026-08-31  e89bb99780c4  Bug 2054811 [Linux] Blit only actual content of VA-API texures r=emilio,gtk-reviewers
-      2026-08-26  0f5aadb4e6dd  Bug 2063979 [Linux] Disable HW video decoding if dmabuf is not available r=emilio,gtk-reviewers
-      2026-07-17  0f3afe733e4b  Bug 2046712 [Wayland] Use FEATURE_VIDEO_HDR/FEATURE_WEBRENDER_COMPOSITOR to configure HDR r=emilio
-      2026-07-16  60f538a39556  Bug 2046712 [Wayland] Use FEATURE_VIDEO_HDR/FEATURE_WEBRENDER_COMPOSITOR to configure HDR r=emilio
-      2026-06-15  fbd607758aee  Bug 2046708 [Wayland] Use float to set wp_viewport_set_source() r=emilio
-      2026-06-11  e068faa668ce  Bug 2009570 [Wayland] Paint native layer on position change r=jhorak
-      2026-06-05  2a289bac7cfa  Bug 2041247 [Wayland] Use coordinates scale in native compositor r=emilio
-      2026-06-04  7d92ad1658bd  Bug 2041247 [Wayland] Use coordinates scale in native compositor r=emilio
 
 [34] Ryan VanderMeulen  —  10 patch(es)
     ----------------------------------------------------------------------
@@ -2145,18 +2128,28 @@ Known aliases (applied in HTML report, NOT below):
       2026-06-13  1db587feaae9  Bug 2047051 - Update Wine to version 11.10. r=firefox-build-system-reviewers,sergesanspaille
       2026-06-13  2a4057e04b42  Bug 2047051 - Update Wine to version 11.10. r=firefox-build-system-reviewers,sergesanspaille
 
-[35] Jim Blandy  —  8 patch(es)
+[35] Martin Stransky  —  8 patch(es)
     ----------------------------------------------------------------------
-      2026-11-20  1def13459a52  Bug 2094798: Associate external memory with each WebGPU device, to encourage GC. r=webgpu-reviewers,aleiserson
-      2026-11-02  6abea445e825  Bug 2087311: Consolidate WebGPU checks behind `AllowWebGPU`. r=webgpu-reviewers,teoxoy
-      2026-11-02  3fb0b8c145c8  Bug 2087310: Check all prefs in `Instance::RequestAdapter`. r=webgpu-reviewers,teoxoy
-      2026-10-31  7a342abfeb9b  Bug 2087556: Document intended use of `dom.webgpu.blocked-domains`. r=webgpu-reviewers,teoxoy
-      2026-10-20  5e1c2c4a78b4  Bug 2083506 - Update wgpu to upstream e084b66aa (2026-10-18) r=webgpu-reviewers,supply-chain-reviewers,teoxoy
-      2026-08-06  26eaae988772  Bug 2058784: Place Pixman under `mach vendor` control. r=gfx-reviewers,bradwerth
-      2026-06-11  e74c8cb08aa9  Bug 2044325: Don't panic on wgpu device loss or internal error. r=webgpu-reviewers,aleiserson
-      2026-06-09  2e3206ed9b42  Bug 2045128: Update wgpu to upstream 6e8d0bd14 (2026-6-3) r=webgpu-reviewers,supply-chain-reviewers,nical
+      2026-11-20  5690aeb8527e  Bug 2095032 [Wayland] Allow to export wl_surface from WaylandSurfaceLock r=emilio,gtk-reviewers
+      2026-09-21  538319d56bba  Bug 2066397 [Wayland] Update color management for RGB/HDR surfaces r=emilio,gtk-reviewers
+      2026-08-31  e89bb99780c4  Bug 2054811 [Linux] Blit only actual content of VA-API texures r=emilio,gtk-reviewers
+      2026-08-26  0f5aadb4e6dd  Bug 2063979 [Linux] Disable HW video decoding if dmabuf is not available r=emilio,gtk-reviewers
+      2026-07-17  0f3afe733e4b  Bug 2046712 [Wayland] Use FEATURE_VIDEO_HDR/FEATURE_WEBRENDER_COMPOSITOR to configure HDR r=emilio
+      2026-07-16  60f538a39556  Bug 2046712 [Wayland] Use FEATURE_VIDEO_HDR/FEATURE_WEBRENDER_COMPOSITOR to configure HDR r=emilio
+      2026-06-15  fbd607758aee  Bug 2046708 [Wayland] Use float to set wp_viewport_set_source() r=emilio
+      2026-06-11  e068faa668ce  Bug 2009570 [Wayland] Paint native layer on position change r=jhorak
 
-[36] Alex Jakobi  —  7 patch(es)
+[36] Alan Liu  —  7 patch(es)
+    ----------------------------------------------------------------------
+      2026-12-02  f6d06a9b8696  Bug 2091972 [Wayland] Don't map NativeLayerWayland again if it's re-added before deferred unmap r=stransky
+      2026-11-27  60d557cd485f  Bug 2089495 - [Wayland] Convert HLG to PQ only for P010 surfaces r=stransky
+      2026-10-28  4218da725756  Bug 2086053 - [Wayland] Flush Wayland display after native layer commit r=stransky,gtk-reviewers
+      2026-10-06  c69052798b39  Bug 2030272 - Skip redundant GPU buffer texture uploads when the data is unchanged r=gfx-reviewers,gw
+      2026-09-14  f8744b458ca5  Bug 2070077 - Skip the GL context when locking DMABUF images on the layer compositor path r=lsalzman,gfx-reviewers
+      2026-09-02  a3dd8a3a3d8a  Bug 2011821 - Avoid per-frame texture create/release during direct scanout by locking without a GL context r=gfx-reviewers,lsalzman,stransky
+      2026-08-27  c1b1a22b5d62  Bug 2011821 - Avoid per-frame texture create/release during direct scanout by locking without a GL context r=gfx-reviewers,lsalzman
+
+[37] Alex Jakobi  —  7 patch(es)
     ----------------------------------------------------------------------
       2026-10-31  af9936217b2c  Bug 2083366 - Check for null OverscollHandoffChain in ClearScrolledByHandedOffGestureOnChain. r=botond
       2026-09-24  2ed080eb558e  Bug 2033958 - Drop a zero-delta pan-end that would synthesize a pan gesture block r=botond
@@ -2166,7 +2159,7 @@ Known aliases (applied in HTML report, NOT below):
       2026-08-11  ac087e3220d3  Bug 2021952 - Report an APZC scrolled by a handed-off gesture as being in a scrolling gesture. r=hiro,botond,layout-reviewers
       2026-07-14  1c981181cc6e  Bug 2021952 - Consider scrolling gesture state for early return when requesting content repaint r=hiro
 
-[37] Ashley Hale  —  7 patch(es)
+[38] Ashley Hale  —  7 patch(es)
     ----------------------------------------------------------------------
       2026-11-12  10116b10e59a  Bug 2068592 - call Finish before BlitFramebuffer for some cases on Mali r=gfx-reviewers,lsalzman
       2026-09-01  5f06427ddffb  Bug 2008887 - Handle HDR BT2100PQ full range NV12 video in ShaderBlt which has no corresponding DXGI color space enum r=gfx-reviewers,nical,media-playback-reviewers,padenot
@@ -2176,7 +2169,7 @@ Known aliases (applied in HTML report, NOT below):
       2026-06-29  e2a4c2803824  Bug 2037689 - Use a D3D11 shader for HDR video conversions r=gfx-reviewers,sotaro
       2026-06-11  7462ba89d382  Bug 2046730 - Fix a couple math bugs in TfFromLinear and one bug in LinearFromTf r=gfx-reviewers,lsalzman
 
-[38] Bob Owen  —  7 patch(es)
+[39] Bob Owen  —  7 patch(es)
     ----------------------------------------------------------------------
       2026-11-17  66aa9ba93d68  Bug 2084295 p3 - Add a set of installed font file paths built from DirectWrite. r=gfx-reviewers,jfkthame,bradwerth
       2026-11-16  550121921116  Bug 2088719 - Stop initializing graphics devices for media in content and parent processes. r=aosmond,media-playback-reviewers
@@ -2186,7 +2179,7 @@ Known aliases (applied in HTML report, NOT below):
       2026-06-16  4eef4ba2cb1b  Bug 1950875 - Always use MTA in the content process. r=handyman,Jamie,win-reviewers
       2026-06-11  f03db675f80f  Bug 2045769 - Check required snapshot shmem size against actual size. r=lsalzman
 
-[39] Exploding-Joysticks  —  7 patch(es)
+[40] Exploding-Joysticks  —  7 patch(es)
     ----------------------------------------------------------------------
       2026-10-31  4818f2472433  Bug 1831048 - Part 14: Fix 214 'misc-unused-parameters' warnings under /image r=gfx-reviewers,tnikkel
       2026-09-29  b95cbf2a4c45  Bug 1735620 - Remove unused UpdateImageBuffer code in IpcResourceUpdateQueue r=gfx-reviewers,nical
@@ -2196,7 +2189,7 @@ Known aliases (applied in HTML report, NOT below):
       2026-08-31  0be12f331872  Bug 2004869 - Remove the media.rvfc.enable pref r=webidl,smaug
       2026-08-30  e49a1b2b27be  Bug 2004869 - Remove the media.rvfc.enable pref r=webidl,smaug
 
-[40] Jens Stutte  —  7 patch(es)
+[41] Jens Stutte  —  7 patch(es)
     ----------------------------------------------------------------------
       2026-11-26  a76085ff6af3  Bug 2097619 - Keep raising the max dirty page modifier during WebRender activity in the GPU process. r=gfx-reviewers,nical
       2026-11-20  fe688aca008e  Bug 2070900 - Let WebRender leave releasing dirty pages to the deferred purge. r=gfx-reviewers,bradwerth
@@ -2206,7 +2199,17 @@ Known aliases (applied in HTML report, NOT below):
       2026-10-16  d77d64262f90  Bug 2080024 - Don't query the native layer root in CompositorOGL. r=gfx-reviewers,lsalzman
       2026-10-06  6c90f0f6e830  Bug 2051892 - Disable the navigation rate limit for the WebGL conformance mochitests. r=firefox-style-system-reviewers,farre,emilio
 
-[41] Mayank Bansal  —  7 patch(es)
+[42] Khaled Hosny  —  7 patch(es)
+    ----------------------------------------------------------------------
+      2026-12-02  68348bafd448  Bug 2044103 - Add a pref to force the avar v2 polyfill. r=gfx-reviewers,jfkthame,bradwerth
+      2026-12-02  d8ea77742f86  Bug 2044103 - Polyfill avar v2 for Core Text web fonts. r=jfkthame,gfx-text-reviewers
+      2026-12-02  530ea651b955  Bug 2044103 - Polyfill avar v2 for FreeType web fonts. r=gfx-reviewers,jfkthame,gfx-text-reviewers,bradwerth
+      2026-12-02  af2fad2d7748  Bug 2044103 - Polyfill avar v2 for DirectWrite web fonts. r=gfx-reviewers,jfkthame,gfx-text-reviewers,bradwerth
+      2026-12-02  e55d9cfc7dff  Bug 2044103 - Add avar v2 polyfill helpers. r=gfx-reviewers,jfkthame,gfx-text-reviewers,bradwerth
+      2026-12-02  4ce2536d80e2  Bug 2044103 - Detect whether the platform rasterizer applies avar v2. r=gfx-reviewers,jfkthame,bradwerth
+      2026-11-16  b914cdc2e52e  Bug 2088686 - Pass FontConfig named-instance index to HarfBuzz. r=gfx-reviewers,jfkthame,bradwerth
+
+[43] Mayank Bansal  —  7 patch(es)
     ----------------------------------------------------------------------
       2026-11-23  7572bfc86682  Bug 2096429 - Keep tight glyph extents in a mozilla::HashMap. r=gfx-reviewers,jfkthame,layout-reviewers,bradwerth
       2026-11-23  0a199774edd5  Bug 2096429 - Bug 2089278 - Keep tight glyph extents in a mozilla::HashMap. r=gfx-reviewers,jfkthame,layout-reviewers,bradwerth
@@ -2216,16 +2219,7 @@ Known aliases (applied in HTML report, NOT below):
       2026-11-18  9459fe0cd496  Bug 2094054 - Part 1: Remove the antialiasing padding from DirectWrite glyph bounds, which never ran. r=jfkthame
       2026-10-27  ef97d0cba6f4  Bug 2001164 - Keep the 2D context's buffer provider across OffscreenCanvas.transferToImageBitmap. r=gfx-reviewers,lsalzman
 
-[42] Alan Liu  —  6 patch(es)
-    ----------------------------------------------------------------------
-      2026-11-27  60d557cd485f  Bug 2089495 - [Wayland] Convert HLG to PQ only for P010 surfaces r=stransky
-      2026-10-28  4218da725756  Bug 2086053 - [Wayland] Flush Wayland display after native layer commit r=stransky,gtk-reviewers
-      2026-10-06  c69052798b39  Bug 2030272 - Skip redundant GPU buffer texture uploads when the data is unchanged r=gfx-reviewers,gw
-      2026-09-14  f8744b458ca5  Bug 2070077 - Skip the GL context when locking DMABUF images on the layer compositor path r=lsalzman,gfx-reviewers
-      2026-09-02  a3dd8a3a3d8a  Bug 2011821 - Avoid per-frame texture create/release during direct scanout by locking without a GL context r=gfx-reviewers,lsalzman,stransky
-      2026-08-27  c1b1a22b5d62  Bug 2011821 - Avoid per-frame texture create/release during direct scanout by locking without a GL context r=gfx-reviewers,lsalzman
-
-[43] Alastor Wu  —  6 patch(es)
+[44] Alastor Wu  —  6 patch(es)
     ----------------------------------------------------------------------
       2026-10-06  7745fbe8a53a  Bug 2078388 - Part 2: Add gtests for the black backing under protected video layers on macOS. r=bradwerth
       2026-10-06  0130edf0882e  Bug 2078388 - Part 1: Put an opaque black backing under protected video layers on macOS. r=bradwerth
@@ -2234,7 +2228,7 @@ Known aliases (applied in HTML report, NOT below):
       2026-09-24  65b84b957a31  Bug 2073215 - Part 1: Keep DRM video frames out of macOS video layer contents. r=bradwerth
       2026-06-26  ba3797fd94e3  Bug 2045774 - Adjust picture-region handling for decoded video buffers. r=media-playback-reviewers,chunmin
 
-[44] Jan-Erik Rediger  —  6 patch(es)
+[45] Jan-Erik Rediger  —  6 patch(es)
     ----------------------------------------------------------------------
       2026-10-29  3ccafb6fd432  Bug 2085018 - Update to Glean v71.0.0 r=TravisLong,mach-reviewers,android-build-system-reviewers,ahochheiden
       2026-10-21  e9f2b23aa3f5  Bug 2084098 - Update to Glean v70.3.0 r=TravisLong,supply-chain-reviewers,mach-reviewers,android-build-system-reviewers,ahochheiden
@@ -2243,7 +2237,7 @@ Known aliases (applied in HTML report, NOT below):
       2026-09-15  5df39d1d0120  Bug 2047566 - Update to Glean v70.0.0 r=chutten,supply-chain-reviewers,mach-reviewers,ahochheiden
       2026-07-09  79facd40d3cc  Bug 2053054 - Update to Glean v68.0.1 r=TravisLong,supply-chain-reviewers,mach-reviewers,ahochheiden
 
-[45] Maurice Dauer  —  6 patch(es)
+[46] Maurice Dauer  —  6 patch(es)
     ----------------------------------------------------------------------
       2026-10-27  94db1bf32f34  Bug 2058035 - Ensure consistent block and offset, r=gfx-reviewers,bradwerth
       2026-10-08  7d3a178295e8  Bug 2049741 - Sanitize recorded fonts with OTS, r=jfkthame
@@ -2252,7 +2246,7 @@ Known aliases (applied in HTML report, NOT below):
       2026-08-26  0d3efc88d2f4  Bug 2058065 - Truncate on on unexpected error, r=gfx-reviewers,nical
       2026-08-26  d6756af20470  Bug 2058064 - Validate vertexAttribPointer byteOffset, r=gfx-reviewers,lsalzman
 
-[46] Nicholas Rishel  —  6 patch(es)
+[47] Nicholas Rishel  —  6 patch(es)
     ----------------------------------------------------------------------
       2026-11-04  6be9060d005f  Bug 2088734 - Remove remaining references to Canvas worker threads. r=lsalzman,perftest-reviewers,android-reviewers,nalexander,aglavic
       2026-10-30  53fa8fe451d4  Bug 2087324 - Inspect WebGL tracked memory on the canvas rendering thread. r=lsalzman,mccr8
@@ -2261,7 +2255,7 @@ Known aliases (applied in HTML report, NOT below):
       2026-09-01  70183d718570  Bug 2061503 - Validate draw fetch limits for matrix attribute columns. r=lsalzman
       2026-08-27  e965d74906f3  Bug 2061499 - Add UploadInitMemTracker to manage zeroing memory for partial texture uploads and marking uninitialized memory as initialized. r=lsalzman
 
-[47] Stephen A Pohl  —  6 patch(es)
+[48] Stephen A Pohl  —  6 patch(es)
     ----------------------------------------------------------------------
       2026-11-01  d2e4ef3db058  Bug 2053597: Use the offscreen bitmap size for canvas placeholders. r=emilio,firefox-style-system-reviewers
       2026-11-01  7f9e1ecd5d62  Bug 2053597: Use the offscreen bitmap size for canvas placeholders. r=emilio,firefox-style-system-reviewers
@@ -2270,7 +2264,7 @@ Known aliases (applied in HTML report, NOT below):
       2026-10-14  81587730f71f  Bug 2081560: Keep APZ bridges alive during synchronous calls. r=gfx-reviewers,bradwerth
       2026-09-21  2c558f13263b  Bug 2038325: Make a masked SVG group active when a child should be active. r=nical
 
-[48] Tom Schuster  —  6 patch(es)
+[49] Tom Schuster  —  6 patch(es)
     ----------------------------------------------------------------------
       2026-10-09  45d076bf7bc3  Bug 2079495 - Remove some unused WebGL code. r=gfx-reviewers,bradwerth
       2026-10-07  0f5e8d9ceae4  Bug 1908749 - Implement EXT_texture_mirror_clamp_to_edge. r=gfx-reviewers,webidl,smaug,ahale
@@ -2279,7 +2273,7 @@ Known aliases (applied in HTML report, NOT below):
       2026-08-05  1faf9ca0f6ba  Bug 2059936 - Convert callsites from set(JS::XXXXValue()) to setXXXValue. r=spidermonkey-reviewers,dom-core-reviewers,dom-storage-reviewers,janerik,janv,jonco,smaug
       2026-06-22  28880e04b7b6  Bug 2044313 - Only allow loading page-icon, moz-icon and moz-remote-image in image contexts. r=nika
 
-[49] Andrew McCreight  —  5 patch(es)
+[50] Andrew McCreight  —  5 patch(es)
     ----------------------------------------------------------------------
       2026-09-15  70a0e0f3990d  Bug 2059404 - Use weak references in sLayerToBrowserParentTable and unregister in ~BrowserParent. r=dom-core-reviewers,smaug
       2026-08-21  1c496e724aab  Bug 2063717, part 5 - A few minor cleanups to the generated Services files. r=xpcom-reviewers,emilio
@@ -2287,7 +2281,7 @@ Known aliases (applied in HTML report, NOT below):
       2026-06-30  666518282bdc  Bug 2050657 - Fixes for setDouble, Float32Value and JS::NumberValue. r=dom-storage-reviewers,toolkit-telemetry-reviewers-rotation,jandem,nika,asuth
       2026-06-30  dfa3d4630792  Bug 2050990 - Call JS_NumberValue in ClientWebGLContext.cpp. r=gfx-reviewers,lsalzman
 
-[50] Louis-Philippe  —  5 patch(es)
+[51] Louis-Philippe  —  5 patch(es)
     ----------------------------------------------------------------------
       2026-11-13  51ffb1b70cb2  Bug 2089552 - [Wayland][HDR] Harden parameter validation for HDR metadata to prevent protocol errors. r=stransky,gtk-reviewers
       2026-09-02  c2527ae2ebb7  Bug 2066333 - [Wayland][HDR] 10bit SDR video are rendered with oversaturated colors in compositor HDR mode. r=stransky,gtk-reviewers
@@ -2295,7 +2289,7 @@ Known aliases (applied in HTML report, NOT below):
       2026-08-12  569d6495ebfd  Bug 2057751 - Hardware decoded videos HDR metadata aren’t passed to compositor causing lack of luminance/washed colors. r=stransky,gtk-reviewers
       2026-08-12  fe77f218df48  Bug 2057751 - Hardware decoded videos HDR metadata aren’t passed to compositor causing lack of luminance/washed colors. r=stransky,gtk-reviewers
 
-[51] Mathew Hodson  —  5 patch(es)
+[52] Mathew Hodson  —  5 patch(es)
     ----------------------------------------------------------------------
       2026-10-19  2b63c2a6b861  Bug 2080387 - Fix #define guards that confuse clang-format r=sergesanspaille,necko-reviewers,media-playback-reviewers,sunil,padenot
       2026-10-02  0e7e6c4ff39d  Bug 2011408 - Remove some duplicated code used for debug asserts r=gfx-reviewers,nical
@@ -2303,7 +2297,7 @@ Known aliases (applied in HTML report, NOT below):
       2026-10-02  78dd6eb3e8ae  Bug 2011408 - Remove GDI font table loading code r=gfx-reviewers,TravisLong,bradwerth
       2026-08-28  ab50be72f3fa  Bug 2067452 - Remove obsolete comment r=emilio
 
-[52] Mike Hommey  —  5 patch(es)
+[53] Mike Hommey  —  5 patch(es)
     ----------------------------------------------------------------------
       2026-11-18  5acb796dc810  Bug 2092815 - Annotate padding as unused. r=gfx-reviewers,bradwerth
       2026-11-17  67435de2a3a1  Bug 2092815 - Annotate padding as unused. r=gfx-reviewers,bradwerth
@@ -2311,7 +2305,7 @@ Known aliases (applied in HTML report, NOT below):
       2026-10-28  eaca62a85b60  Bug 2086457 - Fix rustc 1.99 deprecation warnings in wrench. r=gfx-reviewers,wsmind
       2026-10-08  ee0bc5a3b1b2  Bug 2078488 - Upgrade osmesa-src to mesa 25.0.7. r=gfx-reviewers,gw
 
-[53] Tom Ritter  —  5 patch(es)
+[54] Tom Ritter  —  5 patch(es)
     ----------------------------------------------------------------------
       2026-10-01  e29e0a1bf9f4  Bug 2055176 - Bucket the WebGL vendor to a GPU family instead of a constant r=timhuang
       2026-08-17  8399a9834c4b  Bug 2060517: Do not enforce font restrictions on modern fedora versions r=timhuang
@@ -2319,7 +2313,7 @@ Known aliases (applied in HTML report, NOT below):
       2026-06-28  542208dcdb89  Bug 2050515: Enable WebGL Vendor and Renderer protection in Nightly PBM r=timhuang
       2026-06-09  06c6e8733bdd  Bug 2044795: Avoid an int overflow in ShmSegmentsReader r=gfx-reviewers,jld,aosmond
 
-[54] python273  —  5 patch(es)
+[55] python273  —  5 patch(es)
     ----------------------------------------------------------------------
       2026-11-05  69de132748a0  Bug 2080469 - Prevent texture feedback when rendering blurred Canvas2D strokes. r=lsalzman,gfx-reviewers
       2026-10-09  6b9d9e663b9f  Bug 1613369 - Use paired nearest alpha rounding and correct conversion expectations. r=gfx-reviewers,lsalzman,places-reviewers,mak
@@ -2327,434 +2321,442 @@ Known aliases (applied in HTML report, NOT below):
       2026-10-07  f84faf54643e  Bug 1613369 - Use paired nearest alpha rounding and correct conversion expectations. r=gfx-reviewers,lsalzman,places-reviewers,mak
       2026-10-06  234b96c3dcc5  Bug 1613369 - Use paired nearest rounding for 8-bit alpha conversions. r=gfx-reviewers,lsalzman
 
-[55] Aleix Pol i Gonzalez  —  4 patch(es)
+[56] Aleix Pol i Gonzalez  —  4 patch(es)
     ----------------------------------------------------------------------
       2026-11-12  f65c3e3ee61f  Bug 2088992 - Reduce the amount of work when border-area clipping r=gw
       2026-11-11  4984466a9624  Bug 2088992 - Reduce the amount of work when border-area clipping r=gw
       2026-11-02  471f8ce52435  Bug 2046372 - Support background-clip: border-area r=emilio,layout-reviewers,gfx-reviewers,wsmind,gw
       2026-10-22  ca3640211803  Bug 2046372 - Support background-clip: border-area r=emilio,layout-reviewers,gfx-reviewers,wsmind,gw
 
-[56] Sebastian Hengst  —  4 patch(es)
+[57] Sebastian Hengst  —  4 patch(es)
     ----------------------------------------------------------------------
       2026-07-27  7398dbc78df0  Bug 2057902 - skip tests with Nova design enabled if they fail permanently or frequently: browser_test_position_sticky.js
       2026-07-27  f7f30d78635e  Bug 2057902 - skip tests with Nova design enabled if they fail permanently or frequently: follow-up 3
       2026-07-27  776dade1716e  Bug 2057902 - skip tests with Nova design enabled if they fail permanently or frequently: follow-up 2
       2026-07-27  1cd5155da24e  Bug 2057902 - skip tests with Nova design enabled if they fail permanently or frequently. r=webcompat-reviewers,twisniewski
 
-[57] Ting-Yu Lin  —  4 patch(es)
+[58] Ting-Yu Lin  —  4 patch(es)
     ----------------------------------------------------------------------
       2026-11-06  cde224cff0d2  Bug 2089902 - Remove dangling declarations in layout/base. r=layout-reviewers,jfkthame
       2026-09-29  6c961b579f14  Bug 2076516 Part 2 - Add fmt::formatter support for gfx and layout types. r=layout-reviewers,emilio,dshin
       2026-09-29  6e925207fe0c  Bug 2076516 Part 1 - Apply clang-format to Point.h and Rect.h. r=layout-reviewers,emilio
       2026-08-18  fe383e1f43f1  Bug 2064271 Part 3 - Use C++20 defaulted operator<=> for ScrollGeneration. r=botond
 
-[58] Abhinav Singh  —  3 patch(es)
+[59] Abhinav Singh  —  3 patch(es)
     ----------------------------------------------------------------------
       2026-10-30  e71a438241ce  Bug 2087301 - Derive DMABuf blit channel order from source format. r=lsalzman
       2026-10-02  a3c328e4aff3  Bug 2070629 - Implement zero-copy DMABuf VideoFrame import to remote Canvas2D on Linux r=gfx-reviewers,lsalzman
       2026-10-02  a1ce6fdd6513  Bug 2070629 - Implement zero-copy DMABuf VideoFrame import to remote Canvas2D on Linux r=gfx-reviewers,lsalzman
 
-[59] Chris H-C  —  3 patch(es)
+[60] Chris H-C  —  3 patch(es)
     ----------------------------------------------------------------------
       2026-11-25  5a425d197b82  Bug 2092245 - Update to Glean v71.2.0 r=janerik,mach-reviewers,android-build-system-reviewers,ahochheiden
       2026-06-23  e46918bcc9b6  Bug 2046193 - Update Glean SDK to v68.0.0 r=TravisLong,supply-chain-reviewers,mach-reviewers,ahochheiden
       2026-06-18  46e6c995aa4e  Bug 2046193 - Update Glean SDK to v67.5.0 r=TravisLong,supply-chain-reviewers,mach-reviewers,ahochheiden
 
-[60] Chris Peterson  —  3 patch(es)
+[61] Chris Peterson  —  3 patch(es)
     ----------------------------------------------------------------------
       2026-11-11  80d3ad15b203  Bug 2091645 - Define GkSkWStream before SkPDFDocState. r=emilio
       2026-09-11  82b54c3f40dd  Bug 2069691 - gfx: Move RenderSourceNLRS's destructor out of line for C++23 compatibility. r=gfx-reviewers,lsalzman
       2026-08-25  5f8a8ac2377f  Bug 2066013 - image: Default-initialize nsAVIFDecoder's UniquePtr members for C++23 compatibility. r=tnikkel
 
-[61] Diego Escalante  —  3 patch(es)
+[62] Diego Escalante  —  3 patch(es)
     ----------------------------------------------------------------------
       2026-08-05  8dc93c08cab8  Bug 1911075 - Rename font-stretch to font-width, and make the old property name an alias. r=jfkthame,geckoview-reviewers,webidl,firefox-style-system-reviewers,layout-reviewers,emilio,owlish,dshin,devtools-reviewers,nchevobbe
       2026-07-23  3c89df269fe4  Bug 1911075 - Rename font-stretch to font-width, and make the old property name an alias. r=jfkthame,geckoview-reviewers,webidl,firefox-style-system-reviewers,layout-reviewers,emilio,owlish,dshin,devtools-reviewers,nchevobbe
       2026-07-22  680518e767fa  Bug 1911075 - Rename font-stretch to font-width, and make the old property name an alias. r=jfkthame,geckoview-reviewers,webidl,firefox-style-system-reviewers,layout-reviewers,emilio,owlish,dshin
 
-[62] Jan de Mooij  —  3 patch(es)
+[63] Jan de Mooij  —  3 patch(es)
     ----------------------------------------------------------------------
       2026-10-10  3235279f9094  Bug 2076013 - Clamp MAX_UNIFORM_BLOCK_SIZE to 64 KiB. r=ahale
       2026-07-14  86014e65e6e7  Bug 2051957 part 2 - Replace remaining JS_NumberValue calls. r=mccr8,geckoview-reviewers,dom-storage-reviewers,TravisLong,owlish,asuth
       2026-07-14  80dfe993e933  Bug 2051957 part 1 - Use value.setNumber(x) instead of value.set(JS_NumberValue(x)). r=mccr8,geckoview-reviewers,dom-storage-reviewers,TravisLong,owlish,asuth
 
-[63] Mark Banner  —  3 patch(es)
+[64] Mark Banner  —  3 patch(es)
     ----------------------------------------------------------------------
       2026-09-18  c9739388e01b  Bug 2069131 - Rename remaining browser/base/content/test browser-chrome directories to match eslint-test-paths conventions r=frontend-codestyle-reviewers,webcompat-reviewers,fxview-reviewers,places-reviewers,android-reviewers,urlbar-reviewers,layout-reviewers,device-api-reviewers,timhuang,mossop,dshin,gstoll,jteow,twisniewski,daisuke,nsharpley
       2026-09-16  a27cc6def491  Bug 2069131 - Rename remaining browser/base/content/test browser-chrome directories to match eslint-test-paths conventions r=frontend-codestyle-reviewers,webcompat-reviewers,fxview-reviewers,places-reviewers,android-reviewers,urlbar-reviewers,layout-reviewers,device-api-reviewers,timhuang,mossop,dshin,gstoll,jteow,twisniewski,daisuke,nsharpley
       2026-09-16  b91b73934b45  Bug 2069131 - Rename remaining browser/base/content/test browser-chrome directories to match eslint-test-paths conventions r=frontend-codestyle-reviewers,webcompat-reviewers,fxview-reviewers,places-reviewers,android-reviewers,urlbar-reviewers,layout-reviewers,device-api-reviewers,timhuang,mossop,dshin,gstoll,jteow,twisniewski,daisuke,nsharpley
 
-[64] Masayuki Nakano  —  3 patch(es)
+[65] Masayuki Nakano  —  3 patch(es)
     ----------------------------------------------------------------------
       2026-08-25  01df2c4f8fa1  Bug 1625902 - part 3: Make some overloads of `nsContentUtils::Dispatch*Event` r=smaug,layout-reviewers,emilio
       2026-08-25  1645f3d86486  Bug 1625902 - part 2: Mark `nsContentUtils::Dispatch*Event` for chrome as `MOZ_CAN_RUN_SCRIPT` r=smaug,dom-core-reviewers,win-reviewers,layout-reviewers,emilio,handyman
       2026-08-25  976be8097ea1  Bug 1625902 - part 1: Mark `nsContentUtils::Dispatch*Event` as `MOZ_CAN_RUN_SCRIPT` except for chrome r=smaug,dom-core-reviewers,geckoview-reviewers,media-playback-reviewers,win-reviewers,padenot,handyman,m_kato
 
-[65] Nazım Can Altınova  —  3 patch(es)
+[66] Nazım Can Altınova  —  3 patch(es)
     ----------------------------------------------------------------------
       2026-11-27  8997c7cca56d  Bug 2096436 - Fill COLRv1 glyphs directly when the pattern is under a transform r=layout-reviewers,jwatt
       2026-11-27  905606fe3d36  Bug 2096434 - Limit the color glyph cache by bytes instead of entries r=jfkthame
       2026-11-27  1f3acc252c6a  Bug 2096434 - Key the color glyph cache by text color instead of clearing it r=jfkthame
 
-[66] Seva Alipov  —  3 patch(es)
+[67] Seva Alipov  —  3 patch(es)
     ----------------------------------------------------------------------
       2026-09-22  c059228ee485  Bug 2045846: Fix CSS zoom for translations. r=layout-reviewers,firefox-style-system-reviewers,emilio,dshin
       2026-09-18  3b6da5ad431b  Bug 2045846: Fix CSS zoom for translations. r=layout-reviewers,firefox-style-system-reviewers,emilio,dshin
       2026-06-08  4f6218c8fe54  Bug 1927186: Alternative approach, fixing matrix zoom upsteam. r=firefox-style-system-reviewers,layout-reviewers,emilio,dshin
 
-[67] Vinit Jangir  —  3 patch(es)
+[68] Vinit Jangir  —  3 patch(es)
     ----------------------------------------------------------------------
       2026-08-05  7776d0e6c71d  Bug 2052970 - Change return type of AsyncPanZoomController::GetCompositorScrollUpdates from std::vector to nsTArray r=botond
       2026-07-31  117ceb8e0bab  Bug 2027136 - Batch compositor scroll updates into an nsTArray across IPDL, IPC, and Widget layers. Rename NotifyCompositorScrollUpdate to NotifyCompositorScrollUpdates. r=botond
       2026-07-16  e1626cb52b6f  Bug 2027136 - Batch compositor scroll updates into an nsTArray across IPDL, IPC, and Widget layers r=botond
 
-[68] virsworld  —  3 patch(es)
+[69] virsworld  —  3 patch(es)
     ----------------------------------------------------------------------
       2026-11-12  e92c662118e6  Bug 2069010 - Use bounded spans for preference callback lists. r=gstoll,firefox-style-system-reviewers,necko-reviewers,tschuster,media-playback-reviewers,layout-reviewers,padenot,dshin,valentin
       2026-11-08  b42f9826fdd6  Bug 2069010 - Use bounded spans for preference callback lists. r=gstoll,firefox-style-system-reviewers,necko-reviewers,media-playback-reviewers,layout-reviewers,padenot,dshin
       2026-09-30  68ee9bc48a58  Bug 2073614 - Add a StyleZoom field to TransformReferenceBox. r=layout-reviewers,firefox-style-system-reviewers,emilio
 
-[69] Adham-A  —  2 patch(es)
+[70] Adham-A  —  2 patch(es)
     ----------------------------------------------------------------------
       2026-09-11  ea6b888b0b8a  Bug 1985986 - Fix RTL glyph ink overflow measurement for contained glyphs. r=layout-reviewers,jfkthame
       2026-09-11  adde773bf47e  Bug 1985986 - Fix RTL glyph ink overflow measurement for contained glyphs. r=layout-reviewers,jfkthame
 
-[70] Alex Franchuk  —  2 patch(es)
+[71] Alex Franchuk  —  2 patch(es)
     ----------------------------------------------------------------------
       2026-06-23  92be69532e14  Bug 2037623 p3 - Use macros for trivial ParamTraits implementations r=ipc-reviewers,necko-reviewers,media-playback-reviewers,profiler-reviewers,dom-storage-reviewers,permissions-reviewers,layout-reviewers,dom-worker-reviewers,chutten,farre,timhuang,jari,valentin,aosmond,asuth,nika,dcarver
       2026-06-17  e57ee5b2b265  Bug 2042458 - Move TiedFields to mfbt and add to IPC serializers r=ipc-reviewers,sergesanspaille,media-playback-reviewers,ahale,chunmin,nika
 
-[71] Arnaud Bienner  —  2 patch(es)
+[72] Arnaud Bienner  —  2 patch(es)
     ----------------------------------------------------------------------
       2026-11-24  ff0f84a856f5  Bug 2095944 - Use new Atomic::load method in gfx. r=gfx-reviewers,nical,lsalzman
       2026-11-18  ace887715a4e  Bug 2089597 - nsBaseHashTable: rename PtrGetWeak to GetRawPtr. r=xpcom-reviewers,necko-reviewers,webrtc-reviewers,dom-storage-reviewers,layout-reviewers,gamepad-reviewers,chumphreys,jesup,bwc,saschanaz,emilio,janv
 
-[72] Atharva Wadodkar  —  2 patch(es)
+[73] Atharva Wadodkar  —  2 patch(es)
     ----------------------------------------------------------------------
       2026-11-07  d9ed631134be  Bug 2085966 - Group the parameters of GeckoSession.Compositor.notifyCompositorScrollUpdate into a ScrollPositionUpdate. r=botond,geckoview-reviewers
       2026-10-07  8c79e74d89eb  Bug 2070702 - Rename PAPZInputBridge to PAPZBridge. r=canalun,ipc-reviewers,geckoview-reviewers,gtk-reviewers,emilio,hiro
 
-[73] Bas Schouten  —  2 patch(es)
+[74] Bas Schouten  —  2 patch(es)
     ----------------------------------------------------------------------
       2026-08-13  fa8c1a618efe  Bug 1940240 - Part 2: Compute rect and region areas in 64-bit to avoid overflow. r=gfx-reviewers,bradwerth,lsalzman
       2026-08-13  c419214bb9ed  Bug 1940240 - Part 2: Compute rect and region areas in 64-bit to avoid overflow. r=gfx-reviewers,bradwerth,lsalzman
 
-[74] Bob Hood  —  2 patch(es)
+[75] Bob Hood  —  2 patch(es)
     ----------------------------------------------------------------------
       2026-11-18  4ead3ff9b2a3  Bug 2094721 Part 3: Cache the EGL X11 visual. r=aosmond
       2026-11-18  3a009fa2bd8b  Bug 2094721 Part 2: Don't cache SkSurfaceProps in a static. r=aosmond
 
-[75] Calixte Denizet  —  2 patch(es)
+[76] Calixte Denizet  —  2 patch(es)
     ----------------------------------------------------------------------
       2026-11-02  307686390bfb  Bug 2076793 - Add a ChromeOnly HTMLCanvasElement.printToPDF drawing straight into a PDF. r=emilio,webidl
       2026-10-08  79a90a9e0a86  Bug 2079434 - Make DWrite font file loader initialization thread-safe. r=gfx-reviewers,lsalzman
 
-[76] Damien Carver  —  2 patch(es)
+[77] Damien Carver  —  2 patch(es)
     ----------------------------------------------------------------------
       2026-09-17  b8ab5304fe72  Bug 2037105 - Migrate markers in gfx/ layout/ modules/ mozglue/ widget/ to the new api. r=canova,profiler-reviewers,win-reviewers,layout-reviewers,jfkthame,gstoll
       2026-09-16  632402d20048  Bug 2052474 - Support SpecialFrontendLocation in BaseMarkerType r=canova,profiler-reviewers
 
-[77] Dão Gottwald  —  2 patch(es)
+[78] Dão Gottwald  —  2 patch(es)
     ----------------------------------------------------------------------
       2026-09-20  b06f6b85a64e  Bug 2072795 - Don't start a picture cache slice at a scroll root with no scrollable range or below the minimum scroll root size. r=gw
       2026-08-04  ed3204e22fce  Bug 2059794 - Use native scrolling in vertical arrowscrollboxes. r=tabbrowser-reviewers,hiro,kcochrane
 
-[78] Edgar Chen  —  2 patch(es)
+[79] Edgar Chen  —  2 patch(es)
     ----------------------------------------------------------------------
       2026-08-01  abf79171ccba  Bug 2054740 - Harden image transferable buffer size validation; r=smaug,gfx-reviewers,bradwerth
       2026-06-17  6ccec70decb1  Bug 2046720 - Part 5: Use WarnOnceAndReportAbout() in various place; r=layout-reviewers,emilio
 
-[79] Eugeniusz Lewandowski  —  2 patch(es)
+[80] Eugeniusz Lewandowski  —  2 patch(es)
     ----------------------------------------------------------------------
       2026-10-07  7ee172d42cc2  Bug 2074312 - Added gtest for 2056581 (Making autoscroll consider DPI). r=botond
       2026-09-12  9ae0afd977f8  Bug 2056581 - Have autoscroll take DPI into account. r=botond
 
-[80] Helena  —  2 patch(es)
+[81] Helena  —  2 patch(es)
     ----------------------------------------------------------------------
       2026-11-10  6497019f0eed  Bug 2088620 - Tighten macOS GPU sandbox windowserver access. r=mac-reviewers,sandbox-reviewers,haik,bradwerth
       2026-07-08  5bf297e4d625  Bug 2048402 - Don't request a discrete GPU GL renderer on Apple Silicon. r=gfx-reviewers,bradwerth
 
-[81] Hojun-Cho  —  2 patch(es)
+[82] Hojun-Cho  —  2 patch(es)
     ----------------------------------------------------------------------
       2026-09-16  0f91edbeda66  Bug 2066829 - Fix the filter key in the snapshot-dependency reftest. r=nical
       2026-09-16  afdd2de4a131  Bug 2066829 - Make a surface depend on the snapshots it displays. r=nical
 
-[82] Jan-Niklas Jaeschke  —  2 patch(es)
+[83] Jan-Niklas Jaeschke  —  2 patch(es)
     ----------------------------------------------------------------------
       2026-09-23  ea97a01126f9  Bug 2048943 - Part 2: Qualify mozilla::Range<T> ahead of nsRange rename. r=dom-core-reviewers,media-playback-reviewers,webrtc-reviewers,padenot,keithamus,mjf,ipc-reviewers
       2026-06-17  f2ccd6487180  Bug 2045537, part 1 - Cache the spec hash on nsIURI. r=necko-reviewers,valentin
 
-[83] Keith Cirkel  —  2 patch(es)
+[84] Keith Cirkel  —  2 patch(es)
     ----------------------------------------------------------------------
       2026-06-15  09f3cf214638  Bug 2045043 - Part 55 - Fixup final classes using _FINAL cycle collecting isupports macro in dom/webgpu r=dom-core-reviewers,farre
       2026-06-09  33f1b29651d3  Bug 2045043 - Part 4 - Fixup final classes using _FINAL cycle collecting isupports macro in dom/canvas r=dom-core-reviewers,smaug
 
-[84] Kelly Cochrane  —  2 patch(es)
+[85] Kelly Cochrane  —  2 patch(es)
     ----------------------------------------------------------------------
       2026-08-14  a5e0f6d0c6df  Bug 2062351 - Remove outer window gaps of floating chrome for nova r=desktop-theme-reviewers,emilio
       2026-08-13  dfea1bfeb553  Bug 2062351 - Remove outer window gaps of floating chrome for nova r=desktop-theme-reviewers,emilio
 
-[85] Makoto Kato  —  2 patch(es)
+[86] Makoto Kato  —  2 patch(es)
     ----------------------------------------------------------------------
       2026-10-19  27d1e6edf834  Bug 1903924 - Set initiator type in ValidateRequestWithNewChannel. r=dom-core-reviewers,hsivonen
       2026-09-14  616fc3496f70  Bug 2065704 - Block HUAWEI devices to use AFont API. r=jfkthame
 
-[86] Marco Castelluccio  —  2 patch(es)
+[87] Marco Castelluccio  —  2 patch(es)
     ----------------------------------------------------------------------
       2026-11-10  dfa70e911f77  Bug 2083604 - Don't warn when canceling a non-cancelable imgRequestProxy. r=gfx-reviewers,wsmind
       2026-10-05  7ebc589b066b  Bug 2074042 - Add a few SCHEDULES.exclusive rules for improved deterministic platform selection. r=firefox-build-system-reviewers,necko-reviewers,media-playback-reviewers,sandbox-reviewers,gtk-reviewers,sergesanspaille,emilio,aosmond,jesup,bobowen DONTBUILD
 
-[87] Mark Striemer  —  2 patch(es)
+[88] Mark Striemer  —  2 patch(es)
     ----------------------------------------------------------------------
       2026-09-11  93310090557b  Bug 2063178 - Differentiate default and disabled checkbox/radio more r=akulyk,emilio
       2026-09-09  926ffded1b61  Bug 2063178 - Differentiate default and disabled checkbox/radio more r=akulyk,emilio
 
-[88] Mike Conley  —  2 patch(es)
+[89] Mike Conley  —  2 patch(es)
     ----------------------------------------------------------------------
       2026-11-03  8559b70993f4  Bug 2088149 - Make the layer append in FrameUniformityData::ToJS infallible r=gfx-reviewers,lsalzman
       2026-11-02  a221d82a896e  Bug 2088153 - Remove the CJK fallback warm-up workaround from crashtest 1871755-1.html r=gfx-reviewers,lsalzman
 
-[89] Mr. M  —  2 patch(es)
+[90] Mr. M  —  2 patch(es)
     ----------------------------------------------------------------------
       2026-08-24  987e01a04029  Bug 1955168 - Prevent flashing when opening mica popups for the first time r=emilio
       2026-06-09  8880cba9faec  Bug 2035317 - Add rendering for CSS corner-shape support r=layout-reviewers,emilio,gfx-reviewers,firefox-style-system-reviewers,cheff,nical
 
-[90] Nico Burns  —  2 patch(es)
+[91] Nico Burns  —  2 patch(es)
     ----------------------------------------------------------------------
       2026-07-22  7cc0eba7dca7  Bug 2046918: Move FastTransform to webrender_api crate r=gfx-reviewers,nical
       2026-06-12  ec130a8e644d  Bug 2046918: Move FastTransform to webrender_api crate r=gfx-reviewers,nical
 
-[91] Nicolas Guichard  —  2 patch(es)
+[92] Nicolas Guichard  —  2 patch(es)
     ----------------------------------------------------------------------
       2026-09-14  ecc315895bf2  Bug 2070393 - Skip test_group_checkerboarding.html on Android ccov. r=botond,hiro
       2026-09-14  04d22a41e655  Bug 2070392 - Skip test_cache_eviction.html on Android ccov. r=tnikkel
 
-[92] Nikki Sharpley  —  2 patch(es)
+[93] Nikki Sharpley  —  2 patch(es)
     ----------------------------------------------------------------------
       2026-08-31  1ad693ba2faa  Bug 2055043 - Re-enable browser_test_position_sticky.js under Nova r=sthompson,hiro
       2026-08-18  eeda7055fc1d  Bug 2055043 - Inset test content past Nova's rounded content-area corners and re-enable browser_test_position_sticky.js under Nova r=sthompson,hiro
 
-[93] Rong Bao  —  2 patch(es)
+[94] Rong Bao  —  2 patch(es)
     ----------------------------------------------------------------------
       2026-09-29  f7ac3210791b  Bug 2076054 - Fix and wire up gfxAlphaRecoveryNeon.cpp on AArch64 and NEON-capable ARM platforms. r=gfx-reviewers,lsalzman
       2026-08-20  27def1ef41e5  Bug 2065007 - Redefine X11's Success macro to X11Success to avoid conflicts. r=gfx-reviewers,gtk-reviewers,lsalzman,emilio
 
-[94] Seunghyun An  —  2 patch(es)
+[95] Seunghyun An  —  2 patch(es)
     ----------------------------------------------------------------------
       2026-08-14  e3333a67c2d3  Bug 2063033 - Do not delete borrowed MozFramebuffer color backings. r=gfx-reviewers,stransky,lsalzman
       2026-08-13  d9a1b493c4f3  Bug 2063033 - Do not delete borrowed MozFramebuffer color backings. r=gfx-reviewers,stransky,lsalzman
 
-[95] Tim Elliott  —  2 patch(es)
+[96] Tim Elliott  —  2 patch(es)
     ----------------------------------------------------------------------
       2026-10-16  566fc83f6864  Bug 2071113 - Use libwebp scaled decoding to reduce WebP decode cost when downscaling. r=tnikkel,gfx-reviewers
       2026-08-14  4b22885afbab  Bug 2033250 - Use libjpeg-turbo IDCT scaling to reduce JPEG decode cost when downscaling. r=gfx-reviewers,tnikkel
 
-[96] Updatebot  —  2 patch(es)
+[97] Updatebot  —  2 patch(es)
     ----------------------------------------------------------------------
       2026-11-13  079fa6f4ae3e  Bug 2091500 - Update WebGPU CTS to 3cc5b73f1c3f1c568bcebd3cbf069cc1aa90a931 r=webgpu-reviewers,ErichDonGubler
       2026-06-26  26c7adbdaada  Bug 2049949 - Update WebGPU CTS to b128863553525c1aa5a36c79744476f245e97655 r=webgpu-reviewers,teoxoy
 
-[97] Yannis Juglaret  —  2 patch(es)
+[98] Yannis Juglaret  —  2 patch(es)
     ----------------------------------------------------------------------
       2026-06-16  178fbd5f0e5a  Bug 2045746 - Copy strings to avoid holding a ref to CurrentState() during flush. r=gfx-reviewers,nical
       2026-06-16  88e0f3552da6  Bug 2045746 - Copy strings to avoid holding a ref to ContextState() during flush. r=gfx-reviewers,nical
 
-[98] Airat Makhmutov  —  1 patch(es)
+[99] Airat Makhmutov  —  1 patch(es)
     ----------------------------------------------------------------------
       2026-10-14  76e74903d6b1  Bug 1321685 - Keep the generic of fontconfig alias families. r=jfkthame
 
-[99] Alex Hochheiden  —  1 patch(es)
+[100] Alex Hochheiden  —  1 patch(es)
     ----------------------------------------------------------------------
       2026-09-07  0d97f3e47929  Bug 2069656 - Add the annotations future import to the modules FA102 flags r=linter-reviewers,sylvestre
 
-[100] Arne Fucks  —  1 patch(es)
+[101] Arne Fucks  —  1 patch(es)
     ----------------------------------------------------------------------
       2026-11-24  d7052d22c49d  Bug 2059766 - Set the RFC 9218 incremental flag by default except for resources that are not usable until complete. r=mxinden,necko-reviewers,devtools-reviewers,kershaw,nchevobbe
 
-[101] Ben Dean-Kawamura  —  1 patch(es)
+[102] Ben Dean-Kawamura  —  1 patch(es)
     ----------------------------------------------------------------------
       2026-09-15  00ca8090b9af  Bug 2068659 - Build hack for toml 0.9.x -> 1.1.5, r=janerik,ahochheiden,supply-chain-reviewers
 
-[102] CaptPlasma  —  1 patch(es)
+[103] Bogdan Andreiana  —  1 patch(es)
+    ----------------------------------------------------------------------
+      2026-11-30  889ae2302400  Bug 1963593 - Bind the default FB for draw too in BindDefaultFBForRead. r=gfx-reviewers,bradwerth
+
+[104] CaptPlasma  —  1 patch(es)
     ----------------------------------------------------------------------
       2026-07-01  26077bdf2807  Bug 2049264 - Remove dead MacIOSurface::CreateSinglePlanarSurface. r=gfx-reviewers,bradwerth
 
-[103] Celeste "Coelacanthus" Liu  —  1 patch(es)
+[105] Celeste "Coelacanthus" Liu  —  1 patch(es)
     ----------------------------------------------------------------------
       2026-11-16  490b7afafd1c  Bug 2093248 - should pass length w/o NUL into AddNativeFontHandle(). r=lsalzman,gfx-reviewers
 
-[104] Charlie Humphreys  —  1 patch(es)
+[106] Charlie Humphreys  —  1 patch(es)
     ----------------------------------------------------------------------
       2026-10-02  fb06248cfdb2  Bug 2072733: Vendor in v70.2.1 of Glean r=chutten,supply-chain-reviewers,mach-reviewers
 
-[105] Claude  —  1 patch(es)
+[107] Claude  —  1 patch(es)
     ----------------------------------------------------------------------
       2026-11-19  8881e293ed85  Bug 2094798: Associate external memory with each WebGPU device, to encourage GC. r=webgpu-reviewers,aleiserson
 
-[106] Coelacanthus  —  1 patch(es)
+[108] Coelacanthus  —  1 patch(es)
     ----------------------------------------------------------------------
       2026-06-10  7f5354fee4bc  Bug 2008450 - cmap format 13 if used with platform 0 encoding 6 r=jfkthame
 
-[107] Daniel Baker  —  1 patch(es)
+[109] Daniel Baker  —  1 patch(es)
     ----------------------------------------------------------------------
       2026-09-08  7a76dbbff5b8  Bug 1340372 - Support Video Orientation RTP header extension: signaling and receive path. r=pehrsons,media-playback-reviewers,azebrowski
 
-[108] David Parks  —  1 patch(es)
+[110] David Parks  —  1 patch(es)
     ----------------------------------------------------------------------
       2026-09-27  f2fa365dfe90  Bug 2041504 - Refresh the displayport base of a reused popup element. r=botond,tnikkel,layout-reviewers
 
-[109] David Shin  —  1 patch(es)
+[111] David Shin  —  1 patch(es)
     ----------------------------------------------------------------------
       2026-09-03  21f7739985da  Bug 2047776: Bring AtProgressTimelineBoundary up-to-date with spec. r=layout-scroll-driven-animation-reviewers,boris
 
-[110] Drew Willcoxon  —  1 patch(es)
+[112] Drew Willcoxon  —  1 patch(es)
     ----------------------------------------------------------------------
       2026-09-10  3e7c069ee0d5  Bug 2035971 - Make the moz-remote-image protocol preserve the instrinsic aspect ratio by default and add a stretch param. r=mak,urlbar-reviewers,tnikkel
 
-[111] Dustin Whisman  —  1 patch(es)
+[113] Dustin Whisman  —  1 patch(es)
     ----------------------------------------------------------------------
       2026-11-12  f8551fffa8b8  Bug 1996168 - Use logical properties for spacing/positioning r=geckoview-reviewers,akulyk,tcampbell
 
-[112] Fuqiao Xue  —  1 patch(es)
+[114] Fuqiao Xue  —  1 patch(es)
     ----------------------------------------------------------------------
       2026-09-04  5da1ea67a156  Bug 1868500 - Add support for Fangsong and Kai font families in CSS r=firefox-style-system-reviewers,layout-reviewers,emilio,jfkthame
 
-[113] Gabriele Svelto  —  1 patch(es)
+[115] Gabriele Svelto  —  1 patch(es)
     ----------------------------------------------------------------------
       2026-08-27  881de96cacc2  Bug 2066464 - Remove the thread id hack when initializing the crash reporter on macOS r=jld,necko-reviewers,ipc-reviewers,media-playback-reviewers,padenot
 
-[114] Gijs Kruitbosch  —  1 patch(es)
+[116] Gijs Kruitbosch  —  1 patch(es)
     ----------------------------------------------------------------------
       2026-11-03  bd923ebc3d5e  Bug 2083203 - remove the remnants of the unmaintained FxR, r=firefox-desktop-core-reviewers ,gfx-reviewers,mossop,nical
 
-[115] Jeff Muizelaar  —  1 patch(es)
+[117] IMZGforever  —  1 patch(es)
+    ----------------------------------------------------------------------
+      2026-11-30  6eaca4abc8d7  Bug 2096595 - Check for SWGL lock count overflow. r=gfx-reviewers,lsalzman
+
+[118] Jeff Muizelaar  —  1 patch(es)
     ----------------------------------------------------------------------
       2026-08-27  8f82b339b262  Bug 2066889 - Return a Result from CreateWebRenderCommands. r=nical,gw
 
-[116] Jonathan Watt  —  1 patch(es)
+[119] Jonathan Watt  —  1 patch(es)
     ----------------------------------------------------------------------
       2026-09-24  d47cb1f0a81e  Bug 2066027. Take animation-range into account for scroll-driven animations on the compositor. r=layout-scroll-driven-animation-reviewers,firefox-style-system-reviewers,boris
 
-[117] Josh Pieper  —  1 patch(es)
+[120] Josh Pieper  —  1 patch(es)
     ----------------------------------------------------------------------
       2026-10-23  966b17a5e71b  Bug 2084963 - Honor the per-page size in PrintTargetSkPDF::BeginPage. r=lsalzman
 
-[118] Kartikaya Gupta  —  1 patch(es)
+[121] Kartikaya Gupta  —  1 patch(es)
     ----------------------------------------------------------------------
       2026-11-20  c3e016650f18  Bug 2093421 - Only build ash on linux. r=jrmuizel
 
-[119] KayanoLiam  —  1 patch(es)
+[122] KayanoLiam  —  1 patch(es)
     ----------------------------------------------------------------------
       2026-10-15  8e10246528f9  Bug 2071053 - Don't reference subsessions in Glean metrics files r=chutten,necko-reviewers,search-reviewers,jteow,kershaw
 
-[120] Khaled Hosny  —  1 patch(es)
-    ----------------------------------------------------------------------
-      2026-11-16  b914cdc2e52e  Bug 2088686 - Pass FontConfig named-instance index to HarfBuzz. r=gfx-reviewers,jfkthame,bradwerth
-
-[121] Kometes  —  1 patch(es)
+[123] Kometes  —  1 patch(es)
     ----------------------------------------------------------------------
       2026-07-09  070102881b70  Bug 1954212 - Add general.autoscroll.speed_multiplier pref to scale autoscroll speed. r=botond
 
-[122] Lars Eggert  —  1 patch(es)
+[124] Lars Eggert  —  1 patch(es)
     ----------------------------------------------------------------------
       2026-09-28  d986044a0669  Bug 2075184 - Emit webrender shader include paths relative to OUT_DIR. r=gfx-reviewers,jnicol
 
-[123] Leo Tenenbaum  —  1 patch(es)
+[125] Leo Tenenbaum  —  1 patch(es)
     ----------------------------------------------------------------------
       2026-10-08  ccec626292d3  Bug 2069013 - Fetching icon for Declarative Web Push. r=saschanaz,tschuster
 
-[124] Lukáš Lipinský  —  1 patch(es)
+[126] Lukáš Lipinský  —  1 patch(es)
     ----------------------------------------------------------------------
       2026-07-28  69966471062e  Bug 1716579 - Trim transient WebRender resources when windows are paused. r=nical,gfx-reviewers
 
-[125] Magnus Melin  —  1 patch(es)
+[127] Magnus Melin  —  1 patch(es)
     ----------------------------------------------------------------------
       2026-10-12  fc0776ded8ae  Bug 2080693 - Derive readback_rows_top_down from the surface origin. r=gfx-reviewers,nical
 
-[126] Netflate  —  1 patch(es)
+[128] Mirko Kerezovic  —  1 patch(es)
+    ----------------------------------------------------------------------
+      2026-12-01  6a9a7e042976  Bug 2089966 - Remove redundant layers check in gfxFont::RenderColorGlyph r=sylvestre
+
+[129] Netflate  —  1 patch(es)
     ----------------------------------------------------------------------
       2026-11-09  066db198eb2e  Bug 2087615 - [Wayland] Align wl_shm pool size to page size and stride to 256 bytes r=stransky,gtk-reviewers
 
-[127] Olli Pettay  —  1 patch(es)
+[130] Olli Pettay  —  1 patch(es)
     ----------------------------------------------------------------------
       2026-10-19  6c8624cfe494  Bug 1881438 - Let a WebRender snapshot image be moved to another bridge of the same content process, r=nical
 
-[128] PKhant78  —  1 patch(es)
+[131] PKhant78  —  1 patch(es)
     ----------------------------------------------------------------------
       2026-07-14  84b7e437345e  Bug 2022995 - Add a WebRenderCommandBuilder::GetWebRenderUserData method. r=botond
 
-[129] Paul Menzel  —  1 patch(es)
+[132] Paul Menzel  —  1 patch(es)
     ----------------------------------------------------------------------
       2026-11-13  39b4131c61b9  Bug 2092225 - Sync with the X server when destroying a WebRender compositor on X11. r=stransky,gfx-reviewers,bradwerth
 
-[130] Perf AI Bot  —  1 patch(es)
+[133] Perf AI Bot  —  1 patch(es)
     ----------------------------------------------------------------------
       2026-10-14  71c2ec0314b6  Bug 2081572 - In CanvasDrawEventRecorder::GetContiguousBuffer, reset mDropBufferOnZero to mDropBufferLimit (gfx.canvas.remote.drop-buffer-limit, default 100) after each spare-buffer drop instead of resetting it to 1. r=gfx-reviewers,nical
 
-[131] Randell Jesup  —  1 patch(es)
+[134] Randell Jesup  —  1 patch(es)
     ----------------------------------------------------------------------
       2026-08-27  fe1fb0cd1377  Bug 2067212: Release SourceBuffer waiting consumers outside of mMutex r=azebrowski
 
-[132] RuslanSemchenko  —  1 patch(es)
+[135] RuslanSemchenko  —  1 patch(es)
     ----------------------------------------------------------------------
       2026-11-27  83be2adbe16b  Bug 2098268 - Don't infer Servo thread from missing WorkerPrivate in gfxFontUtils::IsInServoTraversal r=emilio
 
-[133] Sajid Anwar  —  1 patch(es)
+[136] Sajid Anwar  —  1 patch(es)
     ----------------------------------------------------------------------
       2026-06-24  27a54e29f89d  Bug 2048827 - Improve FreeType2 fallback logic for ex-height and cap-height. r=layout-reviewers,jfkthame
 
-[134] Stephen Thompson  —  1 patch(es)
+[137] Stephen Thompson  —  1 patch(es)
     ----------------------------------------------------------------------
       2026-07-16  4d51dac23085  Bug 2050961 - fix misc Nova-specific test failures r=tabbrowser-reviewers,extension-reviewers,desktop-theme-reviewers,sfoster,rpl,omc-reviewers,mimi,nsharpley
 
-[135] Thomas Nibler  —  1 patch(es)
+[138] Thomas Nibler  —  1 patch(es)
     ----------------------------------------------------------------------
       2026-09-17  aa711c7b3ec3  Bug 2072750 - Avoid gaps in linear gradients at large coordinates r=gfx-reviewers,nical
 
-[136] Tiaan Louw  —  1 patch(es)
+[139] Tiaan Louw  —  1 patch(es)
     ----------------------------------------------------------------------
       2026-08-20  811896c8f32a  Bug 2019903 - Stop loading font cmaps after shutdown begins r=layout-reviewers,jfkthame
 
-[137] Travis Long  —  1 patch(es)
+[140] Travis Long  —  1 patch(es)
     ----------------------------------------------------------------------
       2026-11-20  ac8f42fed49d  Bug 2089635 - Update Glean to v71.1.0.r=janerik,supply-chain-reviewers,mach-reviewers,android-build-system-reviewers,ahochheiden
 
-[138] Tymur Boiko  —  1 patch(es)
+[141] Tymur Boiko  —  1 patch(es)
     ----------------------------------------------------------------------
       2026-11-19  5d6e481d72fb  Bug 2076178 - Disable YUV direct composition on NVIDIA Wayland. r=stransky,gtk-reviewers
 
-[139] YohYamasaki  —  1 patch(es)
+[142] YohYamasaki  —  1 patch(es)
     ----------------------------------------------------------------------
       2026-10-08  7f328610430f  Bug 2079286 - Scale feDisplacementMap displacement independently along each axis. r=firefox-svg-reviewers,gfx-reviewers,lsalzman,longsonr
 
-[140] alastor0325  —  1 patch(es)
+[143] alastor0325  —  1 patch(es)
     ----------------------------------------------------------------------
       2026-06-18  c8de720f7f03  Bug 2047749 - Part 2: Record GPU adapter context on the mfcdm error event. r=media-playback-reviewers,TravisLong,gfx-reviewers,padenot,ahale
 
-[141] az  —  1 patch(es)
+[144] az  —  1 patch(es)
     ----------------------------------------------------------------------
       2026-11-05  0541b854c281  Bug 2078274 - Update image copy helpers. r=chunmin,gfx-reviewers,bradwerth
 
-[142] foufouadi  —  1 patch(es)
+[145] foufouadi  —  1 patch(es)
     ----------------------------------------------------------------------
       2026-09-23  504012bb7631  Bug 2070398 - Use StyleOverscrollBehavior in APZ instead of OverscrollBehavior enum r=canalun,hiro
 
-[143] giddeon  —  1 patch(es)
+[146] giddeon  —  1 patch(es)
     ----------------------------------------------------------------------
       2026-08-31  5c44cb6ca110  Bug 2067328 - Removed duplicate method from TestTreeManager.cpp. r=botond
 
-[144] mayankleoboy1  —  1 patch(es)
+[147] mayankleoboy1  —  1 patch(es)
     ----------------------------------------------------------------------
       2026-09-09  1ca87b4f6632  Bug 2070433 - Reuse cached monitor color spaces for startup telemetry r=bradwerth
 
-[145] owlishDeveloper  —  1 patch(es)
+[148] owlishDeveloper  —  1 patch(es)
     ----------------------------------------------------------------------
       2026-09-08  db51560737b2  Bug 2057685 - Part 1: Add a ProcessCrossPaint function for obtaining full page screenshots on mobile r=emilio
 
-[146] rperta  —  1 patch(es)
+[149] rperta  —  1 patch(es)
     ----------------------------------------------------------------------
       2026-07-27  825801038d4d  Bug 2057902 - lint failure fix
 
-[147] zehuixu  —  1 patch(es)
+[150] zehuixu  —  1 patch(es)
     ----------------------------------------------------------------------
       2026-06-15  980c9b1a9a61  Bug 2028402 - Filter Linux WebGPU dmabuf export modifiers by EGL consumer capabilities for shared-texture swapchain. r=webgpu-reviewers,gfx-reviewers,sotaro,ErichDonGubler
