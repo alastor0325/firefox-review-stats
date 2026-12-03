@@ -6,6 +6,7 @@ from reviewstats.phab_search import (
     build_search_url,
     merge_d_numbers,
     parse_search_page,
+    saved_query_url,
 )
 from reviewstats.teams import PLAYBACK_TEAM, TEAMS
 
@@ -78,3 +79,68 @@ def test_every_team_has_a_distinct_group_phid():
     phids = [t.group_phid for t in TEAMS.values()]
     assert all(p and p.startswith("PHID-PROJ-") for p in phids)
     assert len(set(phids)) == len(phids)
+
+
+def test_build_url_without_created_start_has_no_date_filter():
+    q = parse_qs(urlparse(build_search_url(
+        "PHID-PROJ-x", statuses=("needs-review",))).query)
+    assert set(q) == {"reviewers", "statuses", "order"}
+
+
+def test_saved_query_url_drops_the_fragment():
+    assert saved_query_url(
+        "https://phabricator.services.mozilla.com/differential/query/H0kZxtOC5M8d/#R"
+    ) == "https://phabricator.services.mozilla.com/differential/query/H0kZxtOC5M8d/"
+
+
+def test_saved_query_url_keeps_dots_in_the_key():
+    url = "https://phabricator.services.mozilla.com/differential/query/uF22jjxZcO../"
+    assert saved_query_url(url + "#R") == url
+
+
+def test_saved_query_url_rejects_pages_that_are_not_a_saved_query():
+    # A form error re-renders the advanced form instead of redirecting.
+    assert saved_query_url(
+        "https://phabricator.services.mozilla.com/differential/query/advanced/") is None
+    assert saved_query_url("https://phabricator.services.mozilla.com/auth/start/") is None
+
+
+def test_saved_query_url_must_be_on_the_phab_host():
+    assert saved_query_url("https://evil.example/differential/query/H0kZxtOC5M8d/") is None
+
+
+class _FakeFetcher:
+    """Stands in for PlaywrightFetcher: one results page per search, and
+    a redirect per link search unless the URL is in `fail`."""
+    def __init__(self, fail=()):
+        self.fail = fail
+        self.submitted: list[str] = []
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *exc):
+        return False
+
+    def submit_form(self, url):
+        return _item("D2") + _item("D1")
+
+    def submit_form_redirect(self, url):
+        from reviewstats.phab_html import FetchError
+        self.submitted.append(url)
+        if url in self.fail:
+            raise FetchError(f"{url}: HTTP 429")
+        return f"https://phabricator.services.mozilla.com/differential/query/K{url}/#R"
+
+
+def test_fetch_returns_d_numbers_and_one_link_per_link_url(monkeypatch):
+    from reviewstats import phab_search
+    fake = _FakeFetcher(fail=("bad",))
+    monkeypatch.setattr(phab_search, "PlaywrightFetcher", lambda: fake)
+    d_numbers, links = phab_search.fetch_search_results(
+        ["s"], link_urls=["a", "bad", "a"])
+    assert d_numbers == ["D1", "D2"]
+    q = "https://phabricator.services.mozilla.com/differential/query/"
+    # A failed link is None; a repeated search is submitted once.
+    assert links == [q + "Ka/", None, q + "Ka/"]
+    assert fake.submitted == ["a", "bad"]

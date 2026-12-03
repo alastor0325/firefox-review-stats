@@ -13,4 +13,4 @@ import analyze_phab
 @pytest.fixture(autouse=True)
 def _offline_request_search(monkeypatch):
     monkeypatch.setattr(analyze_phab, "fetch_search_results",
-                        lambda urls: [])
+                        lambda urls, link_urls=(): ([], [None] * len(link_urls)))

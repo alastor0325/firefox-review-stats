@@ -5,11 +5,13 @@ from datetime import datetime, timedelta, timezone
 from reviewstats.phab_html import PARSER_VERSION
 from reviewstats.review_requests import (
     OVERDUE_DAYS,
+    PERIOD_WEEKS,
     RequestInterval,
     build_request_trend,
     classify_author,
     is_unresolved,
     new_requests_by_week,
+    period_first_weeks,
     pending_by_week,
     request_interval,
     week_snapshots,
@@ -285,6 +287,7 @@ class TestBuildRequestTrend:
         )
         assert out["weeks"] == ["2026-W23", "2026-W24"]
         assert out["overdue_days"] == OVERDUE_DAYS
+        assert out["period_weeks"] == PERIOD_WEEKS
         assert out["n_requests"] == 2
         assert out["n_skipped"] == 1
         assert out["n_restricted"] == 1
@@ -292,3 +295,14 @@ class TestBuildRequestTrend:
         assert out["pending"][1]["overdue"] == 1       # D2, 8 d at day 10
         assert out["new_requests"][0]["mozilla"] == 1
         assert out["new_requests"][0]["external"] == 1
+
+
+class TestPeriodFirstWeeks:
+    def test_each_period_starts_at_its_first_drawn_week(self):
+        weeks = [f"2026-W{n}" for n in range(23, 50)]   # 27 weeks
+        assert period_first_weeks(weeks) == {
+            "6m": "2026-W23", "3m": "2026-W37", "1m": "2026-W45"}
+
+    def test_a_short_window_starts_every_period_at_its_first_week(self):
+        assert set(period_first_weeks(["2026-W47", "2026-W48"]).values()) == {
+            "2026-W47"}

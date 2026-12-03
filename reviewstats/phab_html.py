@@ -246,9 +246,10 @@ class PlaywrightFetcher:
 
     def _load(
         self, go: Callable, url: str, *, max_retries: int,
+        result: Callable | None = None,
     ) -> str:
         """Run `go()` (returns a Response) until a 200, backing off on
-        429 / 5xx. Returns the page HTML."""
+        429 / 5xx. Returns `result(resp)`, by default the page HTML."""
         import time
         backoff = 30.0
         last_err = ""
@@ -256,7 +257,7 @@ class PlaywrightFetcher:
             resp = go()
             status = resp.status if resp else 0
             if status == 200:
-                return self._page.content()
+                return result(resp) if result else self._page.content()
             last_err = f"HTTP {status}"
             if str(status) in _RETRY_STATUSES and attempt < max_retries - 1:
                 time.sleep(backoff)
@@ -292,6 +293,25 @@ class PlaywrightFetcher:
             return nav.value
 
         return self._load(go, url, max_retries=max_retries)
+
+    def submit_form_redirect(
+        self, url: str, *, timeout: float = 60.0, max_retries: int = 1,
+    ) -> str:
+        """Submit a pre-filled form and return the URL it redirects to,
+        without waiting for that page to render."""
+        ms = int(timeout * 1000)
+
+        def go():
+            resp = self._page.goto(url, timeout=ms)
+            if not resp or resp.status != 200:
+                return resp
+            with self._page.expect_navigation(
+                    timeout=ms, wait_until="commit") as nav:
+                self._page.click("button[type=submit]")
+            return nav.value
+
+        return self._load(go, url, max_retries=max_retries,
+                          result=lambda resp: resp.url)
 
     def fetch(
         self,

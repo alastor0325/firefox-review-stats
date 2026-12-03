@@ -16,11 +16,14 @@ import html as html_lib
 import re
 from urllib.parse import urlencode
 
-from reviewstats.phab_html import HOST, PlaywrightFetcher
+from reviewstats.phab_html import HOST, FetchError, PlaywrightFetcher
 
 
 _OBJNAME_RE = re.compile(
     r'<span class="phui-oi-objname"[^>]*>(D\d+)</span>'
+)
+_SAVED_QUERY_RE = re.compile(
+    re.escape(HOST) + r"/differential/query/(?!advanced/)[^/?#]+/"
 )
 _NEXT_RE = re.compile(
     r'href="(/differential/query/[^"]*[?&](?:amp;)?after=\d+[^"]*)"'
@@ -34,7 +37,7 @@ _MAX_PAGES = 50
 def build_search_url(
     group_phid: str,
     *,
-    created_start: int,
+    created_start: int | None = None,
     created_end: int | None = None,
     statuses: tuple[str, ...] = (),
 ) -> str:
@@ -46,7 +49,8 @@ def build_search_url(
     params: list[tuple[str, str]] = [("reviewers", group_phid)]
     if statuses:
         params.append(("statuses", ",".join(statuses)))
-    params.append(("createdStart", str(created_start)))
+    if created_start is not None:
+        params.append(("createdStart", str(created_start)))
     if created_end is not None:
         params.append(("createdEnd", str(created_end)))
     params.append(("order", "newest"))
@@ -64,18 +68,32 @@ def parse_search_page(html: str) -> tuple[list[str], str | None]:
     return _OBJNAME_RE.findall(html), next_path
 
 
+def saved_query_url(page_url: str) -> str | None:
+    """The shareable `/differential/query/<key>/` URL a submitted search
+    redirects to, or None if the submit landed anywhere else."""
+    m = _SAVED_QUERY_RE.match(page_url)
+    return m.group(0) if m else None
+
+
 def merge_d_numbers(d_numbers: list[str]) -> list[str]:
     """Unique D-numbers, sorted by revision id."""
     return sorted(set(d_numbers), key=lambda d: int(d[1:]))
 
 
-def fetch_search_results(urls: list[str]) -> list[str]:
+def fetch_search_results(
+    urls: list[str], *, link_urls: list[str] = (),
+) -> tuple[list[str], list[str | None]]:
     """Run each search, following its pagination, in one browser.
 
-    Network I/O. Raises `FetchError` when a page doesn't load, so a
-    rate-limited run never reads as "no requests".
+    Also submits each of `link_urls` for its saved-query URL, which
+    anyone can open on Phab to see the live list. Those are optional: a
+    failed one is None and gets no retry backoff.
+
+    Network I/O. Raises `FetchError` when a search page doesn't load, so
+    a rate-limited run never reads as "no requests".
     """
     out: list[str] = []
+    saved: dict[str, str | None] = {}
     with PlaywrightFetcher() as f:
         for url in urls:
             html = f.submit_form(url)
@@ -88,4 +106,12 @@ def fetch_search_results(urls: list[str]) -> list[str]:
             else:
                 print(f"WARNING: stopped after {_MAX_PAGES} result pages; "
                       f"later revisions are missing: {url}")
-    return merge_d_numbers(out)
+        for url in link_urls:
+            if url in saved:
+                continue
+            try:
+                saved[url] = saved_query_url(f.submit_form_redirect(url))
+            except FetchError as e:
+                print(f"WARNING: no Phab link, search did not save: {e}")
+                saved[url] = None
+    return merge_d_numbers(out), [saved[u] for u in link_urls]

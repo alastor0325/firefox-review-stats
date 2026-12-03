@@ -38,7 +38,12 @@ from reviewstats.phab_html import (
     parse_timeline,
 )
 from reviewstats.phab_search import build_search_url, fetch_search_results
-from reviewstats.review_requests import build_request_trend, is_unresolved
+from reviewstats.review_requests import (
+    build_request_trend,
+    is_unresolved,
+    period_first_weeks,
+    week_snapshots,
+)
 from reviewstats.wait_time import (
     aggregate_wait_times,
     filter_wait_revisions_within,
@@ -409,6 +414,23 @@ def request_search_urls(
     ]
 
 
+def request_link_urls(
+    group_phid: str, *, window_start: datetime, now: datetime,
+) -> dict[str, str]:
+    """Searches the charts link to on Phab: the group's revisions in
+    needs-review now, and those created since each period's first week."""
+    weeks = [w for w, _ in week_snapshots(window_start=window_start, now=now)]
+    urls = {"needs_review": build_search_url(
+        group_phid, statuses=("needs-review",))}
+    for period, week in period_first_weeks(weeks).items():
+        year, num = map(int, week.split("-W"))
+        monday = datetime.fromisocalendar(year, num, 1).replace(
+            tzinfo=timezone.utc)
+        urls[f"created_{period}"] = build_search_url(
+            group_phid, created_start=int(monday.timestamp()))
+    return urls
+
+
 def _request_trend_for_team(
     team,
     *,
@@ -423,10 +445,14 @@ def _request_trend_for_team(
     Revisions still waiting at their last fetch are refetched, since
     their cached timeline can't show a response that came later.
     """
+    link_urls = request_link_urls(
+        team.group_phid, window_start=window_start, now=now)
     try:
-        d_numbers = fetch_search_results(request_search_urls(
-            team.group_phid, window_start=window_start, now=now,
-        ))
+        d_numbers, saved = fetch_search_results(
+            request_search_urls(
+                team.group_phid, window_start=window_start, now=now),
+            link_urls=list(link_urls.values()),
+        )
     except Exception as e:
         print(f"[{team.slug}] Request search failed, skipping trend: {e}")
         return None
@@ -445,6 +471,7 @@ def _request_trend_for_team(
         now=now,
     )
     trend["n_fetch_failures"] = sum(1 for d in d_numbers if d in failures)
+    trend["phab_links"] = {k: u for k, u in zip(link_urls, saved) if u}
     external = sorted({
         a for row in trend["new_requests"] for a in row["external_authors"]
     })

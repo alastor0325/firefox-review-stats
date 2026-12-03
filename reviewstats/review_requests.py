@@ -42,6 +42,9 @@ from reviewstats.phab_html import (
 
 
 OVERDUE_DAYS = 7
+# Trailing ISO weeks each period view draws (None = the whole window);
+# 13 and 5 weeks cover the 90 and 30 days of the 3m / 1m Phab windows.
+PERIOD_WEEKS = {"6m": None, "3m": 13, "1m": 5}
 _FINAL_ACTIONS = frozenset({"abandon", "close"})
 
 
@@ -154,6 +157,11 @@ def week_snapshots(
     return out
 
 
+def period_first_weeks(weeks: list[str]) -> dict[str, str]:
+    """First ISO week each period view draws, from the trend's weeks."""
+    return {p: (weeks[-n:] if n else weeks)[0] for p, n in PERIOD_WEEKS.items()}
+
+
 def pending_by_week(
     intervals: Iterable[RequestInterval],
     snapshots: list[tuple[str, datetime]],
@@ -248,6 +256,7 @@ def build_request_trend(
     return {
         "weeks": weeks,
         "overdue_days": OVERDUE_DAYS,
+        "period_weeks": PERIOD_WEEKS,
         "n_requests": len(intervals),
         "n_restricted": restricted,
         "n_skipped": skipped,

@@ -23,8 +23,12 @@ def _raw(d: str, *, answered: bool) -> dict:
             "created_at": "2026-11-02T00:00:00+00:00", "events": events}
 
 
+def _saved(link_urls):
+    return [f"Q{i}" for i in range(len(link_urls))]
+
+
 def _run(tmp_path: Path, *, team, search,
-         cached_html: dict[str, str] | None = None):
+         cached_html: dict[str, str] | None = None, saved=None):
     raw_dir = tmp_path / "raw_data"
     raw_dir.mkdir()
     cache_dir = tmp_path / "cache"
@@ -44,7 +48,9 @@ def _run(tmp_path: Path, *, team, search,
          patch.object(analyze_phab, "_HTML_CACHE_DIR", cache_dir), \
          patch.object(analyze_phab, "fetch_commits", return_value=[]), \
          patch.object(analyze_phab, "fetch_search_results",
-                      side_effect=search) as search_mock, \
+                      side_effect=lambda urls, link_urls: (
+                          search(urls), (saved or _saved)(link_urls),
+                      )) as search_mock, \
          patch.object(analyze_phab, "bulk_fetch_async", fake_bulk):
         analyze_phab._analyze_for_team(
             team, repo="r", since="2026-10-01T00:00:00Z", concurrency=1,
@@ -126,7 +132,7 @@ def test_failures_are_counted_per_team(tmp_path):
          patch.object(analyze_phab, "_HTML_CACHE_DIR", tmp_path / "cache"), \
          patch.object(analyze_phab, "fetch_commits", return_value=[]), \
          patch.object(analyze_phab, "fetch_search_results",
-                      return_value=["D1", "D2"]), \
+                      return_value=(["D1", "D2"], [])), \
          patch.object(analyze_phab, "bulk_fetch_async") as bulk:
         async def fake_bulk(d_numbers, *, concurrency, on_each):
             for d in d_numbers:
@@ -140,3 +146,33 @@ def test_failures_are_counted_per_team(tmp_path):
     assert data["meta"]["n_failures"] == 1           # D2 only
     assert data["request_trend"]["n_fetch_failures"] == 1
     assert set(shared) == {"D1", "D2"}
+
+
+def test_trend_carries_phab_links_per_period(tmp_path):
+    data, _, _ = _run(tmp_path, team=PLAYBACK_TEAM, search=lambda urls: ["D1"])
+    assert data["request_trend"]["phab_links"] == {
+        "needs_review": "Q0", "created_6m": "Q1",
+        "created_3m": "Q2", "created_1m": "Q3",
+    }
+
+
+def test_links_that_did_not_save_are_left_out(tmp_path):
+    data, _, _ = _run(tmp_path, team=PLAYBACK_TEAM, search=lambda urls: ["D1"],
+                      saved=lambda urls: ["Q0", None, "Q2", "Q3"])
+    assert data["request_trend"]["phab_links"] == {
+        "needs_review": "Q0", "created_3m": "Q2", "created_1m": "Q3"}
+
+
+def test_request_link_urls():
+    start = datetime(2026, 6, 3, tzinfo=timezone.utc)
+    now = datetime(2026, 12, 2, tzinfo=timezone.utc)
+    urls = analyze_phab.request_link_urls(
+        "PHID-PROJ-x", window_start=start, now=now)
+    assert list(urls) == ["needs_review", "created_6m", "created_3m", "created_1m"]
+    q = {k: parse_qs(urlparse(u).query) for k, u in urls.items()}
+    assert q["needs_review"]["statuses"] == ["needs-review"]
+    assert "createdStart" not in q["needs_review"]
+    assert q["created_1m"]["createdStart"] == [
+        str(int(datetime(2026, 11, 2, tzinfo=timezone.utc).timestamp()))]
+    assert "statuses" not in q["created_6m"]
+    assert all(v["reviewers"] == ["PHID-PROJ-x"] for v in q.values())

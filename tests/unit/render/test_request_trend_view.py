@@ -59,9 +59,9 @@ def test_rendered_with_the_team_period_view():
 
 def test_each_period_shows_only_its_trailing_weeks():
     html = render_html(_MINIMAL_DATA)
-    assert "const REQUEST_TREND_WEEKS = { '6m': null, '3m': 13, '1m': 5 };" in html
     fn = html.split("function sliceRequestTrend(rt, periodKey)", 1)[1].split(
         "\n}\n", 1)[0]
+    assert "rt.period_weeks[periodKey]" in fn
     assert "arr.slice(-n)" in fn
 
 
@@ -99,3 +99,10 @@ def test_split_toggle_does_not_share_the_libwebrtc_filter_class():
     toggle = re.search(r'id="request-pending-split".*?</div>', html, re.DOTALL)
     assert toggle and "split-pill" in toggle.group(0)
     assert "lw-filter\"" not in toggle.group(0)
+
+
+def test_each_chart_has_a_hidden_phab_list_link():
+    html = render_html(_MINIMAL_DATA)
+    for sid in ("request-pending-phab", "request-new-phab"):
+        m = re.search(rf'<div class="phab-list-link" id="{sid}" hidden><a target="_blank" rel="noopener">', html)
+        assert m, sid

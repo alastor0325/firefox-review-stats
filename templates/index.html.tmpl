@@ -366,6 +366,8 @@
     letter-spacing: 0.1em;
   }
   .sub-details td.subject { max-width: 380px; overflow-wrap: anywhere; }
+  .phab-list-link { margin: 10px 0 0; font-size: 12.5px; color: var(--muted); }
+  .phab-list-link a { font-weight: 600; }
   .sub-details td.subdir-cell {
     font-family: var(--mono);
     color: var(--red-deep);
@@ -1618,12 +1620,14 @@ __GH_CORNER__
       <button type="button" class="split-pill" data-split="origin" aria-pressed="false">By author</button>
     </div>
     <div class="chart-box tall"><canvas id="chart-request-pending"></canvas></div>
-    <div class="footer-note">A request starts when the group is added as a reviewer (or at revision creation). It ends at the first comment, accept or request-changes by any reviewer other than the author (bots excluded), the same first reaction as "time to react", or when the revision is abandoned, landed or the group is removed. "Changes planned" pauses the wait and "requested review" resumes it, with age counted from the resume (so a draft starts waiting when review is requested). A re-request after a review is not counted. Includes revisions that never landed. <span id="request-trend-coverage"></span></div>
+    <div class="phab-list-link" id="request-pending-phab" hidden><a target="_blank" rel="noopener"></a> <span>A live list. It also has revisions that only got a comment, which this chart no longer counts.</span></div>
+    <div class="footer-note">Pending = no comment, accept or request-changes yet from anyone but the author (bots excluded); "changes planned" pauses the wait. Includes revisions that never landed. <span id="request-trend-coverage"></span></div>
   </section>
 
   <section class="request-trend">
     <h2>New review requests per week — by author <span class="info" data-tip="Review requests to the group, counted in the ISO week the revision was created, split by who wrote the patch. Bar height is the week's total."></span></h2>
     <div class="chart-box tall"><canvas id="chart-request-new"></canvas></div>
+    <div class="phab-list-link" id="request-new-phab" hidden><a target="_blank" rel="noopener"></a></div>
     <div class="footer-note">"Team" = listed members. "Mozilla" = other Mozilla staff, from a curated list. "External" = everyone else, including contractors.</div>
   </section>
 </div>
@@ -1951,11 +1955,7 @@ headerMeta.appendChild(timeLine);
 
 const PERIOD_TO_KEY = { 'total': '6m', '1m': '1m', '3m': '3m' };
 
-// Review-request charts: how many trailing ISO weeks each period shows
-// (null = the whole 6-month series). 13 and 5 weeks cover the 90 and 30
-// days the 3m / 1m Phab windows use. The pending chart's split toggle is
-// kept here so it survives period changes.
-const REQUEST_TREND_WEEKS = { '6m': null, '3m': 13, '1m': 5 };
+// The pending chart's split toggle, kept here so it survives period changes.
 let requestPendingSplit = 'age';
 
 // Track Chart instances so re-renders can destroy them before
@@ -4066,7 +4066,7 @@ new Chart(document.getElementById('chart-trend-all'), {
 // 6m / 3m / 1m views with only that period's trailing weeks. Absent for
 // teams without a group PHID, in which case the block stays hidden.
 function sliceRequestTrend(rt, periodKey) {
-  const n = REQUEST_TREND_WEEKS[periodKey];
+  const n = rt.period_weeks[periodKey];
   const tail = arr => (n ? arr.slice(-n) : arr);
   return { weeks: tail(rt.weeks), pending: tail(rt.pending), new_requests: tail(rt.new_requests) };
 }
@@ -4077,13 +4077,29 @@ function renderRequestTrend(periodKey) {
   document.getElementById('request-trend-block').style.display = '';
   document.querySelectorAll('.request-trend-group').forEach(el => { el.textContent = DATA.meta.group; });
   const days = rt.overdue_days;
-  let coverage = `${plural(rt.n_requests, 'request', 'requests')} counted: created in the 6-month window or the 30 days before it, plus older ones still waiting.`
-    + ' Requests that had already waited over 30 days when the window opened and were answered since are not fetched, so the first weeks can read low.';
-  if (rt.n_restricted) coverage += ` Not counted: ${plural(rt.n_restricted, 'restricted (security) revision', 'restricted (security) revisions')}, which need a Phabricator login to read.`;
-  if (rt.n_skipped) coverage += ` Not counted: ${plural(rt.n_skipped, 'older revision', 'older revisions')} whose creation is no longer on the page.`;
-  if (rt.n_fetch_failures) coverage += ` ${plural(rt.n_fetch_failures, 'revision', 'revisions')} could not be fetched on the last refresh; the last known state is used.`;
+  const notCounted = [
+    rt.n_restricted && `${rt.n_restricted} restricted`,
+    rt.n_skipped && `${rt.n_skipped} too old to read`,
+  ].filter(Boolean);
+  let coverage = `${plural(rt.n_requests, 'request', 'requests')}; the first weeks can read low.`;
+  if (notCounted.length) coverage += ` Not counted: ${notCounted.join(', ')}.`;
+  if (rt.n_fetch_failures) coverage += ` ${rt.n_fetch_failures} failed to refresh.`;
   document.getElementById('request-trend-coverage').textContent = coverage;
   const view = sliceRequestTrend(rt, periodKey);
+  // Saved Phab searches; a link that failed to save on refresh stays hidden.
+  const links = rt.phab_links || {};
+  const setLink = (id, href, text) => {
+    const el = document.getElementById(id);
+    el.hidden = !href;
+    if (!href) return;
+    const a = el.querySelector('a');
+    a.href = href;
+    a.textContent = text;
+  };
+  setLink('request-pending-phab', links.needs_review,
+    'Open the revisions in Needs Review on Phabricator ↗');
+  setLink('request-new-phab', links[`created_${periodKey}`],
+    `Open the requests created since ${view.weeks[0]} on Phabricator ↗`);
   document.querySelectorAll('#request-pending-split .split-pill').forEach(b => {
     b.setAttribute('aria-pressed', String(b.dataset.split === requestPendingSplit));
   });
