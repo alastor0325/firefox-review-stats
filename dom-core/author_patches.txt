@@ -1,8 +1,8 @@
 ==============================================================================
 DOM-CORE-REVIEWERS AUTHOR-PATCH LISTING (raw author %an, no aliasing)
-Source: github.com/mozilla-firefox/firefox   Paths: dom/base, dom/html, dom/events, dom/bindings, dom/webidl, dom/ipc, docshell, parser   Since: 2026-06-05T22:19:07Z
+Source: github.com/mozilla-firefox/firefox   Paths: dom/base, dom/html, dom/events, dom/bindings, dom/webidl, dom/ipc, docshell, parser   Since: 2026-06-06T18:37:48Z
 Excluded paths: (none)
-Authors: 197    Patches: 2040    (Lando-format / Lando-author / merge / Revert commits already excluded)
+Authors: 198    Patches: 2048    (Lando-format / Lando-author / merge / Revert commits already excluded)
 ==============================================================================
 
 Known aliases (applied in HTML report, NOT below):
@@ -344,7 +344,105 @@ Known aliases (applied in HTML report, NOT below):
       2026-06-10  4d73c1a70d5c  Bug 2045732 - r=masayuki
       2026-06-09  20a2702fed46  Bug 2045748 - Disable execCommand editing commands for EditContext. r=masayuki
 
-[ 4] Masayuki Nakano  —  93 patch(es)
+[ 4] Jan-Niklas Jaeschke  —  95 patch(es)
+    ----------------------------------------------------------------------
+      2026-12-03  cef988875759  Bug 2099568, part 3 - Track which Selections have ranges with a node as their closest common inclusive ancestor. r=smaug
+      2026-12-03  a16951f07587  Bug 2099568, part 2 - Look up a Highlight's names in a HighlightRegistry from the Highlight. r=smaug
+      2026-12-03  c99f80fee8bd  Bug 2099568, part 1 - Don't sort the ranges of a Selection when some of them start at the same point. r=smaug
+      2026-12-02  9c5b0bcaf832  Bug 2099568, part 3 - Track which Selections have ranges with a node as their closest common inclusive ancestor. r=smaug
+      2026-12-02  a65cf5e6a556  Bug 2099568, part 2 - Look up a Highlight's names in a HighlightRegistry from the Highlight. r=smaug
+      2026-12-02  ea399d8fbdc4  Bug 2099568, part 1 - Don't sort the ranges of a Selection when some of them start at the same point. r=smaug
+      2026-12-02  e2a2d3630580  Bug 2088673 - Make Selection range getters consistent with the anchor and focus getters. r=emilio,webidl,layout-reviewers
+      2026-12-02  3e608af1b236  Bug 2099706 - Keep the descendants of selected ranges' closest common inclusive ancestors marked from MutationObservers. r=smaug
+      2026-12-01  b5cecca893f8  Bug 2099554, part 2 - Skip selections that can't draw decorations in the nsTextFrame::UnionAdditionalOverflow selection check. r=layout-reviewers,jfkthame
+      2026-12-01  7db23969d48f  Bug 2099554, part 1 - Skip the selection decoration overflow check in nsTextFrame::SelectionStateChanged for selections without text decorations. r=layout-reviewers,jfkthame
+      2026-11-17  488597843039  Bug 2092496 - Skip mozAutoDocUpdate for non-notifying character data changes. r=dom-core-reviewers,smaug
+      2026-11-17  34d470167dba  Bug 2092625 - Allocate attribute arrays from a main-thread-only arena. r=dom-core-reviewers,smaug
+      2026-11-17  28da1563e5cb  Bug 2092614 - Read the visitor before setting chain item flags in EventTargetChainItem::GetEventTargetParent. r=dom-core-reviewers,smaug
+      2026-11-17  cec39a752043  Bug 2092148 - Handle attribute string allocation failure in the HTML fragment fast path. r=hsivonen
+      2026-11-13  e78f3dbf173e  Bug 2092493 - Don't match removed nodes against an empty ContentList. r=dom-core-reviewers,vhilla,smaug
+      2026-11-13  89971487440b  Bug 2092492 - Only call ErrorResult::ClearUnionData when the result is a failure. r=dom-core-reviewers,smaug
+      2026-11-13  708f54ffef79  Bug 2090900 - Stop setting up a document viewer once another one has replaced the old one. r=smaug
+      2026-11-12  b6bb960dad48  Bug 2091360 - Measure fragment parsing telemetry synchronously in the parent process. r=webidl,smaug
+      2026-11-11  b9414683d2fb  Bug 1996221 - Support the Navigation API in javascript: URL documents. r=vhilla
+      2026-11-10  f21a58abf7f8  Bug 1821615 - Part 5: Add telemetry for the innerHTML fast path. r=hsivonen
+      2026-11-10  7069e7ad57cd  Bug 1821615 - Part 4: Use the innerHTML fast path for DOMParser documents. r=hsivonen
+      2026-11-10  f85cfec9373d  Bug 1821615 - Part 3: Support character references in the innerHTML fast path. r=hsivonen
+      2026-11-10  ce59520d1206  Bug 1821615 - Part 2: Support comments in the innerHTML fast path. r=hsivonen
+      2026-11-10  7c96f4edc464  Bug 1821615 - Part 1: Add an innerHTML fast path for a small subset of HTML. r=hsivonen
+      2026-11-10  09e02cb64d94  Bug 2084649 - Track the embedding frameloader in BrowserParent. r=smaug
+      2026-11-09  a3cb459d1d39  Bug 2084649 - Track the embedding frameloader in BrowserParent. r=smaug
+      2026-11-09  c6451c326ee7  Bug 2084649 - Track the embedding frameloader in BrowserParent. r=smaug
+      2026-11-09  2f63d36a5b59  Bug 2090862 - Mark custom element names with a null creator instead of NS_NewCustomElement. r=hsivonen
+      2026-11-09  5998adb4632e  Bug 2090126 - Notify when updating the image document's alt text. r=smaug
+      2026-11-06  6c3358bd4216  Bug 1821615 - Part 5: Add telemetry for the innerHTML fast path. r=hsivonen
+      2026-11-06  a0eb5f92df78  Bug 1821615 - Part 4: Use the innerHTML fast path for DOMParser documents. r=hsivonen
+      2026-11-06  cebe405882f3  Bug 1821615 - Part 3: Support character references in the innerHTML fast path. r=hsivonen
+      2026-11-06  1eb85064104d  Bug 1821615 - Part 2: Support comments in the innerHTML fast path. r=hsivonen
+      2026-11-06  99aff747e193  Bug 1821615 - Part 1: Add an innerHTML fast path for a small subset of HTML. r=hsivonen
+      2026-11-05  9332ac41783d  Bug 1996221 - Support the Navigation API in javascript: URL documents. r=vhilla
+      2026-11-04  f16a298ee2d6  Bug 2088556 - Keep forward entries in navigation.entries() after a cross-document replace navigation. r=dom-core-reviewers,avandolder
+      2026-11-04  53130afaac3c  Bug 2084702 - Construct ECMASet/ECMAMap entries in place. r=edgar
+      2026-11-03  2c4b30c53e2c  Bug 2085006 - Part 2: Unmark gray the callbacks of observers bound to nodes in live documents. r=smaug
+      2026-11-03  77d0aa82648a  Bug 2085006 - Part 1: Move the node event listener manager list into a reusable NodeOwnedObjectList. r=smaug
+      2026-11-03  f5f116a9a08a  Bug 2087199 - Don't clear the ongoing navigate event when a cross-document navigation commits. r=farre
+      2026-11-02  6cad30685002  Bug 2074218 - Remove BrowsingContexts from the BrowserId map under the key they were added with. r=sfarre
+      2026-11-02  ff2d83c98ef2  Bug 2087031 - Allocate the image loading state of nsImageLoadingContent on demand. r=dom-core-reviewers,vhilla
+      2026-10-30  0831b60ce950  Bug 2087200 - Reject iframe traverseTo() promises when the traversable's navigate event is canceled. r=farre
+      2026-10-29  822d00b41f3b  Bug 1991959 - Implement NavigationTransition.to. r=sfarre,webidl,edgar
+      2026-10-29  61bcd8dce827  Bug 2085828 - Part 2: Create the non-normal selections of an nsFrameSelection lazily. r=dom-core-reviewers,layout-reviewers,emilio,avandolder
+      2026-10-27  c33650a08a3d  Bug 2085816 - Create the TextInputListener of a text control and start listening only once its editor is prepared. r=dom-core-reviewers,vhilla
+      2026-10-19  783e9459105c  Bug 2045003 - Defer unbinding of unlinked content until the end of each shutdown cycle collection. r=smaug
+      2026-10-16  8baccb0ee616  Bug 1852908, part 2 - Migrate HighlightRegistry to MaplikeMixin with [DOMBackedStorage], remove mHighlightsOrdered. r=edgar,webidl,smaug
+      2026-10-16  627353e2ccf9  Bug 1852908, part 1 - Migrate Highlight to SetlikeMixin, remove mRanges. r=edgar,webidl,smaug
+      2026-10-16  0a79cca4ed77  Bug 2030981, part 2 - Introduce [DOMBackedStorage] for WebIDL setlike/maplike, provide SetlikeMixin/MaplikeMixin. r=edgar,webidl,sfink,smaug
+      2026-10-16  cb5752793565  Bug 2030981, part 1 - Implement ECMA{Set|Map} in Gecko. r=edgar,sfink
+      2026-10-16  b3d830a931b8  Bug 2082061 - Hold a strong reference to the document in media and image stream listeners. r=smaug
+      2026-10-15  db80f141134c  Bug 2079054 - Use the current document in ScreenOrientation::MaybeChanged after firing mozorientationchange. r=smaug
+      2026-10-09  5dbd982341e5  Bug 2080190 - Keep waiting for frame construction across refreshes without re-registering the observer. r=avandolder
+      2026-10-09  8594011759a0  Bug 2080146 - Disable navigation rate limit in test_text-fragments-create-text-directive.html. r=dom-core-reviewers,avandolder
+      2026-10-01  2335ef39b6a4  Bug 2053240 - Derive initial synced field values in the parent process r=nika
+      2026-10-01  a3f0f2c9388d  Bug 2045402 - Testcase. r=smaug
+      2026-10-01  482ee76bf031  Bug 2053240 - Derive initial synced field values in the parent process r=nika
+      2026-09-25  4c2be1029aab  Bug 1998353 - Store SIMD strides directly into strBuf in the HTML tokenizer. r=hsivonen
+      2026-09-23  7dfd273d8e21  Bug 2048943 - Part 3: Rename nsRange to mozilla::dom::Range. r=dom-core-reviewers,media-playback-reviewers,layout-reviewers,padenot,dholbert,smaug
+      2026-09-23  24f92fdedcb0  Bug 2048943 - Part 1: Rename nsRange.{h,cpp} to mozilla/dom/Range.{h,cpp}. r=dom-core-reviewers,media-playback-reviewers,layout-reviewers,padenot,avandolder,dholbert
+      2026-09-23  cefc29af1b67  Bug 2071777 - Make LoadHistoryEntry MOZ_CAN_RUN_SCRIPT. r=dom-core-reviewers,necko-reviewers,saschanaz,win-reviewers,dom-worker-reviewers,smaug,gstoll,valentin,asuth,geckoview-reviewers,tcampbell
+      2026-09-23  4b890d456026  Bug 2071777 - Make LoadHistoryEntry MOZ_CAN_RUN_SCRIPT. r=dom-core-reviewers,necko-reviewers,saschanaz,win-reviewers,dom-worker-reviewers,smaug,gstoll,valentin,asuth,geckoview-reviewers,tcampbell
+      2026-09-22  6deacd2c33c2  Bug 2071777 - Make LoadHistoryEntry MOZ_CAN_RUN_SCRIPT. r=dom-core-reviewers,necko-reviewers,saschanaz,win-reviewers,dom-worker-reviewers,smaug,gstoll,valentin,asuth
+      2026-09-22  61852e714016  Bug 2058417 - Testcase. r=edgar
+      2026-09-21  b1fbee40ce37  Bug 2058417 - Testcase. r=edgar
+      2026-09-21  fc441a90e612  Bug 2071783 - Remove unused HTML editor beforeinput and mutation observer telemetry probes. r=masayuki,webidl,smaug,TravisLong
+      2026-09-21  75ee7c59a0d3  Bug 2071783 - Remove unused HTML editor beforeinput and mutation observer telemetry probes. r=masayuki,webidl,smaug,TravisLong
+      2026-09-14  edadb6d10bb1  Bug 1988776, part 5 - Retain single-object node storage when unbinding. r=smaug
+      2026-09-14  78ad85001bdd  Bug 1988776, part 3 - Inline small observer attribute filters. r=smaug
+      2026-09-14  c3ff76070416  Bug 1988776, part 2 - Check the observer telemetry flag first. r=smaug
+      2026-09-14  7b7d92fcff24  Bug 1988776, part 4 - Preallocate WebIDL sequences from arrays. r=smaug,spidermonkey-reviewers,jandem
+      2026-09-14  e7bc47e55ddb  Bug 1988776, part 1 - Use main-thread atomization for observer filters. r=smaug
+      2026-09-14  ddb5a3c0706b  Bug 2070928 - Guard the HTML parser's LinkStyle lookup with the already-available tag atom, so only link and style elements perform the secondary element-name lookup and type checks. r=hsivonen
+      2026-09-04  bdcd41c5cd7e  Bug 2069242 - Ignore native anonymous content when finding and creating text directives. r=emilio
+      2026-08-25  16d354aa4f96  Bug 2066113 - Inherit QueryInterface from StaticRange in CrossShadowBoundaryRange. r=dom-core-reviewers,smaug
+      2026-08-21  7e7e9f9c1a4b  Bug 2059205 - Use the origin of the final URL for EventSource message events. r=dom-core-reviewers,smaug
+      2026-08-21  5f6d0d470030  Bug 2059196 - Set the ongoing navigation to the navigation ID also for javascript: URLs. r=farre
+      2026-08-21  079a730afd38  Bug 2058417 - Use the normalized format consistently in DataTransfer::SetDataAtInternal. r=edgar
+      2026-08-19  7d2a196be4c7  Bug 2061960 - Fall back to exact matching if a too-long range contains only one word. r=dom-core-reviewers,smaug
+      2026-07-30  c9637487c155  Bug 2059121 - Hold strong reference to Document in HidePopoverInternal. r=keithamus
+      2026-07-30  698326402c5b  Bug 2059400 - Consolidate ScheduleSelectedContentUpdate into a single function with a mode enum. r=emilio
+      2026-07-30  2cb8dfd1631c  Bug 2045023 - Synchronously update descendant selectedcontent elements when option.selected changes. r=emilio
+      2026-07-08  41e0157ad3e7  Bug 2052859 - Use mozilla::Array for EventDispatcher chain cache queue. r=smaug
+      2026-07-06  87b14300784b  Bug 2052570 - ChildIndexCache::ComputeIndexOf should return Nothing() for disconnected children. r=smaug
+      2026-06-23  f2278f6a6e2d  Bug 2049404 - Remove unused method from nsINode, add mainthread checks. r=smaug
+      2026-06-17  cb88281726cb  Bug 2048006 - Use subtree bloom filter to short-circuit AttrArray::SetAndSwapAttr scan. r=emilio
+      2026-06-16  01ee16866bb8  Bug 2047481 - Skip redundant scans and atomize the lookup name in setAttribute. r=smaug,emilio
+      2026-06-16  db451b1b24a9  Bug 2047481 - Skip redundant scans and atomize the lookup name in setAttribute. r=smaug,emilio
+      2026-06-15  7e33c0fa59a1  Bug 2045402 - Refactor CrossShadowBoundaryRange::DoSetRange. r=smaug
+      2026-06-14  847361924322  Bug 2046334 - Make ChildIndexCache invalidation position-aware. r=smaug
+      2026-06-12  7ec01c733529  Bug 2046334 - Make ChildIndexCache invalidation position-aware. r=smaug
+      2026-06-11  3db4104a5f08  Bug 2043329 - Text Fragments: Treat <br> as a block boundary for text directives. r=dom-core-reviewers,smaug
+      2026-06-11  46e074ac39e1  Bug 2043324 - Order native anonymous content correctly in ComparePoints. r=emilio
+      2026-06-11  c76424fb7b76  Bug 2043347 - Text Fragments: Follow spec when searching for end terms in case of range-based matching. r=dom-core-reviewers,smaug
+
+[ 5] Masayuki Nakano  —  93 patch(es)
     ----------------------------------------------------------------------
       2026-11-26  d3c8d878ccb0  Bug 2093886 - part 3: Make `WidgetQueryContentEvent` users specify `mNeedsToFlushLayout` and `mWithFontRanges` via `QueryContentOptions` r=ltenenbaum,mac-reviewers,bradwerth
       2026-11-26  b66a7db75423  Bug 2093886 - part 2: Declare `WidgetQueryContentEvent::Options` as an independent struct from `WidgetQueryContentEvent` r=ltenenbaum,geckoview-reviewers,mac-reviewers,bradwerth,m_kato
@@ -439,101 +537,6 @@ Known aliases (applied in HTML report, NOT below):
       2026-06-15  98762de234a2  Bug 2045592 - Make pointer wrapper classes formattable r=sergesanspaille
       2026-06-09  6388e5884115  Bug 2044523 - Make `nsPIDOMWindow.h` stop including `nsPIDOMWindowInlines.h` r=dom-core-reviewers,geckoview-reviewers,media-playback-reviewers,webrtc-reviewers,win-reviewers,layout-reviewers,manuel,aosmond,smaug,bwc,gstoll,dholbert,farre,m_kato
       2026-06-08  821c05533a2b  Bug 2045219 - Improve the debug print of `nsINode` r=smaug,dom-core-reviewers
-
-[ 5] Jan-Niklas Jaeschke  —  92 patch(es)
-    ----------------------------------------------------------------------
-      2026-12-02  9c5b0bcaf832  Bug 2099568, part 3 - Track which Selections have ranges with a node as their closest common inclusive ancestor. r=smaug
-      2026-12-02  a65cf5e6a556  Bug 2099568, part 2 - Look up a Highlight's names in a HighlightRegistry from the Highlight. r=smaug
-      2026-12-02  ea399d8fbdc4  Bug 2099568, part 1 - Don't sort the ranges of a Selection when some of them start at the same point. r=smaug
-      2026-12-02  e2a2d3630580  Bug 2088673 - Make Selection range getters consistent with the anchor and focus getters. r=emilio,webidl,layout-reviewers
-      2026-12-02  3e608af1b236  Bug 2099706 - Keep the descendants of selected ranges' closest common inclusive ancestors marked from MutationObservers. r=smaug
-      2026-12-01  b5cecca893f8  Bug 2099554, part 2 - Skip selections that can't draw decorations in the nsTextFrame::UnionAdditionalOverflow selection check. r=layout-reviewers,jfkthame
-      2026-12-01  7db23969d48f  Bug 2099554, part 1 - Skip the selection decoration overflow check in nsTextFrame::SelectionStateChanged for selections without text decorations. r=layout-reviewers,jfkthame
-      2026-11-17  488597843039  Bug 2092496 - Skip mozAutoDocUpdate for non-notifying character data changes. r=dom-core-reviewers,smaug
-      2026-11-17  34d470167dba  Bug 2092625 - Allocate attribute arrays from a main-thread-only arena. r=dom-core-reviewers,smaug
-      2026-11-17  28da1563e5cb  Bug 2092614 - Read the visitor before setting chain item flags in EventTargetChainItem::GetEventTargetParent. r=dom-core-reviewers,smaug
-      2026-11-17  cec39a752043  Bug 2092148 - Handle attribute string allocation failure in the HTML fragment fast path. r=hsivonen
-      2026-11-13  e78f3dbf173e  Bug 2092493 - Don't match removed nodes against an empty ContentList. r=dom-core-reviewers,vhilla,smaug
-      2026-11-13  89971487440b  Bug 2092492 - Only call ErrorResult::ClearUnionData when the result is a failure. r=dom-core-reviewers,smaug
-      2026-11-13  708f54ffef79  Bug 2090900 - Stop setting up a document viewer once another one has replaced the old one. r=smaug
-      2026-11-12  b6bb960dad48  Bug 2091360 - Measure fragment parsing telemetry synchronously in the parent process. r=webidl,smaug
-      2026-11-11  b9414683d2fb  Bug 1996221 - Support the Navigation API in javascript: URL documents. r=vhilla
-      2026-11-10  f21a58abf7f8  Bug 1821615 - Part 5: Add telemetry for the innerHTML fast path. r=hsivonen
-      2026-11-10  7069e7ad57cd  Bug 1821615 - Part 4: Use the innerHTML fast path for DOMParser documents. r=hsivonen
-      2026-11-10  f85cfec9373d  Bug 1821615 - Part 3: Support character references in the innerHTML fast path. r=hsivonen
-      2026-11-10  ce59520d1206  Bug 1821615 - Part 2: Support comments in the innerHTML fast path. r=hsivonen
-      2026-11-10  7c96f4edc464  Bug 1821615 - Part 1: Add an innerHTML fast path for a small subset of HTML. r=hsivonen
-      2026-11-10  09e02cb64d94  Bug 2084649 - Track the embedding frameloader in BrowserParent. r=smaug
-      2026-11-09  a3cb459d1d39  Bug 2084649 - Track the embedding frameloader in BrowserParent. r=smaug
-      2026-11-09  c6451c326ee7  Bug 2084649 - Track the embedding frameloader in BrowserParent. r=smaug
-      2026-11-09  2f63d36a5b59  Bug 2090862 - Mark custom element names with a null creator instead of NS_NewCustomElement. r=hsivonen
-      2026-11-09  5998adb4632e  Bug 2090126 - Notify when updating the image document's alt text. r=smaug
-      2026-11-06  6c3358bd4216  Bug 1821615 - Part 5: Add telemetry for the innerHTML fast path. r=hsivonen
-      2026-11-06  a0eb5f92df78  Bug 1821615 - Part 4: Use the innerHTML fast path for DOMParser documents. r=hsivonen
-      2026-11-06  cebe405882f3  Bug 1821615 - Part 3: Support character references in the innerHTML fast path. r=hsivonen
-      2026-11-06  1eb85064104d  Bug 1821615 - Part 2: Support comments in the innerHTML fast path. r=hsivonen
-      2026-11-06  99aff747e193  Bug 1821615 - Part 1: Add an innerHTML fast path for a small subset of HTML. r=hsivonen
-      2026-11-05  9332ac41783d  Bug 1996221 - Support the Navigation API in javascript: URL documents. r=vhilla
-      2026-11-04  f16a298ee2d6  Bug 2088556 - Keep forward entries in navigation.entries() after a cross-document replace navigation. r=dom-core-reviewers,avandolder
-      2026-11-04  53130afaac3c  Bug 2084702 - Construct ECMASet/ECMAMap entries in place. r=edgar
-      2026-11-03  2c4b30c53e2c  Bug 2085006 - Part 2: Unmark gray the callbacks of observers bound to nodes in live documents. r=smaug
-      2026-11-03  77d0aa82648a  Bug 2085006 - Part 1: Move the node event listener manager list into a reusable NodeOwnedObjectList. r=smaug
-      2026-11-03  f5f116a9a08a  Bug 2087199 - Don't clear the ongoing navigate event when a cross-document navigation commits. r=farre
-      2026-11-02  6cad30685002  Bug 2074218 - Remove BrowsingContexts from the BrowserId map under the key they were added with. r=sfarre
-      2026-11-02  ff2d83c98ef2  Bug 2087031 - Allocate the image loading state of nsImageLoadingContent on demand. r=dom-core-reviewers,vhilla
-      2026-10-30  0831b60ce950  Bug 2087200 - Reject iframe traverseTo() promises when the traversable's navigate event is canceled. r=farre
-      2026-10-29  822d00b41f3b  Bug 1991959 - Implement NavigationTransition.to. r=sfarre,webidl,edgar
-      2026-10-29  61bcd8dce827  Bug 2085828 - Part 2: Create the non-normal selections of an nsFrameSelection lazily. r=dom-core-reviewers,layout-reviewers,emilio,avandolder
-      2026-10-27  c33650a08a3d  Bug 2085816 - Create the TextInputListener of a text control and start listening only once its editor is prepared. r=dom-core-reviewers,vhilla
-      2026-10-19  783e9459105c  Bug 2045003 - Defer unbinding of unlinked content until the end of each shutdown cycle collection. r=smaug
-      2026-10-16  8baccb0ee616  Bug 1852908, part 2 - Migrate HighlightRegistry to MaplikeMixin with [DOMBackedStorage], remove mHighlightsOrdered. r=edgar,webidl,smaug
-      2026-10-16  627353e2ccf9  Bug 1852908, part 1 - Migrate Highlight to SetlikeMixin, remove mRanges. r=edgar,webidl,smaug
-      2026-10-16  0a79cca4ed77  Bug 2030981, part 2 - Introduce [DOMBackedStorage] for WebIDL setlike/maplike, provide SetlikeMixin/MaplikeMixin. r=edgar,webidl,sfink,smaug
-      2026-10-16  cb5752793565  Bug 2030981, part 1 - Implement ECMA{Set|Map} in Gecko. r=edgar,sfink
-      2026-10-16  b3d830a931b8  Bug 2082061 - Hold a strong reference to the document in media and image stream listeners. r=smaug
-      2026-10-15  db80f141134c  Bug 2079054 - Use the current document in ScreenOrientation::MaybeChanged after firing mozorientationchange. r=smaug
-      2026-10-09  5dbd982341e5  Bug 2080190 - Keep waiting for frame construction across refreshes without re-registering the observer. r=avandolder
-      2026-10-09  8594011759a0  Bug 2080146 - Disable navigation rate limit in test_text-fragments-create-text-directive.html. r=dom-core-reviewers,avandolder
-      2026-10-01  2335ef39b6a4  Bug 2053240 - Derive initial synced field values in the parent process r=nika
-      2026-10-01  a3f0f2c9388d  Bug 2045402 - Testcase. r=smaug
-      2026-10-01  482ee76bf031  Bug 2053240 - Derive initial synced field values in the parent process r=nika
-      2026-09-25  4c2be1029aab  Bug 1998353 - Store SIMD strides directly into strBuf in the HTML tokenizer. r=hsivonen
-      2026-09-23  7dfd273d8e21  Bug 2048943 - Part 3: Rename nsRange to mozilla::dom::Range. r=dom-core-reviewers,media-playback-reviewers,layout-reviewers,padenot,dholbert,smaug
-      2026-09-23  24f92fdedcb0  Bug 2048943 - Part 1: Rename nsRange.{h,cpp} to mozilla/dom/Range.{h,cpp}. r=dom-core-reviewers,media-playback-reviewers,layout-reviewers,padenot,avandolder,dholbert
-      2026-09-23  cefc29af1b67  Bug 2071777 - Make LoadHistoryEntry MOZ_CAN_RUN_SCRIPT. r=dom-core-reviewers,necko-reviewers,saschanaz,win-reviewers,dom-worker-reviewers,smaug,gstoll,valentin,asuth,geckoview-reviewers,tcampbell
-      2026-09-23  4b890d456026  Bug 2071777 - Make LoadHistoryEntry MOZ_CAN_RUN_SCRIPT. r=dom-core-reviewers,necko-reviewers,saschanaz,win-reviewers,dom-worker-reviewers,smaug,gstoll,valentin,asuth,geckoview-reviewers,tcampbell
-      2026-09-22  6deacd2c33c2  Bug 2071777 - Make LoadHistoryEntry MOZ_CAN_RUN_SCRIPT. r=dom-core-reviewers,necko-reviewers,saschanaz,win-reviewers,dom-worker-reviewers,smaug,gstoll,valentin,asuth
-      2026-09-22  61852e714016  Bug 2058417 - Testcase. r=edgar
-      2026-09-21  b1fbee40ce37  Bug 2058417 - Testcase. r=edgar
-      2026-09-21  fc441a90e612  Bug 2071783 - Remove unused HTML editor beforeinput and mutation observer telemetry probes. r=masayuki,webidl,smaug,TravisLong
-      2026-09-21  75ee7c59a0d3  Bug 2071783 - Remove unused HTML editor beforeinput and mutation observer telemetry probes. r=masayuki,webidl,smaug,TravisLong
-      2026-09-14  edadb6d10bb1  Bug 1988776, part 5 - Retain single-object node storage when unbinding. r=smaug
-      2026-09-14  78ad85001bdd  Bug 1988776, part 3 - Inline small observer attribute filters. r=smaug
-      2026-09-14  c3ff76070416  Bug 1988776, part 2 - Check the observer telemetry flag first. r=smaug
-      2026-09-14  7b7d92fcff24  Bug 1988776, part 4 - Preallocate WebIDL sequences from arrays. r=smaug,spidermonkey-reviewers,jandem
-      2026-09-14  e7bc47e55ddb  Bug 1988776, part 1 - Use main-thread atomization for observer filters. r=smaug
-      2026-09-14  ddb5a3c0706b  Bug 2070928 - Guard the HTML parser's LinkStyle lookup with the already-available tag atom, so only link and style elements perform the secondary element-name lookup and type checks. r=hsivonen
-      2026-09-04  bdcd41c5cd7e  Bug 2069242 - Ignore native anonymous content when finding and creating text directives. r=emilio
-      2026-08-25  16d354aa4f96  Bug 2066113 - Inherit QueryInterface from StaticRange in CrossShadowBoundaryRange. r=dom-core-reviewers,smaug
-      2026-08-21  7e7e9f9c1a4b  Bug 2059205 - Use the origin of the final URL for EventSource message events. r=dom-core-reviewers,smaug
-      2026-08-21  5f6d0d470030  Bug 2059196 - Set the ongoing navigation to the navigation ID also for javascript: URLs. r=farre
-      2026-08-21  079a730afd38  Bug 2058417 - Use the normalized format consistently in DataTransfer::SetDataAtInternal. r=edgar
-      2026-08-19  7d2a196be4c7  Bug 2061960 - Fall back to exact matching if a too-long range contains only one word. r=dom-core-reviewers,smaug
-      2026-07-30  c9637487c155  Bug 2059121 - Hold strong reference to Document in HidePopoverInternal. r=keithamus
-      2026-07-30  698326402c5b  Bug 2059400 - Consolidate ScheduleSelectedContentUpdate into a single function with a mode enum. r=emilio
-      2026-07-30  2cb8dfd1631c  Bug 2045023 - Synchronously update descendant selectedcontent elements when option.selected changes. r=emilio
-      2026-07-08  41e0157ad3e7  Bug 2052859 - Use mozilla::Array for EventDispatcher chain cache queue. r=smaug
-      2026-07-06  87b14300784b  Bug 2052570 - ChildIndexCache::ComputeIndexOf should return Nothing() for disconnected children. r=smaug
-      2026-06-23  f2278f6a6e2d  Bug 2049404 - Remove unused method from nsINode, add mainthread checks. r=smaug
-      2026-06-17  cb88281726cb  Bug 2048006 - Use subtree bloom filter to short-circuit AttrArray::SetAndSwapAttr scan. r=emilio
-      2026-06-16  01ee16866bb8  Bug 2047481 - Skip redundant scans and atomize the lookup name in setAttribute. r=smaug,emilio
-      2026-06-16  db451b1b24a9  Bug 2047481 - Skip redundant scans and atomize the lookup name in setAttribute. r=smaug,emilio
-      2026-06-15  7e33c0fa59a1  Bug 2045402 - Refactor CrossShadowBoundaryRange::DoSetRange. r=smaug
-      2026-06-14  847361924322  Bug 2046334 - Make ChildIndexCache invalidation position-aware. r=smaug
-      2026-06-12  7ec01c733529  Bug 2046334 - Make ChildIndexCache invalidation position-aware. r=smaug
-      2026-06-11  3db4104a5f08  Bug 2043329 - Text Fragments: Treat <br> as a block boundary for text directives. r=dom-core-reviewers,smaug
-      2026-06-11  46e074ac39e1  Bug 2043324 - Order native anonymous content correctly in ComparePoints. r=emilio
-      2026-06-11  c76424fb7b76  Bug 2043347 - Text Fragments: Follow spec when searching for end terms in case of range-based matching. r=dom-core-reviewers,smaug
 
 [ 6] Vincent Hilla  —  80 patch(es)
     ----------------------------------------------------------------------
@@ -1283,7 +1286,37 @@ Known aliases (applied in HTML report, NOT below):
       2026-07-19  f2f9097132b4  Bug 2054848 - Part 3: Stop dom/script and dom/workers ScriptLoader.h from including ModuleLoaderBase.h. r=dom-worker-reviewers,dom-core-reviewers,jjaschke,edenchuang
       2026-07-19  c46250149aaa  Bug 2054848 - Part 2: Stop WorkerPrivate.h and WorkerScope.h from including ModuleLoaderBase.h. r=dom-worker-reviewers,media-playback-reviewers,bvandersloot,edenchuang,padenot
 
-[20] Simon Farre  —  27 patch(es)
+[20] James Teh  —  27 patch(es)
+    ----------------------------------------------------------------------
+      2026-12-03  6b2725d31c59  Bug 2099490: Don't print subdocuments whose embedder isn't a subdocument frame. r=layout-reviewers,emilio
+      2026-12-02  6b32b85866a4  Bug 2099490: Don't print subdocuments whose embedder isn't a subdocument frame. r=layout-reviewers,emilio
+      2026-10-20  80ac90aeba48  Bug 2080675 part 2: Remove nsIDOMXULRelatedElement. r=webidl,reusable-components-reviewers,hjones,saschanaz
+      2026-10-16  5283d6665312  Bug 1862805: Remove MozMouseExploreByTouch event. r=accessibility-platform-reviewers,eeejay
+      2026-10-05  69384598c4b6  Bug 2077088: Gracefully handle races where an iframe embedder has died, but a content process hasn't caught up yet, so the parent process still receives accessibility messages related to the discarded embedder. r=accessibility-platform-reviewers,eeejay
+      2026-09-17  1714abe1689d  Bug 2072627: If the managing WindowGlobal is no longer current for its BrowsingContext, a received PDocAccessible will die shortly, so just ignore it. r=accessibility-platform-reviewers,eeejay
+      2026-09-09  958c6d0cadc9  Bug 2070043: Remove PBrowser::UpdateNativeWindowHandle. r=accessibility-platform-reviewers,morgan
+      2026-09-03  bf5224d95236  Bug 2068390: Fire an accessibility focusable state change event when an EditContext is attached or detached. r=ltenenbaum,accessibility-platform-reviewers,eeejay
+      2026-08-27  ced1be2d0b99  Bug 2066528: Fix crashes when destroying a DocAccessibleParent for a WindowGlobalParent which is also being destroyed. r=accessibility-platform-reviewers,eeejay
+      2026-08-26  b9da3fcbcb32  Bug 2066528: Fix crashes when destroying a DocAccessibleParent for a WindowGlobalParent which is also being destroyed. r=accessibility-platform-reviewers,eeejay
+      2026-08-26  c9c17696d773  Bug 2064289: Stop using ManualDealloc for PDocAccessible. r=eeejay,nika
+      2026-08-25  de89896f534d  Bug 1978133: Ignore construction of a DocAccessibleParent for a discarded BrowsingContext. r=eeejay
+      2026-08-25  bd2dcae484ee  Bug 2060764 part 3: Remove parent document argument to PDocAccessible constructor and PBrowserBridge::SetEmbedderAccessible. r=eeejay,nika
+      2026-08-25  b172b09dfbe0  Bug 2060764 part 1: Make PDocAccessible managed by PWindowGlobal instead of PBrowser. r=eeejay,nika
+      2026-08-24  677f69b293d5  Bug 2060764 part 3: Remove parent document argument to PDocAccessible constructor and PBrowserBridge::SetEmbedderAccessible. r=eeejay,nika
+      2026-08-24  9fced15f6e2e  Bug 2060764 part 1: Make PDocAccessible managed by PWindowGlobal instead of PBrowser. r=eeejay,nika
+      2026-08-21  8aa5c4642a70  Bug 2060764 part 3: Remove parent document argument to PDocAccessible constructor and PBrowserBridge::SetEmbedderAccessible. r=eeejay,nika
+      2026-08-21  99640d304388  Bug 2060764 part 1: Make PDocAccessible managed by PWindowGlobal instead of PBrowser. r=eeejay,nika
+      2026-07-28  6a43a3387a87  Bug 2055658: Remove accessibility.ARIAElementReflection.enabled pref. r=eeejay,webidl,saschanaz
+      2026-07-27  9d7faea5127c  Bug 2055125: Only send accessibility info to the parent process if accessibility is in use there. r=eeejay
+      2026-07-22  cbca422e3bc4  Bug 2055125: Only send accessibility info to the parent process if accessibility is in use there. r=eeejay
+      2026-07-21  10ee7ff20272  Bug 2055125: Only send accessibility info to the parent process if accessibility is in use there. r=eeejay
+      2026-07-20  7812a95acdb9  Bug 2055125: Only send accessibility info to the parent process if accessibility is in use there. r=eeejay
+      2026-07-09  52721aca941e  Bug 2052414 part 2: Don't call ProxyCreated for print DocAccessibleParents and their descendant RemoteAccessibles. r=morgan
+      2026-07-09  515499a659f8  Bug 2052414 part 1: Add DocAccessibleParent::IsPrintDoc, available as soon as the DocAccessibleParent is constructed. r=morgan
+      2026-07-07  0587f0ef0d15  Bug 2052414 part 2: Don't call ProxyCreated for print DocAccessibleParents and their descendant RemoteAccessibles. r=morgan
+      2026-07-07  e943b770254f  Bug 2052414 part 1: Add DocAccessibleParent::IsPrintDoc, available as soon as the DocAccessibleParent is constructed. r=morgan
+
+[21] Simon Farre  —  27 patch(es)
     ----------------------------------------------------------------------
       2026-11-19  0f6a348263ae  Bug 2094167 - Run OnStopRequest using script runner when script blocked r=dom-core-reviewers,farre
       2026-11-19  856595bff141  Bug 2086297 - HTMLInputElement must make sure to leave old group r=farre
@@ -1312,34 +1345,6 @@ Known aliases (applied in HTML report, NOT below):
       2026-06-12  5e8b3e800f15  Bug 1991630 - Don't do Text Fragment processing for data documents r=jjaschke,dom-core-reviewers
       2026-06-09  a90178b77a61  Bug 2040930 - Add use counter for requestPictureInPicture method r=smaug,webidl,emilio
       2026-06-09  788c59121d88  Bug 2040930 - Add use counter for requestPictureInPicture method r=smaug,webidl,emilio
-
-[21] James Teh  —  25 patch(es)
-    ----------------------------------------------------------------------
-      2026-10-20  80ac90aeba48  Bug 2080675 part 2: Remove nsIDOMXULRelatedElement. r=webidl,reusable-components-reviewers,hjones,saschanaz
-      2026-10-16  5283d6665312  Bug 1862805: Remove MozMouseExploreByTouch event. r=accessibility-platform-reviewers,eeejay
-      2026-10-05  69384598c4b6  Bug 2077088: Gracefully handle races where an iframe embedder has died, but a content process hasn't caught up yet, so the parent process still receives accessibility messages related to the discarded embedder. r=accessibility-platform-reviewers,eeejay
-      2026-09-17  1714abe1689d  Bug 2072627: If the managing WindowGlobal is no longer current for its BrowsingContext, a received PDocAccessible will die shortly, so just ignore it. r=accessibility-platform-reviewers,eeejay
-      2026-09-09  958c6d0cadc9  Bug 2070043: Remove PBrowser::UpdateNativeWindowHandle. r=accessibility-platform-reviewers,morgan
-      2026-09-03  bf5224d95236  Bug 2068390: Fire an accessibility focusable state change event when an EditContext is attached or detached. r=ltenenbaum,accessibility-platform-reviewers,eeejay
-      2026-08-27  ced1be2d0b99  Bug 2066528: Fix crashes when destroying a DocAccessibleParent for a WindowGlobalParent which is also being destroyed. r=accessibility-platform-reviewers,eeejay
-      2026-08-26  b9da3fcbcb32  Bug 2066528: Fix crashes when destroying a DocAccessibleParent for a WindowGlobalParent which is also being destroyed. r=accessibility-platform-reviewers,eeejay
-      2026-08-26  c9c17696d773  Bug 2064289: Stop using ManualDealloc for PDocAccessible. r=eeejay,nika
-      2026-08-25  de89896f534d  Bug 1978133: Ignore construction of a DocAccessibleParent for a discarded BrowsingContext. r=eeejay
-      2026-08-25  bd2dcae484ee  Bug 2060764 part 3: Remove parent document argument to PDocAccessible constructor and PBrowserBridge::SetEmbedderAccessible. r=eeejay,nika
-      2026-08-25  b172b09dfbe0  Bug 2060764 part 1: Make PDocAccessible managed by PWindowGlobal instead of PBrowser. r=eeejay,nika
-      2026-08-24  677f69b293d5  Bug 2060764 part 3: Remove parent document argument to PDocAccessible constructor and PBrowserBridge::SetEmbedderAccessible. r=eeejay,nika
-      2026-08-24  9fced15f6e2e  Bug 2060764 part 1: Make PDocAccessible managed by PWindowGlobal instead of PBrowser. r=eeejay,nika
-      2026-08-21  8aa5c4642a70  Bug 2060764 part 3: Remove parent document argument to PDocAccessible constructor and PBrowserBridge::SetEmbedderAccessible. r=eeejay,nika
-      2026-08-21  99640d304388  Bug 2060764 part 1: Make PDocAccessible managed by PWindowGlobal instead of PBrowser. r=eeejay,nika
-      2026-07-28  6a43a3387a87  Bug 2055658: Remove accessibility.ARIAElementReflection.enabled pref. r=eeejay,webidl,saschanaz
-      2026-07-27  9d7faea5127c  Bug 2055125: Only send accessibility info to the parent process if accessibility is in use there. r=eeejay
-      2026-07-22  cbca422e3bc4  Bug 2055125: Only send accessibility info to the parent process if accessibility is in use there. r=eeejay
-      2026-07-21  10ee7ff20272  Bug 2055125: Only send accessibility info to the parent process if accessibility is in use there. r=eeejay
-      2026-07-20  7812a95acdb9  Bug 2055125: Only send accessibility info to the parent process if accessibility is in use there. r=eeejay
-      2026-07-09  52721aca941e  Bug 2052414 part 2: Don't call ProxyCreated for print DocAccessibleParents and their descendant RemoteAccessibles. r=morgan
-      2026-07-09  515499a659f8  Bug 2052414 part 1: Add DocAccessibleParent::IsPrintDoc, available as soon as the DocAccessibleParent is constructed. r=morgan
-      2026-07-07  0587f0ef0d15  Bug 2052414 part 2: Don't call ProxyCreated for print DocAccessibleParents and their descendant RemoteAccessibles. r=morgan
-      2026-07-07  e943b770254f  Bug 2052414 part 1: Add DocAccessibleParent::IsPrintDoc, available as soon as the DocAccessibleParent is constructed. r=morgan
 
 [22] Sylvestre Ledru  —  25 patch(es)
     ----------------------------------------------------------------------
@@ -1742,7 +1747,19 @@ Known aliases (applied in HTML report, NOT below):
       2026-07-28  5d10c983dd79  Bug 2058578 - Add HyperlinkElementUtils interface to SVGAElement r=emilio,webidl
       2026-06-06  2bd225169204  Bug 2045388 Move target to HTMLHyperlinkElementUtils r=smaug,webidl
 
-[44] Arnaud Bienner  —  9 patch(es)
+[44] Andrea Marchesini  —  9 patch(es)
+    ----------------------------------------------------------------------
+      2026-12-03  0451e80fc5ff  Bug 2099873 - Track active entry reuse in LoadingSessionHistoryEntry r=smaug
+      2026-11-26  abdcddbd2da3  Bug 2095482 - Move the session history entry of a load retargeted into another container to the new tab r=necko-reviewers,dom-core-reviewers,smaug,valentin
+      2026-11-17  0d977e13c4a9  Bug 2094146 - Add a pref to block cookies for file: URLs, enabled on Nightly, r=valentin,cookie-reviewers
+      2026-10-20  2e0c56278487  Bug 2079759 - Add a userContextId field to Places history visits and populate it r=places-reviewers,mak
+      2026-10-19  da69f9ad547e  Bug 2079759 - Add a userContextId field to Places history visits and populate it r=places-reviewers,mak
+      2026-09-22  cba00f906693  Bug 1994449 - Cookie expiration checks - part 1 - introduce Cookie::IsExpired(), r=valentin,cookie-reviewers
+      2026-08-10  907d613967eb  Bug 2052136 - Containers: implement per-site association - part 4 - plumbing r=necko-reviewers,tabbrowser-reviewers,akulyk,nika,kershaw,sclements,ipc-reviewers
+      2026-08-10  b261e82b2f4b  Bug 2052136 - Containers: implement per-site association - part 4 - plumbing r=necko-reviewers,tabbrowser-reviewers,akulyk,nika,kershaw,sclements,ipc-reviewers
+      2026-07-29  2374635d65b0  Bug 2055761 - Remove dead code: nsDocShell::INTERNAL_LOAD_FLAGS_FORCE_ALLOW_COOKIES & nsIWebNavigation::LOAD_FLAGS_FORCE_ALLOW_COOKIES r=smaug
+
+[45] Arnaud Bienner  —  9 patch(es)
     ----------------------------------------------------------------------
       2026-11-24  63cbb6170391  Bug 2095944 - Use new Atomic::load method in parser/html. r=dom-core-reviewers,vhilla
       2026-11-24  8f950a19258c  Bug 2095944 - Use new Atomic::load method in dom/base. r=webidl,emilio
@@ -1754,7 +1771,7 @@ Known aliases (applied in HTML report, NOT below):
       2026-07-24  b0c152522985  Bug 1577227 - Add stats counters for IDB mozGetAll/mozGetAllKeys, and mark them as deprecated. r=dom-storage-reviewers,webidl,saschanaz,jari
       2026-06-30  859dbf2ade6c  Bug 2040696 - Revert bug 2025350 now bug 2027871 has been shipped r=nika
 
-[45] Dão Gottwald  —  9 patch(es)
+[46] Dão Gottwald  —  9 patch(es)
     ----------------------------------------------------------------------
       2026-12-02  a3be92012ea8  Bug 2082780 - Import NewTabPagePreloading in the tests that use it, and stop defining it on the browser window. r=perftest-reviewers,settings-reviewers,omc-reviewers,urlbar-reviewers,Gijs,fchasen,jteow,jprickett,sparky
       2026-10-09  968de6ac846d  Bug 2077244 - Make sizeToContent() a no-op in content browsing contexts. r=dom-core-reviewers,jjaschke
@@ -1766,7 +1783,7 @@ Known aliases (applied in HTML report, NOT below):
       2026-08-12  479acac11e9f  Bug 2062743 - Let a scroll container say how far one line scrolls it. r=layout-reviewers,firefox-style-system-reviewers,emilio
       2026-07-10  0a38854bce65  Bug 2052789 - Search dropped multi-line text in full instead of only one line. r=mak,tabbrowser-reviewers,nsharpley
 
-[46] Timothy Nikkel  —  9 patch(es)
+[47] Timothy Nikkel  —  9 patch(es)
     ----------------------------------------------------------------------
       2026-11-28  0a8b275f07ab  Bug 2098829. Add test for bug 2060106. r=gfx-reviewers,lsalzman
       2026-10-09  42c545b0297a  Bug 2079568. Don't perform microtask checkpoints from windowless documents. r=dom-core-reviewers,smaug
@@ -1777,17 +1794,6 @@ Known aliases (applied in HTML report, NOT below):
       2026-08-06  dd1773e2331e  Bug 2058388. Allow passing the DrawView flag to drawSnapshot so root scrollbars are painted, and so reftest's snapshot path matches its default one. r=dom-core-reviewers,webrtc-reviewers,devtools-reviewers,webcompat-reviewers,layout-reviewers,jdescottes,twisniewski,emilio,smaug,pehrsons
       2026-08-04  d7420de29623  Bug 2060106. r=gfx-reviewers,nical
       2026-07-08  a2f3c0934b7f  Bug 2052841. Don't taint a same-origin response that a service worker substitutes for a cross-origin request. r=necko-reviewers,kershaw
-
-[47] Andrea Marchesini  —  8 patch(es)
-    ----------------------------------------------------------------------
-      2026-11-26  abdcddbd2da3  Bug 2095482 - Move the session history entry of a load retargeted into another container to the new tab r=necko-reviewers,dom-core-reviewers,smaug,valentin
-      2026-11-17  0d977e13c4a9  Bug 2094146 - Add a pref to block cookies for file: URLs, enabled on Nightly, r=valentin,cookie-reviewers
-      2026-10-20  2e0c56278487  Bug 2079759 - Add a userContextId field to Places history visits and populate it r=places-reviewers,mak
-      2026-10-19  da69f9ad547e  Bug 2079759 - Add a userContextId field to Places history visits and populate it r=places-reviewers,mak
-      2026-09-22  cba00f906693  Bug 1994449 - Cookie expiration checks - part 1 - introduce Cookie::IsExpired(), r=valentin,cookie-reviewers
-      2026-08-10  907d613967eb  Bug 2052136 - Containers: implement per-site association - part 4 - plumbing r=necko-reviewers,tabbrowser-reviewers,akulyk,nika,kershaw,sclements,ipc-reviewers
-      2026-08-10  b261e82b2f4b  Bug 2052136 - Containers: implement per-site association - part 4 - plumbing r=necko-reviewers,tabbrowser-reviewers,akulyk,nika,kershaw,sclements,ipc-reviewers
-      2026-07-29  2374635d65b0  Bug 2055761 - Remove dead code: nsDocShell::INTERNAL_LOAD_FLAGS_FORCE_ALLOW_COOKIES & nsIWebNavigation::LOAD_FLAGS_FORCE_ALLOW_COOKIES r=smaug
 
 [48] Dale Harvey  —  8 patch(es)
     ----------------------------------------------------------------------
@@ -1811,7 +1817,18 @@ Known aliases (applied in HTML report, NOT below):
       2026-06-29  2431ddc85f72  Bug 2051274 - Guard gBackgroundFlushRunner deref in BackgroundFlushCallback. r=xpcom-reviewers,nika
       2026-06-23  f1bb9c612738  Bug 2049195 - Use an intrusive LinkedList for the Document resize and intersection observer lists. r=emilio
 
-[50] Jonathan Kew  —  8 patch(es)
+[50] Jon Coppeard  —  8 patch(es)
+    ----------------------------------------------------------------------
+      2026-12-03  dcef000c1569  Bug 2089063 - Part 4: Add a fast path for instanceof on DOM interface object Xrays r=edgar
+      2026-11-16  5b4cc561b247  Bug 2090279 - Don't trigger notifications during GC callback r=mccr8
+      2026-11-13  c0c9acf51e69  Bug 2090279 - Don't trigger notifications during GC callback r=mccr8
+      2026-10-09  67a2e2296221  Bug 2075296 - Part 3: Update the browser to call JS_WrapId function in place of JS_MarkCrossZoneId r=dom-core-reviewers,smaug
+      2026-07-30  93cd68558652  Bug 2051882 - Part 4: Remove SliceBudget APIs that deal in an integer number of milliseconds r=sfink
+      2026-07-30  f9e1e71bc862  Bug 2051882 - Part 3: Set idle flag in budget on creation r=sfink
+      2026-07-03  692cde2b45b4  Bug 2051882 - Part 5: Try to do less work from unscheduled slices r=sfink
+      2026-07-03  358ff39ba84d  Bug 2051882 - Part 4: Don't trigger GC slices if there's no foreground work to do r=sfink
+
+[51] Jonathan Kew  —  8 patch(es)
     ----------------------------------------------------------------------
       2026-10-30  6ccf95b9ebde  Bug 2086765 - Implement the text-autospace-size property. r=firefox-style-system-reviewers,layout-reviewers,dshin,emilio,TYLin,devtools-reviewers,nchevobbe
       2026-10-30  c50dfe132013  Bug 2086765 - Implement the text-autospace-size property. r=firefox-style-system-reviewers,layout-reviewers,dshin,emilio,TYLin,devtools-reviewers,nchevobbe
@@ -1822,7 +1839,7 @@ Known aliases (applied in HTML report, NOT below):
       2026-07-31  46136c0ae173  Bug 1872782 - Remove the layout.css.font-palette.enabled pref. r=layout-reviewers,webidl,firefox-style-system-reviewers,emilio
       2026-06-19  3be3d86f3878  Bug 2045612 - Take ownership of the state in RestoreFormControlState. r=layout-reviewers,emilio
 
-[51] Martin Raiber  —  8 patch(es)
+[52] Martin Raiber  —  8 patch(es)
     ----------------------------------------------------------------------
       2026-11-12  a6e39f4f7195  Bug 2054666 - Derive the cookie base domain in the parent for SetCookies. r=cookie-reviewers,timhuang
       2026-11-03  bae1314f9d32  Bug 1765322 - Use AntiTrackingUtils helpers for classification flags in Document and ScriptLoader. r=manuel
@@ -1832,17 +1849,6 @@ Known aliases (applied in HTML report, NOT below):
       2026-10-15  af6222b8200a  Bug 1765317 - Part 3 - Move the window.open heuristic from nsGlobalWindowOuter into the anti-tracking component r=timhuang
       2026-10-15  5ba6e41d7018  Bug 1765317 - Part 2 - Move the opener heuristic from Document into the anti-tracking component r=timhuang
       2026-09-23  2f48e2754b47  Bug 2064392 - Fix opener-after-user-interaction heuristic being run inconsistently r=timhuang
-
-[52] tannal  —  8 patch(es)
-    ----------------------------------------------------------------------
-      2026-10-19  ae0838823d2c  Bug 2068544 - Parse referrerpolicy on supported elements only. r=emilio,smaug
-      2026-09-28  fdc1e3eb487f  Bug 2064612 - Add download, ping, rel, relList and referrerPolicy attributes to MathMLAnchorElement r=emilio,webidl,smaug
-      2026-09-15  55c2874c6973  Bug 2068934 - Support javascriptURLs in the configuration of sanitizer. r=tschuster,webidl,smaug,keithamus
-      2026-09-14  b590a088bc73  Bug 2068934 - Support javascriptURLs in the configuration of sanitizer. r=tschuster,webidl,smaug,keithamus
-      2026-08-11  15734edd64bf  Bug 2059312 - Part 2: Add MathMLAnchorElement class and WebIDL bindings r=emilio,webidl,firefox-svg-reviewers
-      2026-08-07  196a701b28e5  Bug 2059312 - Part 2: Add MathMLAnchorElement class and WebIDL bindings r=emilio,webidl,firefox-svg-reviewers
-      2026-08-06  b66939a7ec70  Bug 2059312 - Part 1: Push down GetURIAttr logic to mozilla/dom/Element.h r=emilio
-      2026-06-06  48e3900e2f9a  Bug 2039500 - Move hreflang and type to HyperlinkElementUtils r=emilio,webidl,smaug
 
 [53] David Parks  —  7 patch(es)
     ----------------------------------------------------------------------
@@ -1854,17 +1860,7 @@ Known aliases (applied in HTML report, NOT below):
       2026-09-09  8a44e36853be  Bug 2061144: Part 1 - Bring browser to front when opening URL file while a file picker is open r=win-reviewers,dom-core-reviewers,smaug,gstoll
       2026-07-06  cb447ed89ad8  Bug 2052565: Sanity check WindowContext in PContent::GetClipboardDataInternal r=dom-core-reviewers,smaug
 
-[54] Jon Coppeard  —  7 patch(es)
-    ----------------------------------------------------------------------
-      2026-11-16  5b4cc561b247  Bug 2090279 - Don't trigger notifications during GC callback r=mccr8
-      2026-11-13  c0c9acf51e69  Bug 2090279 - Don't trigger notifications during GC callback r=mccr8
-      2026-10-09  67a2e2296221  Bug 2075296 - Part 3: Update the browser to call JS_WrapId function in place of JS_MarkCrossZoneId r=dom-core-reviewers,smaug
-      2026-07-30  93cd68558652  Bug 2051882 - Part 4: Remove SliceBudget APIs that deal in an integer number of milliseconds r=sfink
-      2026-07-30  f9e1e71bc862  Bug 2051882 - Part 3: Set idle flag in budget on creation r=sfink
-      2026-07-03  692cde2b45b4  Bug 2051882 - Part 5: Try to do less work from unscheduled slices r=sfink
-      2026-07-03  358ff39ba84d  Bug 2051882 - Part 4: Don't trigger GC slices if there's no foreground work to do r=sfink
-
-[55] Katherine Ye  —  7 patch(es)
+[54] Katherine Ye  —  7 patch(es)
     ----------------------------------------------------------------------
       2026-10-02  4840fdcfe70b  Bug 2033633 - Skip density correction for fallback intrinsic height. r=dholbert
       2026-10-02  3425aadd3da9  Bug 2044192 - Remove image.natural-size-fallback.enabled. r=dholbert
@@ -1874,7 +1870,7 @@ Known aliases (applied in HTML report, NOT below):
       2026-09-16  24c53e55deb2  Bug 2044192 - Remove image.natural-size-fallback.enabled. r=dholbert
       2026-07-14  dc7f1346c1e9  Bug 2042986 - Add pref-gated parsing for line-clamp longhand. r=dshin,firefox-style-system-reviewers,layout-reviewers,emilio
 
-[56] Lars Eggert  —  7 patch(es)
+[55] Lars Eggert  —  7 patch(es)
     ----------------------------------------------------------------------
       2026-11-11  62f8b62ffab0  Bug 2088370 - Forward a worker EventSource's runnables to the main thread after shutdown. r=necko-reviewers,jesup,smaug
       2026-10-29  90fc8b740a6e  Bug 2077172 - Remove the socket process sandbox policies. r=sandbox-reviewers,ipc-reviewers,jld,bobowen,haik
@@ -1884,7 +1880,7 @@ Known aliases (applied in HTML report, NOT below):
       2026-10-29  be05fd26be9b  Bug 2077172 - Remove socket process crash handling and parent-to-socket forwarding. r=necko-reviewers,valentin
       2026-09-11  a82f8263961e  Bug 2068800 - Stop presenting network resets on https as SSL errors r=dom-core-reviewers,smaug,valentin
 
-[57] Matthew Gaudet  —  7 patch(es)
+[56] Matthew Gaudet  —  7 patch(es)
     ----------------------------------------------------------------------
       2026-11-09  8a278d32949d  Bug 2084355 - Avoid re-enquing suppressed microtasks when the debugger has stashed the queue r=smaug
       2026-10-05  5fa77b923dd8  Bug 2076900 - Issue a warning in devtools when promise resolve is re-ordered r=dom-core-reviewers,devtools-reviewers,smaug,nchevobbe
@@ -1894,7 +1890,7 @@ Known aliases (applied in HTML report, NOT below):
       2026-07-13  37f40deafb09  Bug 1663090 - Exclude system principle from the can run script modifications -- ensuring they operate in a more strict mode r=smaug
       2026-07-13  bb10422634c6  Bug 1663090 - Update promise dispatch to new HTML standard, so promises run in detatched iframes r=smaug,asuth
 
-[58] Philipp Hancke  —  7 patch(es)
+[57] Philipp Hancke  —  7 patch(es)
     ----------------------------------------------------------------------
       2026-10-28  64a0f13ed45a  Bug 2057265: Implement RTCEncodingOptions.keyFrame in RTCRtpSender.setParameters r=bwc,webidl,smaug
       2026-10-15  acdee14ad3d9  Bug 2074737: implement webrtc stats targetBitrate and remove totalEncodedBytesTarget r=bwc,webidl,smaug
@@ -1904,7 +1900,7 @@ Known aliases (applied in HTML report, NOT below):
       2026-06-17  09dbf44d8bc6  Bug 2048150: implement webrtc outbound-rtp keyFramesEncoded stats r=pehrsons,webidl,smaug
       2026-06-15  631e1d9fefbd  Bug 2019349: Implement RTCTransportStats (bytes|packets)(Sent|Received) r=bwc,smaug,webidl
 
-[59] Steve Fink  —  7 patch(es)
+[58] Steve Fink  —  7 patch(es)
     ----------------------------------------------------------------------
       2026-10-29  e5de2119465d  Bug 2061905 - Stop externally tracking structured clone data version now that it is stored internally, r=asuth,extension-reviewers,robwu
       2026-10-29  3cef7e8c27da  Bug 2061905 - Remove structured clone version from the IDL, now that it is checked internally, r=dom-core-reviewers,smaug,saschanaz
@@ -1913,6 +1909,16 @@ Known aliases (applied in HTML report, NOT below):
       2026-10-29  33b533c68eb3  Bug 2061474 - Murder JSAutoStructuredCloneBuffer in cold blood r=asuth,spidermonkey-reviewers,dom-storage-reviewers,jonco
       2026-07-21  f80daedb17c1  Bug 2052472 - Remove some detailed error diagnosis since it isn't finding much anymore. r=dom-core-reviewers,jjaschke
       2026-07-20  3e9110371851  Bug 2044843 - In release builds, allow re-pinning an already-pinned ArrayBufferOrView. Safe because it will have been moved out of line. r=farre,smaug
+
+[59] tannal  —  7 patch(es)
+    ----------------------------------------------------------------------
+      2026-10-19  ae0838823d2c  Bug 2068544 - Parse referrerpolicy on supported elements only. r=emilio,smaug
+      2026-09-28  fdc1e3eb487f  Bug 2064612 - Add download, ping, rel, relList and referrerPolicy attributes to MathMLAnchorElement r=emilio,webidl,smaug
+      2026-09-15  55c2874c6973  Bug 2068934 - Support javascriptURLs in the configuration of sanitizer. r=tschuster,webidl,smaug,keithamus
+      2026-09-14  b590a088bc73  Bug 2068934 - Support javascriptURLs in the configuration of sanitizer. r=tschuster,webidl,smaug,keithamus
+      2026-08-11  15734edd64bf  Bug 2059312 - Part 2: Add MathMLAnchorElement class and WebIDL bindings r=emilio,webidl,firefox-svg-reviewers
+      2026-08-07  196a701b28e5  Bug 2059312 - Part 2: Add MathMLAnchorElement class and WebIDL bindings r=emilio,webidl,firefox-svg-reviewers
+      2026-08-06  b66939a7ec70  Bug 2059312 - Part 1: Push down GetURIAttr logic to mozilla/dom/Element.h r=emilio
 
 [60] Alexandre Poirot  —  6 patch(es)
     ----------------------------------------------------------------------
@@ -2113,103 +2119,104 @@ Known aliases (applied in HTML report, NOT below):
       2026-07-09  a6ef1e0a5f73  Bug 2052799 - Move handling of POST visits from network to IHistory. Desktop Places now stores them. r=geckoview-reviewers,places-reviewers,tcampbell,Standard8
       2026-06-22  3b96b448eaf4  Bug 2030601 - Speed-up test_URIFixup_info.js by resetting FOG only when necessary. r=Gijs
 
-[84] Nazım Can Altınova  —  4 patch(es)
+[84] Maurice Dauer  —  4 patch(es)
+    ----------------------------------------------------------------------
+      2026-12-02  3c601f6a3a26  Bug 2095354 - Allow same-site frames to navigate the top-level to same-site URLs, r=edgar
+      2026-09-01  b038e2a05e44  Bug 2066770 - Keep the window name as UTF-16, r=geckoview-reviewers,win-reviewers,layout-reviewers,dshin,emilio,gstoll,m_kato
+      2026-08-18  b1523944cf73  Bug 2063539 - Always resolve special target names, r=dom-core-reviewers,smaug
+      2026-08-12  b0308936856d  Bug 2062246 - Add a machine-readable ChildProcessLifecycle log, r=ipc-reviewers,nika
+
+[85] Nazım Can Altınova  —  4 patch(es)
     ----------------------------------------------------------------------
       2026-11-17  51530bb1a2c5  Bug 2092491 - Send profiler JS source text through a single shared memory buffer over IPC. r=mstange,profiler-reviewers,ipc-reviewers
       2026-11-12  b14e9e509e9f  Bug 2092117 - Add a profiler marker when the navigation rate limit blocks a call. r=profiler-reviewers,mstange
       2026-11-09  b5b1d74e8de2  Bug 2087985 - Set the beacon initiator type on sendBeacon() channels. r=bas
       2026-07-03  b4d7a6bbc7b3  Bug 2052200 - Convert some potentially problematic log strings inside nsSHistory.cpp to UTF-8 r=farre
 
-[85] Sebastian Hengst  —  4 patch(es)
+[86] Sebastian Hengst  —  4 patch(es)
     ----------------------------------------------------------------------
       2026-11-30  ce89c08d28e2  Bug 2060203 - remove condprof variant annotations from test manifests. r=florian,saschanaz,extension-reviewers,sessionstore-reviewers,places-reviewers,migration-reviewers,nsharpley,robwu,Standard8
       2026-09-21  36791814a9f2  Bug 2073167 - re-enable tests disable on macOS AArch64. r=rcurran,devtools-reviewers,nchevobbe
       2026-08-11  18de0f819dc6  Bug 2062465 - disable tests which fail permanently or frequently on macOS 15 AArch64. r=florian,credential-management-reviewers,urlbar-reviewers,dao,dimi
       2026-07-27  1cd5155da24e  Bug 2057902 - skip tests with Nova design enabled if they fail permanently or frequently. r=webcompat-reviewers,twisniewski
 
-[86] Alex Hochheiden  —  3 patch(es)
+[87] Alex Hochheiden  —  3 patch(es)
     ----------------------------------------------------------------------
       2026-11-05  ac75c4c5198d  Bug 2038789 - Remove the dead `EXPAND_LIBS_GEN` and `webidl_base` assignments r=firefox-build-system-reviewers,sylvestre
       2026-09-22  3ce1f2ac0b7d  Bug 2072480 - Move the default value comment in `nsRange::DoSetRange` onto its own line so clang-format can fit the parameter list r=masayuki DONTBUILD
       2026-09-07  0d97f3e47929  Bug 2069656 - Add the annotations future import to the modules FA102 flags r=linter-reviewers,sylvestre
 
-[87] Alexandra Borovova  —  3 patch(es)
+[88] Alexandra Borovova  —  3 patch(es)
     ----------------------------------------------------------------------
       2026-11-25  0e2d53af107a  Bug 2090762 - Allow setting BrowsingContext::LanguageOverride only from the parent process and only to a valid language tag. r=smaug
       2026-08-10  c3d73b534270  Bug 2062052 - Do not sync screenOrientation for discarded iframes. r=smaug
       2026-06-11  293c4aff415a  Bug 2015657 - Override timezone in web and shared workers when "browsingContext.timezoneOverride" is set in related browsing contexts. r=edenchuang
 
-[88] Andrew Osmond  —  3 patch(es)
+[89] Andrew Osmond  —  3 patch(es)
     ----------------------------------------------------------------------
       2026-11-15  dd6386ed022e  Bug 2093133 - Flush pending ImageBridge updates in nsDOMWindowUtils::UpdateLayerTree. r=gfx-reviewers,lsalzman
       2026-10-18  5d313b2a88a1  Bug 2083317 - Add logging for compositor and layer tree lifetimes. r=gfx-reviewers,lsalzman
       2026-08-17  00265aa8d42a  Bug 2046609 - Part 1. Add support for exposing encoder information for testing purposes. r=media-playback-reviewers,webidl,smaug,alwu
 
-[89] Andy Leiserson  —  3 patch(es)
+[90] Andy Leiserson  —  3 patch(es)
     ----------------------------------------------------------------------
       2026-11-23  424a0aface4f  Bug 2005065 - Expose WebGPU `texture-component-swizzle` feature r=webgpu-reviewers,webidl,smaug,teoxoy
       2026-09-08  00ab5f28735a  Bug 2005061 - WebGPU: Add transient attachment support r=webgpu-reviewers,webidl,smaug,ErichDonGubler
       2026-07-28  41b180029e18  Bug 1924328 - WebGPU: Enable `dual-source-blending` feature, when available r=webgpu-reviewers,webidl,saschanaz,ErichDonGubler
 
-[90] Daniel Minor  —  3 patch(es)
+[91] Daniel Minor  —  3 patch(es)
     ----------------------------------------------------------------------
       2026-09-04  3373604e7d46  Bug 2067391 - Only run test_wasm_offthread_compile on Nightly; r=arai
       2026-08-27  012bce19000e  Bug 2007696 - Use WasmCompileTask for source phase modules; r=arai,frontend-codestyle-reviewers
       2026-08-24  49ebc83dbd3f  Bug 2007696 - Use WasmCompileTask for source phase modules; r=arai,frontend-codestyle-reviewers
 
-[91] Dave Townsend  —  3 patch(es)
+[92] Dave Townsend  —  3 patch(es)
     ----------------------------------------------------------------------
       2026-09-16  1a1c3e68e94c  Bug 2045801: Expand SitePolicies to support containerized site data. r=bsmth,baku,ipc-reviewers
       2026-09-15  16f1aef10473  Bug 2045801: Expand SitePolicies to support containerized site data. r=bsmth,baku,ipc-reviewers
       2026-08-17  828679599427  Bug 2045811: Add a site policy to disable service workers. r=mkaply,dom-worker-reviewers,necko-reviewers,jesup,edenchuang
 
-[92] David Shin  —  3 patch(es)
+[93] David Shin  —  3 patch(es)
     ----------------------------------------------------------------------
       2026-09-24  a9b68b366716  Bug 2068441: Make browsing context under printing browsing context not targetable. r=dom-core-reviewers,smaug
       2026-08-07  338a85af904c  Bug 2059098: Make ViewTimeline's subject argument required. r=layout-scroll-driven-animation-reviewers,webidl,smaug,boris
       2026-07-08  bb976a22d739  Bug 2045120: Implement deferred processing of named animation timelines. r=layout-scroll-driven-animation-reviewers,firefox-style-system-reviewers,boris
 
-[93] Diego Escalante  —  3 patch(es)
+[94] Diego Escalante  —  3 patch(es)
     ----------------------------------------------------------------------
       2026-08-05  8dc93c08cab8  Bug 1911075 - Rename font-stretch to font-width, and make the old property name an alias. r=jfkthame,geckoview-reviewers,webidl,firefox-style-system-reviewers,layout-reviewers,emilio,owlish,dshin,devtools-reviewers,nchevobbe
       2026-07-23  3c89df269fe4  Bug 1911075 - Rename font-stretch to font-width, and make the old property name an alias. r=jfkthame,geckoview-reviewers,webidl,firefox-style-system-reviewers,layout-reviewers,emilio,owlish,dshin,devtools-reviewers,nchevobbe
       2026-07-22  680518e767fa  Bug 1911075 - Rename font-stretch to font-width, and make the old property name an alias. r=jfkthame,geckoview-reviewers,webidl,firefox-style-system-reviewers,layout-reviewers,emilio,owlish,dshin
 
-[94] Dmitry Gozman  —  3 patch(es)
+[95] Dmitry Gozman  —  3 patch(es)
     ----------------------------------------------------------------------
       2026-10-15  1b3bb19182be  Bug 2080183 - Do not touch the platform geolocation when a geolocation override is set. r=saschanaz
       2026-10-14  e1dd21295619  Bug 2080149 - Add BrowsingContext flag to emulate prefers-contrast. r=emilio,firefox-style-system-reviewers,layout-reviewers,dshin
       2026-10-02  da1688c62468  Bug 2076389 - Set the target of coalesced PointerEvents only after duplicating their private data. r=dom-core-reviewers,masayuki
 
-[95] Erik Nordin  —  3 patch(es)
+[96] Erik Nordin  —  3 patch(es)
     ----------------------------------------------------------------------
       2026-08-03  2ef74fa3dfb8  Bug 2059875 - Expose isAvailable() for native ONNX runtime r=valentinp,webidl,ai-platform-reviewers,saschanaz
       2026-07-21  5f106f6c85f4  Bug 1840857 - Part 4: Implement Native Page-Text Extraction r=hsivonen,saschanaz
       2026-07-21  0b4d19d2071b  Bug 1840857 - Part 3: DocumentLanguageMetadata Interfaces r=saschanaz
 
-[96] Gijs Kruitbosch  —  3 patch(es)
+[97] Gijs Kruitbosch  —  3 patch(es)
     ----------------------------------------------------------------------
       2026-11-03  bd923ebc3d5e  Bug 2083203 - remove the remnants of the unmaintained FxR, r=firefox-desktop-core-reviewers ,gfx-reviewers,mossop,nical
       2026-08-11  b11e5370a34d  Bug 2055446 - remove private attribution code, r=webidl,emilio,smaug,dom-core-reviewers
       2026-06-16  10bb3aa5a78b  Bug 1876514 - allow for case-insensitive preference matches for log levels, r=mccr8,devtools-reviewers,nchevobbe
 
-[97] Jack Brown  —  3 patch(es)
+[98] Jack Brown  —  3 patch(es)
     ----------------------------------------------------------------------
       2026-06-30  e53660397379  Bug 2048027 - Add no_connectivity, captive_portal_state, and trr_only to load_aboutneterror - r=rking
       2026-06-30  fbdc7c9cdcca  Bug 2048027 - Add no_connectivity, captive_portal_state, and trr_only to load_aboutneterror - r=rking
       2026-06-26  1392ff292bf3  Bug 2048027 - Add no_connectivity, captive_portal_state, and trr_only to load_aboutneterror - r=rking
 
-[98] Jamie Nicol  —  3 patch(es)
+[99] Jamie Nicol  —  3 patch(es)
     ----------------------------------------------------------------------
       2026-10-30  f3c4a9e505db  Bug 2087464 - Stop skipping remaining reftests for Android isolated process. r=media-playback-reviewers,aosmond
       2026-10-27  b12ccc7278ff  Bug 1998594 - Request process info over PProcInfo in GetProcInfo() where available r=ipc-reviewers,nika
       2026-10-27  f8f742186b37  Bug 1998594 - Connect PProcInfo to Android content processes r=ipc-reviewers,nika
-
-[99] Maurice Dauer  —  3 patch(es)
-    ----------------------------------------------------------------------
-      2026-09-01  b038e2a05e44  Bug 2066770 - Keep the window name as UTF-16, r=geckoview-reviewers,win-reviewers,layout-reviewers,dshin,emilio,gstoll,m_kato
-      2026-08-18  b1523944cf73  Bug 2063539 - Always resolve special target names, r=dom-core-reviewers,smaug
-      2026-08-12  b0308936856d  Bug 2062246 - Add a machine-readable ChildProcessLifecycle log, r=ipc-reviewers,nika
 
 [100] Perf AI Bot  —  3 patch(es)
     ----------------------------------------------------------------------
@@ -2462,53 +2469,53 @@ Known aliases (applied in HTML report, NOT below):
     ----------------------------------------------------------------------
       2026-08-25  2534cbb3208c  Bug 2063103 - Add a ChromeUtils.addProfilerCounter() to hook up counters to JS r=canova,profiler-reviewers
 
-[153] Gregory Pappas  —  1 patch(es)
-    ----------------------------------------------------------------------
-      2026-06-06  677fcfdeaa2c  Bug 2024649 - Remove LayoutUtils.sys.mjs r=emilio,geckoview-reviewers,Sasha,jonalmeida
-
-[154] Harveer Singh  —  1 patch(es)
+[153] Harveer Singh  —  1 patch(es)
     ----------------------------------------------------------------------
       2026-06-16  e29aad050d44  Bug 2025417: Capping a max size on SharedMap value that could be stored/broadcasted.r=ipc-reviewers,mccr8
 
-[155] Helena  —  1 patch(es)
+[154] Helena  —  1 patch(es)
     ----------------------------------------------------------------------
       2026-11-02  8ad4293e17eb  Bug 1955427 - Add tests for truncating native menu labels to max-width. r=webidl,mac-reviewers,bradwerth,smaug
 
-[156] Iain Ireland  —  1 patch(es)
+[155] Iain Ireland  —  1 patch(es)
     ----------------------------------------------------------------------
       2026-10-27  b9a1ee8a4ba4  Bug 2085198: Don't trust the alias set of DOM operations that may create objects r=smaug
 
-[157] Jari Jalkanen  —  1 patch(es)
+[156] Jari Jalkanen  —  1 patch(es)
     ----------------------------------------------------------------------
       2026-08-10  546b6eb4118a  Bug 2053743 - Add use counters for FileSystemHandle::move. r=smaug,webidl,edgar,saschanaz
 
-[158] John M. Schanck  —  1 patch(es)
+[157] John M. Schanck  —  1 patch(es)
     ----------------------------------------------------------------------
       2026-09-10  f3c0eac8f691  Bug 2040812 - show passkeys in autocomplete="webauthn" autofill dropdown. r=credential-management-reviewers,mtigley
 
-[159] Jonathan Garbee  —  1 patch(es)
+[158] Jonathan Garbee  —  1 patch(es)
     ----------------------------------------------------------------------
       2026-06-12  06a3d64fbbef  Bug 2045887 - Avoid null deref in ElementInternals::GetAttrElements when there is no cached value. r=eeejay
 
-[160] Jonathan Sudiaman  —  1 patch(es)
+[159] Jonathan Sudiaman  —  1 patch(es)
     ----------------------------------------------------------------------
       2026-07-13  51616ea0b426  Bug 2046675 - New sidebar: F6 focuses widgets when it should only focus panels r=sfoster
 
-[161] Justin Tracey  —  1 patch(es)
+[160] Justin Tracey  —  1 patch(es)
     ----------------------------------------------------------------------
       2026-11-02  1450f97d1880  Bug 1001790 - Sanitize the contenteditable attribute as a form. r=hsivonen
 
-[162] Leo McArdle  —  1 patch(es)
+[161] Leo McArdle  —  1 patch(es)
     ----------------------------------------------------------------------
       2026-11-20  b132c2d68087  Bug 2070839 - Keep hidden EditContext text out of document scrollable overflow. r=ltenenbaum
 
-[163] Logan Rosen  —  1 patch(es)
+[162] Logan Rosen  —  1 patch(es)
     ----------------------------------------------------------------------
       2026-11-29  9137d0390c8e  Bug 2099044 - Dequeue custom element reactions before invoking them. r=webidl,smaug
 
-[164] Manuel Bucher  —  1 patch(es)
+[163] Manuel Bucher  —  1 patch(es)
     ----------------------------------------------------------------------
       2026-09-15  06c01afeb060  Bug 2071965 - Remove unused triggeringStorageAccess from nsILoadInfo r=necko-reviewers,emz,dom-core-reviewers,ipc-reviewers,smaug
+
+[164] Marcin Kołodziej  —  1 patch(es)
+    ----------------------------------------------------------------------
+      2026-12-02  e6244144a19b  Bug 2073032 - clone anonymous contents on static document clones r=webidl,layout-reviewers,emilio,firefox-style-system-reviewers
 
 [165] Marco Castelluccio  —  1 patch(es)
     ----------------------------------------------------------------------
@@ -2570,74 +2577,78 @@ Known aliases (applied in HTML report, NOT below):
     ----------------------------------------------------------------------
       2026-07-07  bfa5336c0905  Bug 1685123 - Implement manifest sandbox support r=robwu
 
-[180] Sammy Khamis  —  1 patch(es)
+[180] RuslanSemchenko  —  1 patch(es)
+    ----------------------------------------------------------------------
+      2026-12-02  dc12209f12c7  Bug 2075748 - Forward aKind in const nsINode::GetAsHTMLSlotElementIfFilled<aKind>(). r=masayuki
+
+[181] Sammy Khamis  —  1 patch(es)
     ----------------------------------------------------------------------
       2026-08-21  0254efd8e78b  Bug 2053622: about:sync-log UX Refresh r=fluent-reviewers,bolsson,simonf,tschuster,emilio,mstriemer
 
-[181] Sarah Clements  —  1 patch(es)
+[182] Sarah Clements  —  1 patch(es)
     ----------------------------------------------------------------------
       2026-07-31  9644cf122c90  Bug 2058878 - Remove skip-if==nova for already fixed tests r=Gijs,aryx,sthompson
 
-[182] Sotaro Ikeda  —  1 patch(es)
+[183] Sotaro Ikeda  —  1 patch(es)
     ----------------------------------------------------------------------
       2026-08-04  fe6d7e59fbe9  Bug 2055751 - Make HTMLCanvasElement::CaptureStream() to use async readback IPC with WebGLs r=gfx-reviewers,lsalzman
 
-[183] Stephen Thompson  —  1 patch(es)
+[184] Stephen Thompson  —  1 patch(es)
     ----------------------------------------------------------------------
       2026-07-23  2900b57e6b65  Bug 2055035 - fix Nova failure for browser_navigator_clipboard_contextmenu_suppression.js r=edgar
 
-[184] Swarup Ukil  —  1 patch(es)
+[185] Swarup Ukil  —  1 patch(es)
     ----------------------------------------------------------------------
       2026-08-21  911e6275fa7f  Bug 1986641 - Remove the legacy content: attr() path. r=emilio,devtools-reviewers,firefox-style-system-reviewers,layout-reviewers,nchevobbe
 
-[185] Tom Ritter  —  1 patch(es)
+[186] Tom Ritter  —  1 patch(es)
     ----------------------------------------------------------------------
       2026-08-17  f1ac5f7e58a1  Bug 2063382 - Reduce a site-keyed first-party domain or partition key to its base domain before matching exemptedDomains. r=timhuang
 
-[186] Travis Long  —  1 patch(es)
+[187] Travis Long  —  1 patch(es)
     ----------------------------------------------------------------------
       2026-06-30  9736f955ddac  Bug 2050081 - Record corrected active tick limited to non-synthesized events. r=edgar,chumphreys
 
-[187] Yulia Startsev  —  1 patch(es)
+[188] Yulia Startsev  —  1 patch(es)
     ----------------------------------------------------------------------
       2026-10-06  c881f68449da  Bug 2077638 - ensure JS native objects use fast path; r=jandem,spidermonkey-reviewers
 
-[188] Yury Delendik  —  1 patch(es)
+[189] Yury Delendik  —  1 patch(es)
     ----------------------------------------------------------------------
       2026-06-29  c040d15e2851  Bug 2002637 - Remove asm.js from JS public API and embedder integration. r=jandem,devtools-reviewers,ochameau
 
-[189] Yuxiao Zhu  —  1 patch(es)
+[190] Yuxiao Zhu  —  1 patch(es)
     ----------------------------------------------------------------------
       2026-08-03  32731ace5f16  Bug 1861034 - Apply text range offsets before CSS transforms in query content events. r=masayuki
 
-[190] any1here  —  1 patch(es)
+[191] any1here  —  1 patch(es)
     ----------------------------------------------------------------------
       2026-06-18  c119369d4216  Bug 2046933 - Fix canvas.captureStream() permission prompting r=tjr
 
-[191] canalun  —  1 patch(es)
+[192] canalun  —  1 patch(es)
     ----------------------------------------------------------------------
       2026-09-09  57c647e76c75  Bug 2067277 - Always report APZ autoscroll rejection by message. r=hiro,botond
 
-[192] celenity  —  1 patch(es)
+[193] celenity  —  1 patch(es)
     ----------------------------------------------------------------------
       2026-09-21  d30f3b512615  Bug 1961408 - Mock navigator.sendBeacon when Beacon is disabled r=webidl,emilio,emz
 
-[193] def00111  —  1 patch(es)
+[194] def00111  —  1 patch(es)
     ----------------------------------------------------------------------
       2026-10-17  4523d65b5755  Bug 2075956 - Add SchemeIsHttpOrHttps helper for principals. r=valentin,emilio,necko-reviewers,places-reviewers,dom-worker-reviewers,timhuang,edenchuang
 
-[194] scottdowne  —  1 patch(es)
+[195] scottdowne  —  1 patch(es)
     ----------------------------------------------------------------------
       2026-07-23  6b76f1879571  Bug 2056650 - Mark moz-newtab-wallpaper as known-cacheable so newtab custom wallpapers stop flashing r=desktop-theme-reviewers,mconley,emilio
 
-[195] senteze  —  1 patch(es)
+[196] senteze  —  1 patch(es)
     ----------------------------------------------------------------------
       2026-11-26  79f0b3e3053c  Bug 2008044 - Randomize pasted image filenames. r=edgar
 
-[196] stransky  —  1 patch(es)
+[197] stransky  —  1 patch(es)
     ----------------------------------------------------------------------
       2026-10-06  60fb197bead1  Bug 2068559 - Stop presenting OffscreenCanvas frames while the window is not active r=emilio,gfx-reviewers,lsalzman
 
-[197] unifolia  —  1 patch(es)
+[198] unifolia  —  1 patch(es)
     ----------------------------------------------------------------------
       2026-10-06  5e75f24589fd  Bug 2068690 - Store about:smartpage pages in history r=places-reviewers,mlucks,mak

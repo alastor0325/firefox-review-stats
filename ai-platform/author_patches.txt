@@ -1,8 +1,8 @@
 ==============================================================================
 AI-PLATFORM-REVIEWERS AUTHOR-PATCH LISTING (raw author %an, no aliasing)
-Source: github.com/mozilla-firefox/firefox   Paths: toolkit/components/ml, toolkit/components/pageextractor, toolkit/components/aboutinference, dom/onnx, third_party/llama.cpp, config/external/mozinference, browser/components/aiwindow/services   Since: 2026-06-05T22:19:07Z
+Source: github.com/mozilla-firefox/firefox   Paths: toolkit/components/ml, toolkit/components/pageextractor, toolkit/components/aboutinference, dom/onnx, third_party/llama.cpp, config/external/mozinference, browser/components/aiwindow/services   Since: 2026-06-06T18:37:48Z
 Excluded paths: (none)
-Authors: 44    Patches: 369    (Lando-format / Lando-author / merge / Revert commits already excluded)
+Authors: 44    Patches: 386    (Lando-format / Lando-author / merge / Revert commits already excluded)
 ==============================================================================
 
 Known aliases (applied in HTML report, NOT below):
@@ -11,8 +11,24 @@ Known aliases (applied in HTML report, NOT below):
 
 ==============================================================================
 
-[ 1] Valentin Pollet  —  92 patch(es)
+[ 1] Valentin Pollet  —  108 patch(es)
     ----------------------------------------------------------------------
+      2026-12-02  ee23a38e8518  Bug 2097025 - Record an inference process crash during engine creation. r=ai-platform-reviewers,gregtatum
+      2026-12-02  3a265ed0e38d  Bug 2092189 - Part 6: Require a purpose on shared embedder runs. r=ai-platform-reviewers,thasan
+      2026-12-02  8d101f11fa09  Bug 2092189 - Part 4: Attribute ML runs for memories. r=ai-platform-reviewers,thasan,mshillabeer
+      2026-12-02  bf9afe467d31  Bug 2092192 - Add purpose to run() and record it instead of feature_id. r=ai-platform-reviewers,thasan
+      2026-12-02  932b4093230d  Bug 2092194 - Add the resolved model to engine_run and engine_creation. r=ai-platform-reviewers,thasan
+      2026-12-02  7a1a53537250  Bug 2097023 - Part 3: Add flowId to run().
+      2026-12-02  2fdfcc6d8057  Bug 2097023 - Part 2: Fix model_download duration. r=ai-platform-reviewers,thasan
+      2026-12-02  786feb3d868d  Bug 2097023 - Part 1: Fix engine_run token counts, chunk timing and CPU fields. r=ai-platform-reviewers,thasan
+      2026-12-02  e95b282e6d9b  Bug 2063339 - Part 4: Add failed_step to engine_creation.
+      2026-12-02  8d9cb5320a62  Bug 2063339 - Part 3: Add the aborted outcome to engine_creation and model_download. r=ai-platform-reviewers,thasan
+      2026-12-02  e1f7e0e4bf7e  Bug 2063339 - Part 2: Add finish_reason to engine_run. r=ai-platform-reviewers,thasan
+      2026-12-02  a5b6c486959a  Bug 2063339 - Part 1: Add aborted and limited outcomes to engine_run. r=ai-platform-reviewers,thasan
+      2026-12-02  1d642353412b  Bug 2097021 - Part 4: Remove session_start and session_end. r=ai-platform-reviewers,thasan
+      2026-12-02  6b7db3ad7d5b  Bug 2097021 - Part 3: Merge engine creation metrics into engine_creation. r=ai-platform-reviewers,jlewis,thasan
+      2026-12-02  9fb05ea5ee9f  Bug 2097021 - Part 2: Merge model_download steps into one event and rename model_deletion fields.
+      2026-12-02  187edc0e46f9  Bug 2097021 - Part 1: Merge run metrics into engine_run. r=ai-platform-reviewers,jlewis,thasan
       2026-12-02  c08bc393aa2a  Bug 2100152 - Honor max_length for feature-extraction requests. r=ai-platform-reviewers,nordzilla
       2026-12-02  95848b6b5956  Bug 2100152 - Add a perftest for contextual embeddings over even and uneven batches. r=ai-platform-reviewers,perftest-reviewers,mozperftest-reviewers,nordzilla,kshampur
       2026-11-21  6bffd2642e40  Bug 2082976 - Part 2: Add the memories on-device experiment to about:inference. r=gregtatum,fluent-reviewers,ai-platform-reviewers,flod
@@ -356,7 +372,15 @@ Known aliases (applied in HTML report, NOT below):
       2026-08-04  44a4b924ba68  Bug 2059751 - Rename ESLint exclusions for the eslint-plugin-sdl rule now that it is vendored. r=frontend-codestyle-reviewers,perftest-reviewers,mossop,sparky
       2026-08-04  5d4faac56ff1  Bug 2059751 - Rename ESLint exclusions for the eslint-plugin-sdl rule now that it is vendored. r=frontend-codestyle-reviewers,perftest-reviewers,mossop,sparky
 
-[12] Tyler Etchart  —  5 patch(es)
+[12] Ed Lee  —  5 patch(es)
+    ----------------------------------------------------------------------
+      2026-12-03  795aab600387  Bug 2099522 - part 3: base the memories, digest and journey stores on a JSONFileStoreBase so tests can restart them r=cdipersio,ai4dev-reviewers,suhaib
+      2026-11-30  1d75adc070f9  Bug 1987878 - keep the first generation running long enough for the llama.cpp overlap guard test to overlap r=valentinp,ai-platform-reviewers
+      2026-11-30  42a7e5683b50  Bug 2095679 - stop waiting for an ML engine that will never be ready r=ai-platform-reviewers
+      2026-11-25  c13bd33fb095  Bug 2097507 - close an ML engine whose idle shutdown crosses terminate() r=ai-platform-reviewers,valentinp
+      2026-11-23  eb850ab5b300  Bug 2094298 - part 2: declare Smart Window lazy getters with XPCOMUtils.declareLazy r=ai-security-reviewers,mzhang,jlewis
+
+[13] Tyler Etchart  —  5 patch(es)
     ----------------------------------------------------------------------
       2026-11-17  c9105d0f3f86  Bug 2094237 - added LLM tool call metadata to calls to help fix it for models like Gemini 3.8 and Gemini 4 argon r=ai-platform-reviewers,again,gregtatum
       2026-09-23  b10f889a3ddc  Bug 2073121 - Added snapshot promises tracking to monitor and updated LLM engine mock to support promise awaits instead of polling to help test flakiness r=ai-platform-reviewers,gregtatum,again
@@ -364,19 +388,12 @@ Known aliases (applied in HTML report, NOT below):
       2026-07-10  de6e5302260d  Bug 2046597 - Monitor agent runtime r=gregtatum,yjamora,ai-platform-reviewers
       2026-06-22  9a743a68374b  Bug 2048023 - Added User Agent to OpenAIPipeline run r=ai-platform-reviewers,npodgurski
 
-[13] Bryan Johns  —  4 patch(es)
+[14] Bryan Johns  —  4 patch(es)
     ----------------------------------------------------------------------
       2026-09-30  7241acfee727  Bug 2069436 - Added /answer path for search_the_web r=gazhibekova,ai-platform-reviewers,npodgurski
       2026-09-03  28f0e573577b  Bug 2065298 - Exposing maxRetries switch to openaiEngine class r=rrando
       2026-07-23  489a6bd8c2fa  Bug 2055850 - passing inference params via defined parameter inferenceParams r=simonf,ai-platform-reviewers,mshillabeer,valentinp,ai-security-reviewers
       2026-07-22  2ca6fa221d80  Bug 2055850 - passing inference params via defined parameter inferenceParams r=simonf,ai-platform-reviewers,mshillabeer,valentinp,ai-security-reviewers
-
-[14] Ed Lee  —  4 patch(es)
-    ----------------------------------------------------------------------
-      2026-11-30  1d75adc070f9  Bug 1987878 - keep the first generation running long enough for the llama.cpp overlap guard test to overlap r=valentinp,ai-platform-reviewers
-      2026-11-30  42a7e5683b50  Bug 2095679 - stop waiting for an ML engine that will never be ready r=ai-platform-reviewers
-      2026-11-25  c13bd33fb095  Bug 2097507 - close an ML engine whose idle shutdown crosses terminate() r=ai-platform-reviewers,valentinp
-      2026-11-23  eb850ab5b300  Bug 2094298 - part 2: declare Smart Window lazy getters with XPCOMUtils.declareLazy r=ai-security-reviewers,mzhang,jlewis
 
 [15] Mathieu Leplatre  —  3 patch(es)
     ----------------------------------------------------------------------
