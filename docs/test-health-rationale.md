@@ -4,7 +4,8 @@ The Tests subview answers one question for the media team: **on each platform,
 how much of the media test suite really guards the code, and what should we fix
 first?** Each section below has to earn its place. For each one this file gives
 the question it answers, the evidence that the question matters (numbers
-measured on 2026-12-05 at revision `a4485b50f20a`), the action it leads to, the
+measured on 2026-12-05 at revision `a4485b50f20a`, task graph
+`2760c7e8a7f5`), the action it leads to, the
 prior art it borrows from, and its limits.
 
 A section that cannot name an action was left out. The list of what was left
@@ -21,14 +22,15 @@ CI stays green, so nobody sees the loss. The measured shares:
 
 | | Gecko harness | WPT | Line coverage |
 |---|---|---|---|
-| Linux | 98.3% (19 of 1,099 disabled) | 96.8% (41 of 1,293) | 66.9% |
-| Windows | 98.5% (17 of 1,119) | 96.6% (44 of 1,293) | 70.6% |
-| macOS | 98.7% (14 of 1,102) | 96.8% (41 of 1,293) | no build |
-| Android | **86.8% (138 of 1,045)** | 95.6% (57 of 1,293) | 63.9% |
+| Linux | 98.6% (15 of 1,072 disabled) | 96.8% (41 of 1,293) | 66.9% |
+| Windows | 98.7% (14 of 1,094) | 96.6% (44 of 1,293) | 70.6% |
+| macOS | 98.3% (18 of 1,076) | 96.8% (41 of 1,293) | no build |
+| Android | **85.9% (144 of 1,018)** | 95.6% (57 of 1,293) | 63.9% |
 
-Desktop platforms are level. Android has 7 to 10 times as many disabled
-Gecko-harness tests as any desktop platform. That is the main finding, and the team did not
-have it in one place before.
+Desktop platforms are level. Android has 8 to 10 times as many disabled
+Gecko-harness tests as any desktop platform. That is the main finding, and the
+team did not have it in one place before. The second finding is on Linux: 683
+of its 1,072 Gecko-harness tests run only in a variant (section 3).
 
 **Action.** Look at Android first. Section 2 shows that the loss is in
 reftests, crashtests and plain mochitests.
@@ -40,8 +42,14 @@ and a disabled mochitest also mean different things. The two shares stay apart.
 
 **How a test is counted.** Each skip-if and run-if condition is evaluated
 against every CI configuration that runs the test's suite. The configurations
-come from `taskcluster/test_configs/test-platforms.yml`, `test-sets.yml` and
-`variants.yml`, and are listed on the page. The states are: running,
+come from `target-tasks.json` of the latest mozilla-central decision task (311
+configurations after sanitizer and coverage builds are dropped), with variant
+flags from `taskcluster/test_configs/variants.yml`. The first two versions used
+a hand-written list, which the second eval showed was wrong for Linux. A
+manifest's `subsuite` picks the suite (`subsuite = "media"` runs in
+`mochitest-media`, not `mochitest-plain`), and a variant that runs only tagged
+tests (`wmfme`: `media-engine-compatible`, `mda-gpu`: `media-gpu`) counts only
+for tests with that tag. The states are: running,
 skipped in some configurations, run only in a variant, scoped to other
 platforms, not scheduled, disabled, and unknown. Only "disabled" is a loss.
 "Scoped to other platforms" (a run-if, such as the Android-only HLS tests)
@@ -55,41 +63,93 @@ ran" in the desktop QA release dashboard (`dte-quality-observability` on Quick).
 (`DISABLED_`, `GTEST_SKIP`) and not in a manifest. Sanitizer and coverage
 builds are left out, so a skip that only hits those builds is not a loss. Media
 tests outside `dom/media` (for example `toolkit/content` media tests) are out of
-scope.
+scope, and so are WebRTC and capture (`dom/media/webrtc`,
+`dom/media/systemservices`, `dom/media/tests`). The task graph and the test list
+come from two nightly tasks, so their revisions differ by up to a day.
 
 ## 2. Where the disabled tests are
 
 **Question.** Which suite or spec area holds the loss?
 
 **Why it matters.** A platform total does not tell anyone that the problem is
-theirs. On Android the split is very uneven: **21 of 25 reftests (84%)**, 50 of
-318 crashtests (16%), 67 of 701 mochitests (10%) and 30 of 328 webvtt WPT
+theirs. On Android the split is very uneven: **34 of 42 reftests (81%)**, 43 of
+274 crashtests (16%), 67 of 701 mochitests (10%) and 30 of 328 webvtt WPT
 files are disabled. Every other row is below 10%.
 
-**Action.** The owner of the row with the most loss starts there. For Android
-reftests, most skips cite bug 2024599 (see section 4).
+**Action.** The owner of the row with the most loss starts there. Section 4
+shows that most of the Android rows come from a few blanket skips.
 
-## 3. Disabled tests, by platform
+**What the second eval changed.** The first reftest parser read
+`fuzzy(0-1,0-10)` as the test type and dropped the line, so it counted 25
+reftests, not 42. It also counted `skip-if(!winWidget)` (the way a reftest list
+says "Windows only", since the lists have no run-if) as a loss on every other
+platform. Such a skip is now scoping, as run-if is in a TOML manifest.
+
+## 3. What CI runs for media, per platform
+
+**Question.** When a test "runs" on a platform, in which configuration?
+
+**Why it matters.** A test counts as running if any CI job runs it. The default
+job (Fission on, hardware WebRender) is closest to what users ship; a variant
+changes one thing. The task graph shows two gaps that no skip-if shows:
+
+- **Linux has no default `mochitest-media` run.** It runs only as `nofis`,
+  `swr`, `swr+nofis`, `repeat` and `standalone`. The default rule of the
+  `mochitest-media` entry in `taskcluster/kinds/mochitest/kind.yml` ends with
+  `(?!.*-qr).*: []`, and Linux test platforms no longer carry `-qr`, so the
+  default run is filtered out. That rule also limits `no-fission` on Linux to
+  mozilla-central, so on autoland Linux runs media mochitests only as
+  `webrender-sw` debug. This is why 683 Linux tests are "run only in a variant".
+- **Apple Silicon has no default `mochitest-media` run.** The same rule removes
+  it from `macosx1500-aarch64`, which has no `-qr` either. The default run is
+  only on `macosx1015-64-qr` (Intel, macOS 10.15). On Apple Silicon only the
+  `mda-gpu` variant runs, and it runs only tests tagged `media-gpu`. So most
+  media mochitests never run on the Mac hardware most users have, and a test
+  skipped on macOS 10.15 runs nowhere by default on macOS.
+- **Linux has no `mda-gpu` run.** The `media-gpu` variant has entries for
+  Windows hw-ref, macOS and Android hardware only, so Linux hardware decoding
+  has no CI test.
+
+**Action.** Ask whether the Linux and Apple Silicon default runs were dropped on
+purpose. If not, it is a one-line fix in the kind file.
+
+**Limits.** This is mozilla-central's graph. Autoland and try schedule less.
+
+## 4. Blanket skips
+
+**Question.** Which single conditions turn off the most tests?
+
+**Why it matters.** 8 conditions, each in one manifest, disable 121 tests
+between them, most of the Android loss. Each one is one edit to undo. The
+largest is `skip-if(Android)` on 30 of the 31 WebCodecs crashtests, with no bug
+cited. WebCodecs is enabled on Android in Nightly
+(`dom.media.webcodecs.enabled` is `@IS_NIGHTLY_BUILD@` there), so CI runs the
+feature but none of its crash regressions are checked on Android.
+
+**Action.** Re-run the group on try without the condition and keep the tests
+that pass.
+
+## 5. Disabled tests, by platform
 
 **Question.** Which tests exactly, and why are they off?
 
 **Why it matters.** A count gives no next step. The eval found that the first
-version computed this list and did not show it. Of the 208 tests disabled on at
-least one platform, 133 cite a bug in the manifest. 75 cite no bug, so nobody
+version computed this list and did not show it. Of the 216 tests disabled on at
+least one platform, 138 cite a bug in the manifest. 78 cite no bug, so nobody
 can say why they are off.
 
 **Action.** Pick a row, read the condition and the cited bug, and re-run the
 test on try.
 
-## 4. Skips that may have outlived their reason
+## 6. Skips that may have outlived their reason
 
 **Question.** Which skips cite a bug that is already fixed?
 
 **Why it matters.** This is the "disabled and forgotten" case that started this
 work. A skip is added while a bug is open, and nothing removes it when the bug
-is fixed. Of 316 skip annotations, 126 cite no bug. The median cited bug is 7.7
-years old. 25 manifest skips (9 bugs) and 20 WPT disables cite a bug that is
-RESOLVED FIXED.
+is fixed. Of 308 skip annotations, 124 cite no bug. The median cited bug is 7.7
+years old. 5 manifest skips and 20 WPT disables are strong leads: every bug they
+cite is closed, one of them RESOLVED FIXED.
 
 **Why only skips.** `fail-if` and `fails-if` tests still run. When their bug is
 fixed, CI reports an unexpected pass, so they cannot go stale silently. A skip
@@ -103,6 +163,13 @@ shown apart. The first version also took the bug from the wrong WPT metadata
 entry, which made about two thirds of the WPT list false. The bug now comes
 from the entry that matched.
 
+The second eval found two more false leads. A reftest line has one trailing
+comment for all its annotations, so on a line with `fuzzy-if(…) skip-if(…)` the
+bug may be about the fuzz, not the skip (bug 2024599 is such a case). And a
+skip citing one fixed and one open bug still waits on the open one. Ambiguous
+lines are now weak leads, each with its reason on the page, and a lead needs
+every cited bug closed. 39 skips (9 bugs) are weak leads.
+
 **Prior art.** Stockwell's disable workflow, which adds these skips. Bocoup's
 `wpt-disabled-tests-report`, which listed disabled WPT tests per engine and
 stopped updating in 2020.
@@ -110,7 +177,7 @@ stopped updating in 2020.
 **Limits.** A FIXED bug is a lead, not proof: the fix can be partial, and a
 manifest can say a skip is on purpose (for example `test_audioDocumentTitle`).
 
-## 5. Intermittent failures
+## 7. Intermittent failures
 
 **Question.** Which flaky tests are about to be disabled, and which have we
 stopped looking at?
@@ -121,8 +188,15 @@ times. **4 bugs are over the Stockwell disable bar** (150 failures in 21 days),
 so they are the next tests we are likely to lose. 21 bugs have been open more
 than a year and still fire.
 
-**Action.** Fix or triage the bugs over the bar before sheriffs disable the
-test.
+**Why the bar is split.** Of the 4 bugs over the bar, 2 are about one test
+(bug 1775552, bug 2091791) and 2 are an assertion or sanitizer failure across
+many tests (bug 2055042, bug 1986118). Sheriffs disable a test for the first
+kind. Disabling one test does not stop the second kind, so it needs a code fix.
+The first version showed them as one list of "tests about to be lost", which
+was wrong for half of them.
+
+**Action.** Fix or triage the single-test bugs before sheriffs disable the
+test. Give the crash bugs to the owner of the asserting code.
 
 **Why the platform split is folded away.** The counts are raw. A platform with
 more CI jobs fails more often for the same flakiness, so ranking platforms by
@@ -135,7 +209,7 @@ view, and the "% marked intermittent" view in `atrain-fenix-unit-job-health`.
 **Limits.** Only failures that sheriffs classified count. Media tests whose bugs
 are filed outside the media components are missed.
 
-## 6. Code the tests do not reach
+## 8. Code the tests do not reach
 
 **Question.** Which code has no test at all, on which platform?
 
@@ -145,7 +219,6 @@ are large and platform-shaped:
 
 | Area | All | Linux | Windows | Android |
 |---|---|---|---|---|
-| platforms/omx | 0% | 0% | 0% | 0% |
 | hls | 0.7% | n/a | n/a | 0.7% |
 | platforms/ffmpeg | 42.3% | **31.2%** | 60.5% | 52.1% |
 | eme | 55.1% | 57.5% | 62.2% | **34.0%** |
@@ -161,17 +234,19 @@ the platform that ships it.
 that Searchfox shows now. The data comes from the same relman bucket.
 
 **Limits.** There is no macOS coverage build, so `platforms/apple` is never
-measured. Runs vary by a few points week to week.
+measured. Runs vary by a few points week to week. `platforms/omx` shows 0% on
+every build. That most likely means no coverage build compiles it, so it is
+listed apart and not ranked as the worst-tested area.
 
-## 7. Media WPT across browsers
+## 9. Media WPT across browsers
 
 **Question.** Where does Firefox fail a spec test that other engines pass?
 
 **Why it matters.** A test that passes in Chrome and Safari but fails in
 Firefox points at a Firefox bug, not a test bug. These are the gaps a web
 developer meets. Firefox has the lowest pass rate of the three in
-media-source (69.9%), mediasession (70.0%), webaudio (89.3%) and webvtt
-(96.4%). 67 webaudio tests and 11 media-source tests fail only in Firefox.
+media-source (69.9%), webcodecs (74.7%), mediasession (70.0%), webaudio (89.3%)
+and webvtt (96.4%). 67 webaudio tests and 11 media-source tests fail only in Firefox.
 
 **Action.** Each "fail only in Firefox" count links to the wpt.fyi results.
 
@@ -213,3 +288,19 @@ worst". A later warning also showed that `webrtc` was not modeled, so 59
 `skip-if = !webrtc` tests counted as disabled everywhere. The fetcher now
 prints every condition identifier that the configuration model does not
 define.
+
+A second independent eval checked the fixed version and found these, all real:
+
+1. The hand-written CI configuration list missed that Linux has no default
+   `mochitest-media` run and no `mda-gpu` run. Configurations now come from the
+   task graph (section 3).
+2. `fuzzy(…)` annotations hid reftests (the count went from 25 to 42), and negated skip-ifs counted
+   scoping as loss (section 2).
+3. Reftest bug citations are ambiguous on lines with several annotations, and a
+   skip with an open bug is not stale (section 6).
+4. Crash and assertion bugs over the Stockwell bar are not "tests about to be
+   lost" (section 7).
+5. `platforms/omx` at 0% everywhere is not built, not untested (section 8).
+6. `dom/media/tests` is WebRTC test code and was wrongly in scope.
+7. A few blanket skips explain most of the Android loss, and a per-test list
+   hid that (section 4).

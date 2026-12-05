@@ -42,6 +42,9 @@ from pathlib import Path
 from reviewstats.github_http import NETWORK_ERRORS
 from reviewstats.testhealth import (
     COVERAGE_PLATFORMS,
+    configs_from_tasks,
+    manifest_meta,
+    parse_variants_yml,
     WPT_DIRS,
     attach_skip_reasons,
     known_identifiers,
@@ -67,6 +70,8 @@ TEST_INFO_NS = "gecko.v2.mozilla-central.latest.source.test-info-all"
 WPT_SUMMARY_NS = "gecko.v2.mozilla-central.latest.source.source-wpt-metadata-summary"
 TEST_INFO = f"{TC_INDEX}/{TEST_INFO_NS}/artifacts/public/test-info-all-tests.json"
 WPT_SUMMARY = f"{TC_INDEX}/{WPT_SUMMARY_NS}/artifacts/public/summary.json"
+DECISION_NS = "gecko.v2.mozilla-central.latest.taskgraph.decision"
+TARGET_TASKS = f"{TC_INDEX}/{DECISION_NS}/artifacts/public/target-tasks.json"
 RAW_MANIFEST = "https://raw.githubusercontent.com/mozilla-firefox/firefox/{rev}/{path}"
 WPT_ROOT = "testing/web-platform/tests/"
 BUGZILLA = "https://bugzilla.mozilla.org/rest/bug"
@@ -300,27 +305,45 @@ def main(argv: list[str] | None = None) -> int:
     rev = info_task["payload"]["env"]["GECKO_HEAD_REV"]
     info = _cached_json(TEST_INFO, "test-info-all-tests.json", a.refresh)
     tests = [t for group in info["tests"].values() for t in group]
-    manifest = summarize_manifest_tests(tests)
+
+    # What CI schedules, from the latest m-c decision task, read with the
+    # variant definitions at the artifact's revision.
+    decision = _task(DECISION_NS)
+    decision_rev = decision["payload"]["env"].get("GECKO_HEAD_REV", "")
+    variants = parse_variants_yml(_get(RAW_MANIFEST.format(
+        rev=rev, path="taskcluster/test_configs/variants.yml"), timeout=60).decode())
+    configs = configs_from_tasks(_json(TARGET_TASKS, timeout=300), variants)
+    print(f"{len(configs)} CI configurations from the task graph", file=sys.stderr)
+
+    texts = fetch_manifest_texts(tests, a.src, rev)
+    metas = {k: manifest_meta(v) for k, v in texts.items() if k.endswith(".toml")}
+    manifest = summarize_manifest_tests(tests, configs, metas)
     print(f"manifest tests in scope: {manifest['total']} at {rev[:12]}", file=sys.stderr)
     for c in manifest["unparsed"]:
         warnings.append(f"unparsed condition counted as unknown: {c!r}")
     for v in manifest["unknown_os_versions"]:
         warnings.append(f"a condition names os_version {v!r}, which no modeled CI config runs")
-    known = known_identifiers()
+    known = known_identifiers(configs)
     conds = [c for t in tests if in_playback_scope(t.get("test", ""))
              for k in ("skip-if", "run-if") for c in (t.get(k) or "").splitlines() if c.strip()]
     for name in sorted(unknown_identifiers(conds, known)):
         warnings.append(f"condition identifier {name!r} is not modeled; it reads as false")
 
-    texts = fetch_manifest_texts(tests, a.src, rev)
     reftests = _section("reftests", lambda: summarize_reftests(
-        parse_reftest_lists({k: v for k, v in texts.items() if k.endswith(".list")})))
+        parse_reftest_lists({k: v for k, v in texts.items() if k.endswith(".list")}),
+        configs))
+    if reftests:
+        expected = sum(1 for t in tests if in_playback_scope(t.get("test", ""))
+                       and (t.get("manifest") or [""])[0].endswith(".list"))
+        if reftests["total"] != expected:
+            warnings.append(f"reftest lists parsed to {reftests['total']} tests; "
+                            f"test-info lists {expected}")
 
     wpt_files = {d: sorted({t["test"][len(WPT_ROOT):] for t in tests
                             if t["test"].startswith(f"{WPT_ROOT}{d}/")}) for d in WPT_DIRS}
     wpt_task = _section("wpt task", _task, WPT_SUMMARY_NS)
     wpt = _section("wpt metadata", lambda: summarize_wpt_metadata(
-        _cached_json(WPT_SUMMARY, "wpt-summary.json", a.refresh), wpt_files))
+        _cached_json(WPT_SUMMARY, "wpt-summary.json", a.refresh), wpt_files, configs))
 
     stale_and_anns = _section("staleness", fetch_staleness, texts, wpt or {}, now)
     stale, anns = stale_and_anns if stale_and_anns else (None, [])
@@ -333,6 +356,7 @@ def main(argv: list[str] | None = None) -> int:
     as_of = re.search(r"as of (\d{4}-\d{2}-\d{2})", info.get("description", ""))
     sources = {
         "test_info": {"url": TEST_INFO, "date": as_of.group(1) if as_of else info_task["created"]},
+        "task_graph": {"url": TARGET_TASKS, "date": decision["created"]},
         "wpt_summary": {"url": WPT_SUMMARY, "date": wpt_task["created"] if wpt_task else None},
         "intermittents": {"date": intermittents["window"][1] if intermittents else None},
         "interop": {"date": min(r["date"] for r in interop["runs"].values()) if interop else None},
@@ -341,6 +365,8 @@ def main(argv: list[str] | None = None) -> int:
     data = {
         "fetched_at": now.isoformat(timespec="seconds"),
         "revision": rev,
+        "decision_revision": decision_rev,
+        "configs": configs,
         "sources": sources,
         "warnings": warnings,
         "manifest": manifest,

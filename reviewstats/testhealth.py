@@ -7,8 +7,9 @@ section, with the evidence, are in docs/test-health-rationale.md.
 Four decisions shape it.
 
 **Conditions are evaluated against a model of CI, not against a platform
-name.** CI_CONFIGS lists what taskcluster runs for media: each configuration,
-its builds, its suites and its variants (wmfme, mda_gpu, the EME variants).
+name.** The configurations are read from the task graph that CI schedules
+(`configs_from_tasks` over `target-tasks.json`, variant flags from
+`variants.yml`), so they match CI instead of a hand-kept list.
 A test is disabled on a platform only when a skip keeps it from running in
 every configuration there. A test that only a variant runs, or that a run-if
 scopes to another platform, is a different state and not a loss.
@@ -21,8 +22,9 @@ conditions share a small grammar. An unknown identifier is false, as in
 manifestparser; the fetcher reports every one, because a flag CI sets and
 this model lacks silently reads as false (`webrtc` once did).
 
-**A skip is a re-enable lead when its cited bug is RESOLVED FIXED**, unless
-the bug was the disabling or a platform set-up itself. fail-if is not a
+**A skip is a re-enable lead when every bug it cites is closed and one is
+RESOLVED FIXED.** It is a weak lead when the bug was the disabling or a
+platform set-up itself, or when the reftest line has several annotations. fail-if is not a
 skip: the test runs, and CI reports the unexpected pass.
 """
 
@@ -34,7 +36,9 @@ PLATFORMS = ("linux", "win", "mac", "android")
 PLATFORM_LABELS = {"linux": "Linux", "win": "Windows", "mac": "macOS",
                    "android": "Android"}
 
-_EXCLUDED = ("dom/media/webrtc/", "dom/media/systemservices/")
+# dom/media/tests holds the WebRTC mochitests and crashtests: owned by the
+# WebRTC team even though the path is under the playback review scope.
+_EXCLUDED = ("dom/media/webrtc/", "dom/media/systemservices/", "dom/media/tests/")
 
 # Media WPT directories owned by the playback team (dom/media/webaudio and
 # dom/media/webvtt are in scope, so their WPT directories are too).
@@ -186,101 +190,188 @@ _BASE_ENV = dict(verify=False, wmfme=False, mda_gpu=False, xorigin=False,
                  fission=True, headless=False, ccov=False, asan=False,
                  tsan=False, swgl=False, bits=64, vmpSigned=False,
                  playready=False, emewmf=False, emesigned=False,
-                 webrtc=True, repeat=False, **{"verify-standalone": False})
+                 webrtc=True, repeat=False, e10s=True, nogpu=False,
+                 isolated_process=False, msix=False,
+                 **{"verify-standalone": False})
 
-# Suites, as taskcluster names them.
-_DESKTOP = frozenset({"mochitest-media", "mochitest-plain", "mochitest-browser-chrome",
-                      "mochitest-browser-media", "mochitest-chrome", "xpcshell",
-                      "reftest", "crashtest", "web-platform-tests"})
+# Builds whose skips are not a loss of platform coverage: sanitizers,
+# coverage, and builds that repeat another one.
+_SKIPPED_BUILD_TAGS = ("ccov", "asan", "tsan", "nightlyasrelease", "artifact",
+                       "mingwclang", "devedition", "clang-trunk", "appservices")
 
-# What CI runs for media, read from taskcluster/test_configs/test-platforms.yml,
-# test-sets.yml and variants.yml (main, 2026-12-04). Sanitizer, ccov and
-# nightlyasrelease builds are left out: a skip that only hits those is partial
-# coverage, not a lost test. Each variant entry is (mozinfo flags, suites).
-CI_CONFIGS = (
-    {"name": "linux2404-64", "platform": "linux", "builds": ("opt", "debug"),
-     "env": dict(os="linux", os_version="24.04", arch="x86_64", processor="x86_64",
-                 display="x11"),
-     "suites": _DESKTOP, "variants": ()},
-    {"name": "linux2204-64-wayland", "platform": "linux", "builds": ("opt", "debug"),
-     "env": dict(os="linux", os_version="22.04", arch="x86_64", processor="x86_64",
-                 display="wayland"),
-     "suites": _DESKTOP, "variants": ()},
-    {"name": "windows11-64-25h2", "platform": "win", "builds": ("opt", "debug"),
-     "env": dict(os="win", os_version="11.26200", arch="x86_64", processor="x86_64"),
-     "suites": _DESKTOP - {"reftest", "crashtest"},
-     "variants": (({"wmfme": True}, {"mochitest-media", "mochitest-browser-media"}),
-                  ({"playready": True, "emewmf": True}, {"web-platform-tests"}),
-                  ({"vmpSigned": True, "emesigned": True}, {"web-platform-tests"}))},
-    {"name": "windows11-64-24h2", "platform": "win", "builds": ("opt",),
-     "env": dict(os="win", os_version="11.26100", arch="x86_64", processor="x86_64"),
-     "suites": frozenset({"reftest", "crashtest"}), "variants": ()},
-    {"name": "windows11-64-24h2-hw-ref", "platform": "win", "builds": ("opt",),
-     "env": dict(os="win", os_version="11.26100", arch="x86_64", processor="x86_64"),
-     "suites": frozenset({"mochitest-media"}),
-     "variants": (({"mda_gpu": True}, {"mochitest-media"}),
-                  ({"wmfme": True}, {"mochitest-media"}))},
-    {"name": "windows11-32-25h2", "platform": "win", "builds": ("opt", "debug"),
-     "env": dict(os="win", os_version="11.26200", arch="x86", processor="x86", bits=32),
-     "suites": _DESKTOP - {"mochitest-plain"}, "variants": ()},
-    {"name": "macosx1500-aarch64", "platform": "mac", "builds": ("opt", "debug"),
-     "env": dict(os="mac", os_version="15.30", arch="aarch64", processor="aarch64"),
-     "suites": _DESKTOP,
-     "variants": (({"mda_gpu": True}, {"mochitest-media"}),
-                  ({"vmpSigned": True, "emesigned": True}, {"web-platform-tests"}))},
-    {"name": "macosx1015-64", "platform": "mac", "builds": ("opt", "debug"),
-     "env": dict(os="mac", os_version="10.15", arch="x86_64", processor="x86_64"),
-     "suites": frozenset({"mochitest-media", "crashtest", "xpcshell"}),
-     "variants": (({"mda_gpu": True}, {"mochitest-media"}),)},
-    {"name": "android-em-14-x86_64", "platform": "android", "builds": ("opt", "debug"),
-     "env": dict(os="android", os_version="14", arch="x86_64", processor="x86_64",
-                 is_emulator=True, fission=False),
-     "suites": frozenset({"mochitest-media", "mochitest-plain", "xpcshell", "reftest",
-                          "crashtest", "web-platform-tests"}), "variants": ()},
-    {"name": "android-hw-a55-14-aarch64", "platform": "android", "builds": ("opt", "debug"),
-     "env": dict(os="android", os_version="14", arch="aarch64", processor="aarch64",
-                 fission=False),
-     "suites": frozenset({"mochitest-media"}),
-     "variants": (({"mda_gpu": True}, {"mochitest-media"}),)},
-)
+# Suites, longest first so a prefix never wins.
+SUITES = ("mochitest-browser-media", "mochitest-browser-chrome", "mochitest-media",
+          "mochitest-chrome", "mochitest-plain", "mochitest-a11y",
+          "web-platform-tests-webcodecs", "web-platform-tests-eme",
+          "web-platform-tests", "xpcshell", "reftest", "crashtest")
 
-KNOWN_OS_VERSIONS = frozenset(c["env"]["os_version"] for c in CI_CONFIGS)
-
-# Which suites can run a test, by kind. Plain mochitests under dom/media run in
-# mochitest-media (subsuite = "media") or mochitest-plain; the artifact does not
-# say which, so either counts.
-KIND_SUITES = {
-    "mochitest": {"mochitest-media", "mochitest-plain"},
-    "browser": {"mochitest-browser-chrome", "mochitest-browser-media"},
-    "chrome": {"mochitest-chrome"},
-    "a11y": {"mochitest-a11y"},
-    "xpcshell": {"xpcshell"},
-    "reftest": {"reftest"},
-    "crashtest": {"crashtest"},
-    "wpt": {"web-platform-tests"},
-}
+# Variant flags whose mozinfo name means "this is off".
+_NEGATED_MOZINFO = {"nofis": "fission", "1proc": "e10s"}
+# wptrunner run-info a variant sets (wptrunner/browsers/firefox.py):
+# eme-wmf enables media.eme.playready.enabled, eme-signed runs a signed build.
+_WPT_RUN_INFO = {"emewmf": {"playready": True}, "emesigned": {"vmpSigned": True}}
 
 
-def run_configs(platform: str, kind: str) -> list[dict]:
-    """Every (config, build, variant) on `platform` that runs tests of `kind`.
+def parse_variants_yml(text: str) -> dict[str, dict]:
+    """{suffix: {"name", "mozinfo", "tags"}} from taskcluster's variants.yml.
 
-    Each entry is {"name", "variant", "env"}; `variant` is None for the
-    default run.
+    Reads only top-level blocks and their `suffix`, `mozinfo` and
+    `MOZHARNESS_TEST_TAG` fields; a full YAML parser is not a dependency here.
     """
-    want = KIND_SUITES[kind]
-    out = []
-    for c in CI_CONFIGS:
-        if c["platform"] != platform:
+    out, name, block = {}, None, {}
+
+    def flush():
+        if name and block.get("suffix"):
+            out[block["suffix"]] = {"name": name, "mozinfo": block.get("mozinfo"),
+                                    "tags": block.get("tags", [])}
+
+    in_tags = False
+    for line in text.splitlines():
+        if not line.strip() or line.lstrip().startswith("#"):
             continue
-        runs = [(None, {})] if c["suites"] & want else []
-        runs += [("+".join(sorted(k for k, v in flags.items() if v is True)), flags)
-                 for flags, suites in c["variants"] if set(suites) & want]
-        for variant, flags in runs:
-            for build in c["builds"]:
-                out.append({"name": c["name"], "variant": variant,
-                            "env": dict(_BASE_ENV, **c["env"], **flags,
-                                        debug=build == "debug", opt=build == "opt")})
+        if m := re.match(r"^([A-Za-z0-9][\w-]*):\s*(#.*)?$", line):
+            flush()
+            name, block, in_tags = m.group(1), {}, False
+            continue
+        s = line.strip()
+        if m := re.match(r'^(suffix|mozinfo):\s*"?([^"]*)"?\s*$', s):
+            block[m.group(1)] = m.group(2) or None
+            in_tags = False
+        elif s.startswith("MOZHARNESS_TEST_TAG:"):
+            in_tags = True
+        elif in_tags and (m := re.match(r'^-\s*"?([^"]+)"?$', s)):
+            block.setdefault("tags", []).append(m.group(1))
+        elif in_tags and not s.startswith("-"):
+            in_tags = False
+    flush()
     return out
+
+
+_MAC_OS_VERSION = {"1500": "15.30"}
+
+
+def platform_env(platform_key: str) -> tuple[str, str, dict] | None:
+    """(platform, config name, mozinfo) for a taskcluster test platform.
+
+    Returns None for builds that do not count (see _SKIPPED_BUILD_TAGS) and
+    for platforms this view does not model.
+    """
+    if any(f"-{t}" in platform_key for t in _SKIPPED_BUILD_TAGS):
+        return None
+    name = re.sub(r"-(shippable|qr|lite)\b", "", platform_key)
+    if m := re.match(r"linux(\d\d)(\d\d)-(64|aarch64)(-wayland)?$", name):
+        arch = "x86_64" if m.group(3) == "64" else "aarch64"
+        return "linux", name, dict(os="linux", os_version=f"{m.group(1)}.{m.group(2)}",
+                                   arch=arch, processor=arch,
+                                   display="wayland" if m.group(4) else "x11")
+    if m := re.match(r"windows(\d+)-(64|32|aarch64)-(\w+?)(-hw-ref)?$", name):
+        arch = {"64": "x86_64", "32": "x86", "aarch64": "aarch64"}[m.group(2)]
+        build = {"24h2": "26100", "25h2": "26200"}.get(m.group(3), m.group(3))
+        return "win", name, dict(os="win", os_version=f"{m.group(1)}.{build}", arch=arch,
+                                 processor=arch, bits=32 if arch == "x86" else 64)
+    if m := re.match(r"macosx(\d\d)(\d\d)-(64|aarch64)(-vms)?$", name):
+        arch = "x86_64" if m.group(3) == "64" else "aarch64"
+        # mozinfo carries the real minor version, which the label rounds:
+        # macosx1500 workers report 15.30.
+        version = _MAC_OS_VERSION.get(m.group(1) + m.group(2),
+                                      f"{int(m.group(1))}.{m.group(2)}")
+        return "mac", name, dict(os="mac", os_version=version, arch=arch,
+                                 processor=arch, macos_vm=bool(m.group(4)),
+                                 macosVm=bool(m.group(4)))
+    if m := re.match(r"android-(em|hw-\w+)-(\d+)(?:-\d+)?-(x86_64|aarch64|arm7)$", name):
+        arch = {"arm7": "arm"}.get(m.group(3), m.group(3))
+        return "android", name, dict(os="android", os_version=m.group(2), arch=arch,
+                                     processor=arch, is_emulator=m.group(1) == "em",
+                                     fission=False)
+    return None
+
+
+def parse_task_label(label: str, variants: dict[str, dict]) -> dict | None:
+    """Split `test-<platform>/<build>-<suite>[-<variant>…][-<chunk>]`.
+
+    `variants` maps a variant suffix to {"mozinfo", "tags"} from
+    variants.yml. Returns None when the label is not a test of a known suite
+    or carries a suffix that is not a known variant.
+    """
+    if not label.startswith("test-") or "/" not in label:
+        return None
+    platform_key, rest = label[5:].split("/", 1)
+    build, _, rest = rest.partition("-")
+    if build not in ("opt", "debug"):
+        return None
+    rest = re.sub(r"-\d+$", "", rest.removeprefix("geckoview-"))
+    suite = next((s for s in SUITES if rest == s or rest.startswith(s + "-")), None)
+    if not suite:
+        return None
+    tail = rest[len(suite) + 1:]
+    suffixes, known = [], sorted(variants, key=len, reverse=True)
+    while tail:
+        hit = next((v for v in known if tail == v or tail.startswith(v + "-")), None)
+        if not hit:
+            return None
+        suffixes.append(hit)
+        tail = tail[len(hit) + 1:]
+    return {"platform_key": platform_key, "build": build, "suite": suite,
+            "variants": suffixes}
+
+
+def configs_from_tasks(labels: list[str], variants: dict[str, dict]) -> list[dict]:
+    """The configurations CI schedules, one per (platform, build, suite, variant)."""
+    seen, out = set(), []
+    for label in labels:
+        t = parse_task_label(label, variants)
+        if not t:
+            continue
+        pe = platform_env(t["platform_key"])
+        if not pe:
+            continue
+        platform, name, env = pe
+        variant = "+".join(t["variants"]) or None
+        key = (name, t["build"], t["suite"], variant)
+        if key in seen:
+            continue
+        seen.add(key)
+        flags, tags = {}, []
+        for v in t["variants"]:
+            if v in _NEGATED_MOZINFO:
+                flags[_NEGATED_MOZINFO[v]] = False
+            elif variants[v].get("mozinfo"):
+                flags[variants[v]["mozinfo"]] = True
+            flags.update(_WPT_RUN_INFO.get(v, {}))
+            tags += variants[v].get("tags") or []
+        out.append({"platform": platform, "name": name, "build": t["build"],
+                    "suite": t["suite"], "variant": variant, "tags": sorted(set(tags)),
+                    "env": {**_BASE_ENV, **env, **flags, "debug": t["build"] == "debug",
+                            "opt": t["build"] == "opt"}})
+    return sorted(out, key=lambda c: (c["platform"], c["name"], c["suite"],
+                                      c["variant"] or "", c["build"]))
+
+
+def harness_suites(kind: str, subsuite: str | None = None, wpt_dir: str | None = None) -> set:
+    """The taskcluster suites that run a test of this kind."""
+    if kind == "mochitest":
+        return {"mochitest-media"} if subsuite == "media" else {"mochitest-plain"}
+    if kind == "browser":
+        return ({"mochitest-browser-media"} if (subsuite or "").startswith("media")
+                else {"mochitest-browser-chrome"})
+    if kind == "wpt":
+        if wpt_dir == "encrypted-media":
+            return {"web-platform-tests-eme"}
+        if wpt_dir == "webcodecs":
+            return {"web-platform-tests-webcodecs", "web-platform-tests"}
+        return {"web-platform-tests"}
+    return {{"chrome": "mochitest-chrome", "a11y": "mochitest-a11y"}.get(kind, kind)}
+
+
+def run_configs(configs: list[dict], platform: str, suites: set,
+                tags: frozenset = frozenset()) -> list[dict]:
+    """Configurations on `platform` that run a test in `suites` with `tags`.
+
+    A variant restricted to a tag (wmfme: media-engine-compatible, mda-gpu:
+    media-gpu) only runs tests that carry it.
+    """
+    return [c for c in configs if c["platform"] == platform and c["suite"] in suites
+            and all(t in tags for t in c["tags"])]
 
 
 def _reftest_env(env: dict) -> dict:
@@ -291,7 +382,8 @@ def _reftest_env(env: dict) -> dict:
                 appleSilicon=env["os"] == "mac" and env["arch"] == "aarch64",
                 wayland=env.get("display") == "wayland", isCoverageBuild=False,
                 geckoview=env["os"] == "android",
-                AndroidVersion=34 if env["os"] == "android" else None)
+                AndroidVersion=34 if env["os"] == "android" else None,
+                ThreadSanitizer=env["tsan"], AddressSanitizer=env["asan"])
 
 
 def _conds(text) -> list[str]:
@@ -314,9 +406,9 @@ def classify(results: list[tuple[str | None, str]]) -> str:
 
     `results` is [(variant, run|skip|na)] over every configuration that
     schedules the test's suite. States:
-      running          runs in a default configuration
+      running          runs in a default (no-variant) configuration
       partial          runs in a default configuration, skipped in another
-      variant_only     runs only in a variant (wmfme, mda_gpu, EME…)
+      variant_only     runs, but only in variants (nofis, swr, wmfme, mda-gpu…)
       not_applicable   excluded only by run-if: scoped away by design
       disabled         a skip keeps it from running anywhere on the platform
       not_scheduled    no configuration runs the suite
@@ -338,14 +430,12 @@ STATES = ("running", "partial", "variant_only", "disabled", "not_applicable",
 _RUNS = ("running", "partial", "variant_only")
 
 
-def platform_state(skip_if, run_if, platform: str, kind: str) -> str:
-    configs = run_configs(platform, kind)
+def platform_state(skip_if, run_if, configs: list[dict], reftest: bool = False) -> str:
+    """One test's state over `configs` (already filtered to its platform)."""
     try:
-        if kind in ("reftest", "crashtest"):
-            return classify([(c["variant"], _config_result(skip_if, (), _reftest_env(c["env"])))
-                             for c in configs])
-        return classify([(c["variant"], _config_result(skip_if, run_if, c["env"]))
-                         for c in configs])
+        return classify([(c["variant"], _config_result(
+            skip_if, run_if, _reftest_env(c["env"]) if reftest else c["env"]))
+            for c in configs])
     except ValueError:
         return "unknown"
 
@@ -375,13 +465,31 @@ def manifest_kind(manifest: str) -> str:
     return "mochitest"
 
 
-def known_identifiers() -> frozenset:
-    sample = dict(_BASE_ENV, **CI_CONFIGS[0]["env"], debug=False, opt=True)
-    names = set(sample) | set(_reftest_env(sample))
-    for c in CI_CONFIGS:
-        names |= set(c["env"])
-        for flags, _ in c["variants"]:
-            names |= set(flags)
+def manifest_meta(text: str) -> dict:
+    """`subsuite` and per-section `tags` of a TOML manifest (DEFAULT included)."""
+    subsuite, tags, section = None, {}, "DEFAULT"
+    for line in text.splitlines():
+        s = line.split("#", 1)[0].strip()
+        if m := re.match(r"^\[(.*)\]$", s):
+            section = m.group(1).strip('"')
+        elif m := re.match(r'^subsuite\s*=\s*"([^"]*)"', s):
+            if section == "DEFAULT":
+                subsuite = m.group(1)
+        elif m := re.match(r"^tags\s*=\s*(.*)$", s):
+            words = " ".join(re.findall(r'"([^"]*)"', m.group(1))).split()
+            tags.setdefault(section, set()).update(words)
+    return {"subsuite": subsuite, "tags": tags}
+
+
+def _test_tags(meta: dict, section: str) -> frozenset:
+    t = meta.get("tags") or {}
+    return frozenset(t.get("DEFAULT", set()) | t.get(section, set()))
+
+
+def known_identifiers(configs: list[dict]) -> frozenset:
+    names = set(_BASE_ENV)
+    for c in configs:
+        names |= set(c["env"]) | set(_reftest_env(c["env"]))
     return frozenset(names)
 
 
@@ -400,22 +508,29 @@ def unknown_identifiers(conds: list[str], known: frozenset) -> set[str]:
     return out
 
 
-def _unknown_os_versions(conds: list[str]) -> set[str]:
+def _unknown_os_versions(conds: list[str], known: set) -> set[str]:
     out = set()
     for c in conds:
         for v in re.findall(r"os_version\s*==\s*['\"]([^'\"]+)['\"]", c):
-            if v not in KNOWN_OS_VERSIONS:
+            if v not in known:
                 out.add(v)
     return out
 
 
-def summarize_manifest_tests(tests: list[dict]) -> dict:
+def _by_platform(configs):
+    return {p: [c for c in configs if c["platform"] == p] for p in PLATFORMS}
+
+
+def summarize_manifest_tests(tests: list[dict], configs: list[dict],
+                             metas: dict[str, dict]) -> dict:
     """Per-platform states for in-scope TOML-manifest tests.
 
-    `tests` are entries of the `test-info-all-tests.json` artifact. Reftest
-    lists come through `summarize_reftests` instead, since the artifact
-    keeps no reftest conditions; perftests do not run as CI tests.
+    `tests` are entries of the `test-info-all-tests.json` artifact; `metas`
+    maps a manifest path to its `manifest_meta`. A manifest without meta is
+    taken to have no subsuite and no tags.
     """
+    per_platform = _by_platform(configs)
+    known_versions = {c["env"]["os_version"] for c in configs}
     by_platform = {p: _empty_counts() for p in PLATFORMS}
     by_kind: dict[str, dict] = {}
     listed, unparsed, unknown_versions = [], [], set()
@@ -425,19 +540,27 @@ def summarize_manifest_tests(tests: list[dict]) -> dict:
                 and not manifest.endswith("perftest.toml")):
             continue
         kind = manifest_kind(manifest)
+        meta = metas.get(manifest) or {}
+        section = t["test"][len(manifest.rsplit("/", 1)[0]) + 1:]
+        suites = harness_suites(kind, meta.get("subsuite"))
+        tags = _test_tags(meta, section)
         k = by_kind.setdefault(kind, {"tests": 0, **{p: _empty_counts() for p in PLATFORMS}})
         k["tests"] += 1
         skip_if, run_if = _conds(t.get("skip-if")), _conds(t.get("run-if"))
-        unknown_versions |= _unknown_os_versions(skip_if + run_if)
+        unknown_versions |= _unknown_os_versions(skip_if + run_if, known_versions)
         states = {}
         for p in PLATFORMS:
-            st = platform_state(skip_if, run_if, p, kind)
+            st = platform_state(skip_if, run_if, run_configs(per_platform[p], p, suites, tags))
             states[p] = st
             by_platform[p][st] += 1
             k[p][st] += 1
             if st == "unknown":
                 unparsed += [c for c in skip_if + run_if if c not in unparsed]
-        if any(s in ("disabled", "variant_only", "unknown") for s in states.values()):
+        # A test with no condition that runs only in variants does so because
+        # of how CI schedules its suite (Linux mochitest-media); that is shown
+        # once in the runs table, not per test.
+        if any(s in ("disabled", "unknown") for s in states.values()) or (
+                (skip_if or run_if) and "variant_only" in states.values()):
             listed.append({"test": t["test"], "manifest": manifest, "kind": kind,
                            "states": states, "skip_if": skip_if, "run_if": run_if})
     return {"total": sum(k["tests"] for k in by_kind.values()),
@@ -446,10 +569,16 @@ def summarize_manifest_tests(tests: list[dict]) -> dict:
             "unknown_os_versions": sorted(unknown_versions)}
 
 
-_REFTEST_COND = re.compile(r"\b(skip-if|fails-if|random-if|fuzzy-if|silentfail-if"
-                           r"|pref|test-pref|ref-pref|asserts-if|require-or)"
-                           r"\(((?:[^()]|\([^()]*\))*)\)")
+_ANNOTATION = re.compile(r"\b([A-Za-z][\w-]*)\(((?:[^()]|\([^()]*\))*)\)")
 _REFTEST_TYPES = ("==", "!=", "load", "script", "print")
+_REFTEST_FLAGS = ("skip", "fails", "random", "slow", "needs-focus", "silentfail",
+                  "HTTP", "HTTP(..)")
+
+
+def _reftest_words(code: str) -> tuple[list[tuple[str, str]], list[str]]:
+    """Annotations `name(arg)` and the remaining words of one list line."""
+    annotations = _ANNOTATION.findall(code)
+    return annotations, _ANNOTATION.sub(" ", code).split()
 
 
 def parse_reftest_lists(texts: dict[str, str]) -> list[dict]:
@@ -457,7 +586,9 @@ def parse_reftest_lists(texts: dict[str, str]) -> list[dict]:
 
     `texts` maps a list path (repo-relative) to its contents. A `skip-if` on
     an `include` line applies to every test of the included list, so lists
-    are walked from the ones nothing includes. A bare `skip` is `skip-if(true)`.
+    are walked from the ones nothing includes. A bare `skip` is
+    `skip-if(true)`. Every `name(…)` annotation (fuzzy, fuzzy-if, pref,
+    asserts…) is removed before the test type is read.
     """
     included = {}
     entries: dict[str, list] = {}
@@ -468,12 +599,11 @@ def parse_reftest_lists(texts: dict[str, str]) -> list[dict]:
             code = line.split("#", 1)[0].strip()
             if not code or code.startswith(("url-prefix", "default-preferences")):
                 continue
-            skips = [c for kind, c in _REFTEST_COND.findall(code) if kind == "skip-if"]
-            bare = _REFTEST_COND.sub("", code).split()
+            annotations, bare = _reftest_words(code)
+            skips = [arg for name, arg in annotations if name == "skip-if"]
             if "skip" in bare:
                 skips.append("true")
-            words = [w for w in bare if w not in ("skip", "fails", "random", "slow",
-                                                   "needs-focus", "HTTP", "HTTP(..)")]
+            words = [w for w in bare if w not in _REFTEST_FLAGS]
             if words[:1] == ["include"] and len(words) > 1:
                 child = _norm(f"{here}/{words[1]}")
                 included[child] = skips
@@ -507,7 +637,7 @@ def reftest_includes(text: str, path: str) -> list[str]:
     here = path.rsplit("/", 1)[0]
     out = []
     for line in text.splitlines():
-        words = _REFTEST_COND.sub("", line.split("#", 1)[0]).split()
+        _, words = _reftest_words(line.split("#", 1)[0])
         if "include" in words and words.index("include") + 1 < len(words):
             out.append(_norm(f"{here}/{words[words.index('include') + 1]}"))
     return out
@@ -524,25 +654,67 @@ def _norm(path: str) -> str:
     return "/".join(parts)
 
 
-def summarize_reftests(tests: list[dict]) -> dict:
+_NEGATION = re.compile(r"^!\s*(\w+|\([^()]*\)|/(?:\\/|[^/])+/\.test\(\w+\))$")
+
+
+def split_scoping(skip_if: list[str]) -> tuple[list[str], list[str]]:
+    """Separate reftest skip-ifs that only say "run on X" from real skips.
+
+    Reftest lists have no run-if, so `skip-if(!winWidget)` is how a list
+    scopes a test to Windows. A skip-if whose every `||` part is a negation
+    becomes the run-if of their conjunction; that is by design, not a loss.
+    """
+    skips, run_if = [], []
+    for c in skip_if:
+        parts = [p.strip() for p in c.split("||")]
+        if all(_NEGATION.match(p) for p in parts):
+            run_if.append(" && ".join(p[1:].strip() for p in parts))
+        else:
+            skips.append(c)
+    return skips, run_if
+
+
+# When one test is on several lines, its best line decides its state.
+_STATE_RANK = ("running", "partial", "variant_only", "unknown", "disabled",
+               "not_applicable", "not_scheduled")
+
+
+def summarize_reftests(tests: list[dict], configs: list[dict]) -> dict:
+    """Per-platform states for reftest / crashtest entries, one per test.
+
+    A test listed on several lines (different references or conditions) is
+    one test, as the test-info artifact counts it.
+    """
+    per_platform = _by_platform(configs)
     by_platform = {p: _empty_counts() for p in PLATFORMS}
     by_kind: dict[str, dict] = {}
-    listed = []
+    merged: dict[str, dict] = {}
     for t in tests:
         if not in_playback_scope(t["manifest"]):
             continue
+        skips, run_if = split_scoping(t["skip_if"])
+        states = {p: platform_state(skips, run_if, run_configs(per_platform[p], p, {t["kind"]}),
+                                    reftest=True) for p in PLATFORMS}
+        prev = merged.get(t["test"])
+        if prev:
+            for p in PLATFORMS:
+                if _STATE_RANK.index(states[p]) < _STATE_RANK.index(prev["states"][p]):
+                    prev["states"][p] = states[p]
+            prev["skip_if"] += [c for c in skips if c not in prev["skip_if"]]
+            prev["bugs"] = sorted(set(prev["bugs"]) | set(t.get("bugs") or []))
+            continue
+        merged[t["test"]] = {"test": t["test"], "manifest": t["manifest"], "kind": t["kind"],
+                             "states": states, "skip_if": skips, "run_if": run_if,
+                             "bugs": t.get("bugs") or []}
+    listed = []
+    for t in merged.values():
         k = by_kind.setdefault(t["kind"], {"tests": 0, **{p: _empty_counts() for p in PLATFORMS}})
         k["tests"] += 1
-        states = {}
         for p in PLATFORMS:
-            st = platform_state(t["skip_if"], (), p, t["kind"])
-            states[p] = st
-            by_platform[p][st] += 1
-            k[p][st] += 1
-        if any(s in ("disabled", "unknown") for s in states.values()):
-            listed.append({"test": t["test"], "manifest": t["manifest"], "kind": t["kind"],
-                           "states": states, "skip_if": t["skip_if"], "run_if": [],
-                           "bugs": t.get("bugs") or []})
+            by_platform[p][t["states"][p]] += 1
+            k[p][t["states"][p]] += 1
+        if any(s in ("disabled", "unknown") for s in t["states"].values()):
+            listed.append(t)
     return {"total": sum(k["tests"] for k in by_kind.values()),
             "by_platform": by_platform, "by_kind": dict(sorted(by_kind.items())),
             "listed": listed}
@@ -569,7 +741,8 @@ def _matching_entry(entries, env):
     return None
 
 
-def summarize_wpt_metadata(summary: dict, files: dict[str, list[str]]) -> dict:
+def summarize_wpt_metadata(summary: dict, files: dict[str, list[str]],
+                           configs: list[dict]) -> dict:
     """Per-platform states for every test file in the media WPT dirs.
 
     `summary` is `source-wpt-metadata-summary`'s `summary.json`; `files` maps
@@ -586,9 +759,11 @@ def summarize_wpt_metadata(summary: dict, files: dict[str, list[str]]) -> dict:
             d = d.rsplit("/", 1)[0] if "/" in d else ""
         return [e for e in out if e]
 
-    configs = {p: run_configs(p, "wpt") for p in PLATFORMS}
+    per_platform = _by_platform(configs)
     out = {}
     for d, paths in files.items():
+        suites = harness_suites("wpt", wpt_dir=d)
+        cfgs = {p: run_configs(per_platform[p], p, suites) for p in PLATFORMS}
         counts = {p: _empty_counts() for p in PLATFORMS}
         flaky = {p: 0 for p in PLATFORMS}
         listed = []
@@ -602,7 +777,7 @@ def summarize_wpt_metadata(summary: dict, files: dict[str, list[str]]) -> dict:
             for p in PLATFORMS:
                 results = []
                 try:
-                    for c in configs[p]:
+                    for c in cfgs[p]:
                         hits = []
                         for v in variants:
                             hit = _matching_entry(v.get("disabled"), c["env"])
@@ -617,7 +792,7 @@ def summarize_wpt_metadata(summary: dict, files: dict[str, list[str]]) -> dict:
                             results.append((c["variant"], "run"))
                     st = classify(results)
                     if any(_matching_entry(v.get("intermittent"), c["env"])
-                           for v in variants for c in configs[p]):
+                           for v in variants for c in cfgs[p]):
                         flaky[p] += 1
                 except ValueError:
                     st = "unknown"
@@ -643,17 +818,22 @@ def skip_annotations(text: str, path: str) -> list[dict]:
     """
     out = []
 
-    def add(line_no, section, key, cond, line):
+    def add(line_no, section, key, cond, line, ambiguous=False):
         out.append({"file": path, "line": line_no, "section": section, "key": key,
-                    "cond": cond, "bugs": sorted(set(_BUG_RE.findall(line)))})
+                    "cond": cond, "bugs": sorted(set(_BUG_RE.findall(line))),
+                    "ambiguous": ambiguous})
 
     lines = text.splitlines()
     if not path.endswith(".toml"):
         for n, line in enumerate(lines, 1):
             code = line.split("#", 1)[0]
-            for kind, cond in re.findall(
-                    r"\b(skip-if|fails-if|random-if)\(((?:[^()]|\([^()]*\))*)\)", code):
-                add(n, None, kind, cond, line)
+            annotations, bare = _reftest_words(code)
+            # One trailing comment covers the whole line; with several
+            # annotations it cannot say which one its bug is about.
+            ambiguous = len(annotations) + sum(w in _REFTEST_FLAGS for w in bare) > 1
+            for kind, cond in annotations:
+                if kind in ("skip-if", "fails-if", "random-if"):
+                    add(n, None, kind, cond, line, ambiguous)
         return out
 
     section, inside = None, None
@@ -695,15 +875,25 @@ _CLOSED = ("RESOLVED", "VERIFIED", "CLOSED")
 # those clean themselves up. random-if accepts both outcomes and can go stale.
 SKIP_KEYS = ("skip-if", "disabled", "random-if", "wpt-disabled")
 
-# A FIXED bug whose own work was the disabling, or setting up a platform, is
-# not evidence the cause went away. Matched on the bug summary.
+# A FIXED bug whose own work was the disabling, a platform set-up, or adding
+# the test is not evidence that the cause went away. Matched on the summary.
 _PROCESS_BUG = re.compile(
     r"\b(disable|skip|annotate|green up|run .+ on |add .+ platform|"
-    r"new platform|enable .+ on |migrate|stand ?up)", re.I)
+    r"new platform|enable .+ on |migrate|stand ?up|(mochi)?tests? for|add (a )?tests?)",
+    re.I)
 
 
 def is_process_bug(summary: str) -> bool:
     return bool(_PROCESS_BUG.search(summary or ""))
+
+
+def weak_reason(annotation: dict, fixed: dict) -> str | None:
+    """Why a fixed-bug lead is weak, or None when it is a strong lead."""
+    if annotation.get("ambiguous"):
+        return "the line has several annotations; the bug may be about another one"
+    if is_process_bug(fixed["summary"]):
+        return "the bug was the disabling, a platform set-up or the test itself"
+    return None
 
 
 def stale_skips(annotations: list[dict], bugs: dict[str, dict], now: datetime) -> dict:
@@ -722,12 +912,17 @@ def stale_skips(annotations: list[dict], bugs: dict[str, dict], now: datetime) -
             ages.append((now - _parse_ts(info[0]["creation_time"])).days)
         if any(b["status"] in _CLOSED for b in info):
             closed += 1
-        fixed = next((b for b in info if b["status"] in _CLOSED
-                      and b.get("resolution") == "FIXED"), None)
+        # Every cited bug must be closed: a skip citing one fixed and one
+        # open bug is still waiting on the open one.
+        if not info or len(info) < len(a["bugs"]) or any(
+                b["status"] not in _CLOSED for b in info):
+            continue
+        fixed = next((b for b in info if b.get("resolution") == "FIXED"), None)
         if fixed:
+            weak = weak_reason(a, fixed)
             candidates.append({
                 "kind": "wpt" if a["key"] == "wpt-disabled" else "manifest",
-                "process_bug": is_process_bug(fixed["summary"]),
+                "process_bug": weak is not None, "weak_reason": weak,
                 "file": a["file"], "line": a["line"], "section": a["section"],
                 "cond": a["cond"], "bug": fixed["id"], "summary": fixed["summary"],
                 "closed_days": (now - _parse_ts(fixed["last_change_time"])).days,
@@ -737,7 +932,8 @@ def stale_skips(annotations: list[dict], bugs: dict[str, dict], now: datetime) -
     for c in candidates:
         g = grouped.setdefault((c["kind"], c["bug"]), {
             "kind": c["kind"], "bug": c["bug"], "summary": c["summary"],
-            "process_bug": c["process_bug"], "closed_days": c["closed_days"],
+            "process_bug": c["process_bug"], "weak_reason": c["weak_reason"],
+            "closed_days": c["closed_days"],
             "skips": []})
         g["skips"].append({k: c[k] for k in ("file", "line", "section", "cond")})
     strong = [c for c in candidates if not c["process_bug"]]
@@ -787,6 +983,19 @@ STOCKWELL_WINDOW_DAYS = 21
 STOCKWELL_DISABLE_FAILURES = 150
 
 
+_CRASH_BUG = re.compile(r"assert|sanitizer|crash|leak|\bSUMMARY:|hang|shutdown", re.I)
+
+
+def intermittent_kind(summary: str) -> str:
+    """`test` for a bug about one test, `crash` for an assertion, crash or
+    sanitizer failure that fires across many tests.
+
+    Sheriffs disable a test for a `test` bug; a `crash` bug over the bar
+    needs a code fix instead, since disabling one test does not stop it.
+    """
+    return "crash" if _CRASH_BUG.search(summary or "") else "test"
+
+
 def summarize_intermittents(bugs: list[dict], counts: dict[int, int],
                             rows_by_bug: dict[int, list[dict]], now: datetime,
                             old_days: int = 365) -> dict:
@@ -812,7 +1021,7 @@ def summarize_intermittents(bugs: list[dict], counts: dict[int, int],
 
     def row(b):
         return {"id": b["id"], "summary": b["summary"], "component": b["component"],
-                "failures": counts.get(b["id"], 0),
+                "failures": counts.get(b["id"], 0), "kind": intermittent_kind(b["summary"]),
                 "age_days": (now - _parse_ts(b["creation_time"])).days}
 
     return {
@@ -933,6 +1142,13 @@ def summarize_coverage(trees: dict[str, dict], low_min_lines: int = 50,
             out["low_coverage_count"] = len(low)
             out["low_coverage"] = [{"path": p, "covered": c, "total": t,
                                     "pct": _pct(c, t)} for p, c, t in low[:low_cap]]
+    # An area no coverage build ever executes is most likely not built in
+    # any tested configuration (e.g. OMX); it is listed, not ranked.
+    out["never_run_areas"] = sorted(
+        n for n, a in out["areas"].items()
+        if all(v in (None, 0.0) for k, v in a.items() if k != "lines"))
+    for n in out["never_run_areas"]:
+        out["areas"].pop(n)
     out["areas"] = dict(sorted(out["areas"].items(),
                                key=lambda kv: (kv[1].get("all") is None, kv[1].get("all") or 0)))
     return out
@@ -969,6 +1185,54 @@ def source_ages(sources: dict, fetched_at: str) -> dict:
 
 
 _SECTIONS = ("wpt", "reftests", "stale", "intermittents", "interop", "coverage")
+
+
+MEDIA_SUITES = ("mochitest-media", "mochitest-browser-media", "web-platform-tests-eme",
+                "web-platform-tests-webcodecs", "reftest", "crashtest")
+
+
+def media_runs(configs: list[dict]) -> dict:
+    """Per platform: which media suites CI runs, in which variants and builds.
+
+    This is where a platform's shipping path shows: a decoder or CDM that is
+    only exercised in one variant, or in none.
+    """
+    out: dict[str, dict] = {p: {} for p in PLATFORMS}
+    for c in configs:
+        if c["suite"] not in MEDIA_SUITES:
+            continue
+        key = f"{c['suite']}|{c['variant'] or ''}"
+        e = out[c["platform"]].setdefault(key, {"suite": c["suite"], "variant": c["variant"],
+                                                "tags": c["tags"], "builds": set(),
+                                                "configs": set()})
+        e["builds"].add(c["build"])
+        e["configs"].add(c["name"])
+    return {p: sorted(({**e, "builds": sorted(e["builds"]), "configs": sorted(e["configs"])}
+                       for e in v.values()),
+                      key=lambda e: (MEDIA_SUITES.index(e["suite"]), e["variant"] or ""))
+            for p, v in out.items()}
+
+
+def disabled_blocks(listed: list[dict], min_size: int = 3, cap: int = 8) -> list[dict]:
+    """The largest groups of tests disabled by one condition in one manifest.
+
+    One blanket skip often explains most of a platform's loss, and it is
+    one edit to undo; per-test rows hide that.
+    """
+    groups: dict[tuple, dict] = {}
+    for t in listed:
+        off = tuple(p for p in PLATFORMS if t["states"].get(p) == "disabled")
+        if not off:
+            continue
+        key = (t["manifest"], tuple(t.get("skip_if") or ()), off)
+        g = groups.setdefault(key, {"manifest": t["manifest"], "kind": t["kind"],
+                                    "skip_if": list(key[1]), "platforms": list(off),
+                                    "bugs": set(), "tests": 0})
+        g["tests"] += 1
+        g["bugs"].update(t.get("bugs") or [])
+    big = sorted((g for g in groups.values() if g["tests"] >= min_size),
+                 key=lambda g: -g["tests"])[:cap]
+    return [{**g, "bugs": sorted(g["bugs"])} for g in big]
 
 
 def build_testhealth_view(raw: dict | None) -> dict | None:
@@ -1016,11 +1280,8 @@ def build_testhealth_view(raw: dict | None) -> dict | None:
         "scorecard": scorecard,
         "rows": rows,
         "listed": listed,
-        "configs": [{"name": c["name"], "platform": c["platform"],
-                     "builds": list(c["builds"]), "suites": sorted(c["suites"]),
-                     "variants": ["+".join(sorted(k for k, v in f.items() if v is True))
-                                  for f, _ in c["variants"]]}
-                    for c in CI_CONFIGS],
+        "media_runs": media_runs(raw.get("configs") or []),
+        "blocks": disabled_blocks(listed),
         "warnings": raw.get("warnings") or [],
         "stale": raw.get("stale"),
         "intermittents": raw.get("intermittents"),

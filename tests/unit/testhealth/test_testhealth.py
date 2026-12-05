@@ -20,7 +20,18 @@ from reviewstats.testhealth import (
     in_playback_scope,
     interop_by_dir,
     is_process_bug,
+    configs_from_tasks,
+    disabled_blocks,
+    intermittent_kind,
     known_identifiers,
+    manifest_meta,
+    media_runs,
+    parse_task_label,
+    parse_variants_yml,
+    platform_env,
+    split_scoping,
+    harness_suites,
+    weak_reason,
     parse_reftest_lists,
     platform_family,
     reftest_includes,
@@ -222,36 +233,131 @@ class TestCoverage:
         ])
         s = summarize_coverage({"all": tree, "linux": tree})
         assert s["platforms"]["all"] == {"covered": 50, "total": 200, "pct": 25.0}
-        assert s["areas"]["eme"] == {"lines": 100, "all": 0.0, "linux": 0.0}
-        assert list(s["areas"])[0] == "eme"  # lowest first
+        # An area no build executes is listed apart, not ranked lowest.
+        assert s["never_run_areas"] == ["eme"]
+        assert list(s["areas"]) == ["(top-level)"]
         assert [f["path"] for f in s["low_coverage"]] == ["dom/media/eme/B.cpp"]
         assert s["low_coverage_count"] == 1
 
 
 
+_VARIANTS_YML = """
+---
+no-fission:
+    description: "{name} without fission enabled"
+    suffix: "nofis"
+    mozinfo: "fission"
+media-engine-compatible:
+    suffix: "wmfme"
+    mozinfo: "wmfme"
+    merge:
+        mozharness:
+            extra-options:
+                - "--setpref=media.wmf.media-engine.enabled=2"
+        env:
+            MOZHARNESS_TEST_TAG:
+                - "media-engine-compatible"
+media-gpu:
+    suffix: "mda-gpu"
+    mozinfo: "mda_gpu"
+    merge:
+        env:
+            MOZHARNESS_TEST_TAG:
+                - "media-gpu"
+wr-dc0:  # comment on the header
+    suffix: "wr-dc0"
+eme-signed:
+    suffix: "emesigned"
+"""
+
+_LABELS = [
+    "test-linux2404-64-qr/debug-mochitest-media-nofis-1",
+    "test-linux2404-64-qr/opt-mochitest-media-nofis",
+    "test-linux2404-64-qr/debug-reftest-1",
+    "test-linux2404-64-qr/debug-web-platform-tests-3",
+    "test-linux2404-64-asan-qr/opt-mochitest-media",
+    "test-windows11-64-24h2/debug-mochitest-media-2",
+    "test-windows11-64-24h2/opt-mochitest-media-wmfme",
+    "test-windows11-64-24h2/opt-mochitest-media-mda-gpu",
+    "test-windows11-64-24h2/debug-reftest-wr-dc0-1",
+    "test-windows11-64-24h2/debug-reftest-1",
+    "test-windows11-64-24h2/opt-reftest-1",
+    "test-windows11-32-24h2/opt-mochitest-media",
+    "test-windows11-64-24h2/opt-web-platform-tests-eme-emesigned",
+    "test-macosx1500-aarch64/debug-mochitest-media",
+    "test-macosx1500-aarch64/debug-crashtest",
+    "test-android-em-14-x86_64-qr/debug-geckoview-mochitest-media-1",
+    "test-android-em-14-x86_64-qr/debug-geckoview-reftest-1",
+    "test-android-em-14-x86_64-qr/debug-geckoview-crashtest-1",
+    "test-android-em-14-x86_64-qr/debug-geckoview-web-platform-tests-1",
+    "test-windows11-64-24h2/opt-unknown-suite",
+    "test-windows11-64-24h2/opt-mochitest-media-nosuchvariant",
+]
+
+
+@pytest.fixture(scope="module")
+def variants():
+    return parse_variants_yml(_VARIANTS_YML)
+
+
+@pytest.fixture(scope="module")
+def configs(variants):
+    return configs_from_tasks(_LABELS, variants)
+
+
+def _cfgs(configs, platform, suite, tags=frozenset()):
+    return run_configs(configs, platform, {suite}, tags)
+
+
 class TestCIConfigs:
-    def test_wayland_runs_on_2204(self):
-        envs = [c["env"] for c in run_configs("linux", "mochitest")]
-        assert {(e["os_version"], e["display"]) for e in envs} == {
-            ("24.04", "x11"), ("22.04", "wayland")}
+    def test_variants_yml(self, variants):
+        assert variants["nofis"]["mozinfo"] == "fission"
+        assert variants["wmfme"]["tags"] == ["media-engine-compatible"]
+        assert variants["mda-gpu"] == {"name": "media-gpu", "mozinfo": "mda_gpu",
+                                       "tags": ["media-gpu"]}
+        assert "wr-dc0" in variants  # a header with a trailing comment
 
-    def test_windows_32_bit_is_modeled(self):
-        assert any(c["env"]["bits"] == 32 for c in run_configs("win", "mochitest"))
+    def test_task_label(self, variants):
+        assert parse_task_label("test-windows11-64-24h2/opt-mochitest-media-wmfme",
+                                variants) == {"platform_key": "windows11-64-24h2",
+                                              "build": "opt", "suite": "mochitest-media",
+                                              "variants": ["wmfme"]}
+        assert parse_task_label("test-android-em-14-x86_64-qr/debug-geckoview-reftest-1",
+                                variants)["suite"] == "reftest"
+        assert parse_task_label("test-x/opt-mochitest-media-nosuchvariant", variants) is None
+        assert parse_task_label("build-linux64/opt", variants) is None
 
-    def test_android_runs_no_browser_chrome(self):
-        assert run_configs("android", "browser") == []
+    def test_platform_env(self):
+        assert platform_env("linux2204-64-wayland-shippable")[2]["display"] == "wayland"
+        assert platform_env("windows11-32-24h2")[2]["bits"] == 32
+        assert platform_env("macosx1500-aarch64")[2]["os_version"] == "15.30"
+        assert platform_env("android-em-14-x86_64-qr")[2]["fission"] is False
+        assert platform_env("linux2404-64-asan-qr") is None
 
-    def test_android_hardware_runs_mochitest_media(self):
-        assert any(c["name"].startswith("android-hw") for c in run_configs("android", "mochitest"))
+    def test_sanitizer_and_unknown_labels_are_dropped(self, configs):
+        assert not any("asan" in c["name"] for c in configs)
+        assert {c["suite"] for c in configs} >= {"mochitest-media", "reftest"}
 
-    def test_variants_are_separate_runs(self):
-        variants = {c["variant"] for c in run_configs("win", "mochitest")}
-        assert {None, "wmfme", "mda_gpu"} <= variants
-        assert "emesigned+vmpSigned" in {c["variant"] for c in run_configs("win", "wpt")}
+    def test_nofis_turns_fission_off(self, configs):
+        (c,) = [c for c in _cfgs(configs, "linux", "mochitest-media") if c["build"] == "debug"]
+        assert c["variant"] == "nofis" and c["env"]["fission"] is False
 
-    def test_reftests_on_windows_run_on_24h2(self):
-        assert {c["env"]["os_version"] for c in run_configs("win", "reftest")
-                if c["env"]["bits"] == 64} == {"11.26100"}
+    def test_tag_restricted_variant_runs_only_tagged_tests(self, configs):
+        plain = {c["variant"] for c in _cfgs(configs, "win", "mochitest-media")}
+        tagged = {c["variant"] for c in _cfgs(configs, "win", "mochitest-media",
+                                               frozenset({"media-engine-compatible"}))}
+        assert "wmfme" not in plain and "mda-gpu" not in plain
+        assert "wmfme" in tagged
+
+    def test_eme_signed_sets_run_info(self, configs):
+        (c,) = _cfgs(configs, "win", "web-platform-tests-eme")
+        assert c["env"]["vmpSigned"] is True
+
+    def test_suites_per_kind(self):
+        assert harness_suites("mochitest", "media") == {"mochitest-media"}
+        assert harness_suites("mochitest") == {"mochitest-plain"}
+        assert harness_suites("browser", "media-bc") == {"mochitest-browser-media"}
+        assert harness_suites("wpt", wpt_dir="encrypted-media") == {"web-platform-tests-eme"}
 
 
 class TestClassify:
@@ -263,36 +369,57 @@ class TestClassify:
         assert classify([(None, "na"), ("x", "na")]) == "not_applicable"
         assert classify([(None, "na"), (None, "skip")]) == "disabled"
 
-    def test_run_if_variant_test_runs_in_its_variant(self):
-        # test_eme_mfcdm_*: run-if = wmfme. The eval found these read as disabled.
-        assert platform_state([], ["wmfme"], "win", "mochitest") == "variant_only"
-        assert platform_state([], ["wmfme"], "linux", "mochitest") == "not_applicable"
+    def test_run_if_variant_test_runs_in_its_variant(self, configs):
+        # test_eme_mfcdm_*: run-if = wmfme. The first eval found these read as disabled.
+        tags = frozenset({"media-engine-compatible"})
+        assert platform_state([], ["wmfme"], _cfgs(configs, "win", "mochitest-media", tags)) \
+            == "variant_only"
+        assert platform_state([], ["wmfme"], _cfgs(configs, "mac", "mochitest-media", tags)) \
+            == "not_applicable"
 
-    def test_skip_without_mda_gpu_runs_on_hardware(self):
-        assert platform_state(["!mda_gpu"], [], "win", "mochitest") == "variant_only"
+    def test_skip_without_mda_gpu_runs_on_hardware(self, configs):
+        cfgs = _cfgs(configs, "win", "mochitest-media", frozenset({"media-gpu"}))
+        assert platform_state(["!mda_gpu"], [], cfgs) == "variant_only"
 
-    def test_platform_scoped_test_is_not_applicable_elsewhere(self):
-        assert platform_state([], ["os == 'android'"], "mac", "mochitest") == "not_applicable"
-        assert platform_state([], ["os == 'android'"], "android", "mochitest") == "running"
+    def test_linux_media_mochitests_run_only_in_nofis(self, configs):
+        # CI has no default-configuration mochitest-media task on Linux.
+        assert platform_state([], [], _cfgs(configs, "linux", "mochitest-media")) \
+            == "variant_only"
 
-    def test_skip_on_wayland_2204_is_partial(self):
-        cond = "os == 'linux' && os_version == '22.04' && display == 'wayland'"
-        assert platform_state([cond], [], "linux", "mochitest") == "partial"
+    def test_platform_scoped_test_is_not_applicable_elsewhere(self, configs):
+        assert platform_state([], ["os == 'android'"],
+                              _cfgs(configs, "mac", "mochitest-media")) == "not_applicable"
+        assert platform_state([], ["os == 'android'"],
+                              _cfgs(configs, "android", "mochitest-media")) == "running"
 
-    def test_webrtc_builds(self):
+    def test_skip_on_32_bit_is_partial(self, configs):
+        assert platform_state(["os == 'win' && bits == 32"], [],
+                              _cfgs(configs, "win", "mochitest-media")) == "partial"
+
+    def test_webrtc_builds(self, configs):
         # 59 dom/media tests carry skip-if = !webrtc; Firefox builds have it.
-        assert platform_state(["!webrtc"], [], "linux", "mochitest") == "running"
+        assert platform_state(["!webrtc"], [], _cfgs(configs, "mac", "mochitest-media")) \
+            == "running"
 
-    def test_disabled(self):
-        assert platform_state(["os == 'android'"], [], "android", "mochitest") == "disabled"
+    def test_disabled(self, configs):
+        assert platform_state(["os == 'android'"], [],
+                              _cfgs(configs, "android", "mochitest-media")) == "disabled"
 
-    def test_unparseable_is_unknown(self):
-        assert platform_state(["os =="], [], "linux", "mochitest") == "unknown"
+    def test_not_scheduled(self, configs):
+        assert platform_state([], [], _cfgs(configs, "android", "mochitest-browser-media")) \
+            == "not_scheduled"
 
-    def test_reftest_sandbox_names(self):
-        assert platform_state(["Android"], [], "android", "reftest") == "disabled"
-        assert platform_state(["cocoaWidget"], [], "mac", "crashtest") == "disabled"
-        assert platform_state(["winWidget&&!is64Bit"], [], "win", "reftest") == "partial"
+    def test_unparseable_is_unknown(self, configs):
+        assert platform_state(["os =="], [], _cfgs(configs, "mac", "mochitest-media")) \
+            == "unknown"
+
+    def test_reftest_sandbox_names(self, configs):
+        assert platform_state(["Android"], [], _cfgs(configs, "android", "reftest"),
+                              reftest=True) == "disabled"
+        assert platform_state(["cocoaWidget"], [], _cfgs(configs, "mac", "crashtest"),
+                              reftest=True) == "disabled"
+        assert platform_state(["winWidget&&isDebugBuild"], [],
+                              _cfgs(configs, "win", "reftest"), reftest=True) == "partial"
 
     def test_share_excludes_scoped_away_and_unscheduled(self):
         counts = {"running": 8, "partial": 1, "variant_only": 1, "disabled": 2,
@@ -306,17 +433,20 @@ def _artifact_entry(test, manifest="dom/media/test/mochitest.toml", **conds):
 
 
 class TestSummarizeManifestTests:
-    def test_counts_and_lists(self):
+    def test_counts_and_lists(self, configs):
         tests = [
             _artifact_entry("dom/media/test/test_a.html", **{"skip-if": "os == 'android'"}),
             _artifact_entry("dom/media/test/test_b.html"),
             _artifact_entry("dom/media/test/test_c.html", **{"skip-if": "true"}),
             _artifact_entry("dom/media/test/test_w.html", **{"run-if": "wmfme"}),
+            _artifact_entry("dom/media/tests/crypto/t.html"),
             _artifact_entry("dom/media/webrtc/t.html"),
             _artifact_entry("dom/media/test/perf.js", manifest="dom/media/test/perftest.toml"),
             _artifact_entry("dom/media/test/b.js", manifest="dom/media/test/browser.toml"),
         ]
-        s = summarize_manifest_tests(tests)
+        metas = {"dom/media/test/mochitest.toml": manifest_meta(
+            '[DEFAULT]\nsubsuite = "media"\n\n["test_w.html"]\ntags = "media-engine-compatible"\n')}
+        s = summarize_manifest_tests(tests, configs, metas)
         assert s["total"] == 5
         android = s["by_platform"]["android"]
         assert android["disabled"] == 2
@@ -328,13 +458,21 @@ class TestSummarizeManifestTests:
         assert listed["dom/media/test/test_c.html"]["linux"] == "disabled"
         assert "dom/media/test/test_b.html" not in listed
 
-    def test_reports_os_versions_no_config_models(self):
+    def test_reports_os_versions_no_config_models(self, configs):
         s = summarize_manifest_tests([_artifact_entry(
-            "dom/media/test/a.html", **{"skip-if": "os == 'mac' && os_version == '14.70'"})])
+            "dom/media/test/a.html", **{"skip-if": "os == 'mac' && os_version == '14.70'"})],
+            configs, {})
         assert s["unknown_os_versions"] == ["14.70"]
 
-    def test_unknown_identifiers(self):
-        assert unknown_identifiers(["swgl && os == 'win'", "foo"], known_identifiers()) == {"foo"}
+    def test_unknown_identifiers(self, configs):
+        assert unknown_identifiers(["swgl && os == 'win'", "foo"],
+                                   known_identifiers(configs)) == {"foo"}
+
+    def test_manifest_meta(self):
+        meta = manifest_meta('[DEFAULT]\nsubsuite = "media"\ntags = "a b"\n'
+                             '["x.html"]\ntags = "media-gpu"  # why\n')
+        assert meta == {"subsuite": "media", "tags": {"DEFAULT": {"a", "b"},
+                                                      "x.html": {"media-gpu"}}}
 
 
 class TestReftests:
@@ -343,7 +481,7 @@ class TestReftests:
         assert reftest_includes(text, "dom/media/test/reftest/reftest.list") == [
             "dom/media/test/sub/reftest.list"]
 
-    def test_include_skip_applies_to_child(self):
+    def test_include_skip_applies_to_child(self, configs):
         texts = {
             "dom/media/test/reftest/reftest.list":
                 "skip-if(Android) include color_quads/reftest.list\n"
@@ -358,9 +496,10 @@ class TestReftests:
         assert tests["dom/media/test/reftest/a.html"]["kind"] == "reftest"
         assert tests["dom/media/test/reftest/color_quads/b.webm"]["bugs"] == ["1234567"]
         assert tests["dom/media/test/crashtests/d.html"]["skip_if"] == ["true"]
-        s = summarize_reftests(list(tests.values()))
+        s = summarize_reftests(list(tests.values()), configs)
         assert s["by_platform"]["android"]["disabled"] == 2
-        assert s["by_platform"]["win"]["disabled"] == 2
+        assert s["by_platform"]["win"]["disabled"] == 1
+        assert s["by_platform"]["mac"]["disabled"] == 1  # mac runs crashtests only here
         assert s["by_kind"]["crashtest"]["tests"] == 2
 
 
@@ -390,8 +529,16 @@ _WPT_FILES = {
 
 
 class TestWptMetadata:
+    @pytest.fixture(autouse=True)
+    def _configs(self, variants):
+        labels = [f"test-{p}/{b}-{s}" for p in (
+            "linux2404-64", "windows11-64-24h2", "macosx1500-aarch64", "android-em-14-x86_64-qr")
+            for b in ("opt", "debug") for s in ("web-platform-tests", "web-platform-tests-eme")]
+        labels.append("test-macosx1500-aarch64/opt-web-platform-tests-eme-emesigned")
+        self.configs = configs_from_tasks(labels, variants)
+
     def _s(self):
-        return summarize_wpt_metadata(_WPT_SUMMARY, _WPT_FILES)
+        return summarize_wpt_metadata(_WPT_SUMMARY, _WPT_FILES, self.configs)
 
     def test_counts(self):
         ms = self._s()["media-source"]
@@ -531,3 +678,84 @@ class TestBuildView:
     def test_source_ages(self):
         assert source_ages({"a": {"date": "2026-11-01"}}, "2026-12-04T00:00:00Z") == {
             "ages": {"a": 33}, "stale": ["a"]}
+
+
+class TestEval2Fixes:
+    """Findings of the second independent eval, each pinned by a test."""
+
+    def test_fuzzy_annotation_does_not_hide_the_test(self):
+        # `fuzzy(0-1,0-10)` used to leave "fuzzy(0-1," as the test type, so
+        # the line was dropped and the test was not counted.
+        rows = parse_reftest_lists({"dom/media/test/reftest/reftest.list":
+                                    "fuzzy(0-1,0-10) fuzzy-if(winWidget,0-2,0-5) "
+                                    "skip-if(Android) == a.webm a.png\n"})
+        assert [(r["test"], r["skip_if"]) for r in rows] == [
+            ("dom/media/test/reftest/a.webm", ["Android"])]
+
+    def test_negated_skip_if_is_scoping(self):
+        assert split_scoping(["!winWidget", "Android", "!cocoaWidget||!isDebugBuild"]) == (
+            ["Android"], ["winWidget", "cocoaWidget && isDebugBuild"])
+
+    def test_scoped_reftest_is_not_a_loss_elsewhere(self, configs):
+        rows = parse_reftest_lists({"dom/media/test/reftest/reftest.list":
+                                    "skip-if(!winWidget) == w.webm w.png\n"})
+        s = summarize_reftests(rows, configs)
+        assert s["by_platform"]["mac"]["disabled"] == 0
+        assert s["by_platform"]["android"]["not_applicable"] == 1
+
+    def test_multi_annotation_reftest_line_is_ambiguous(self):
+        anns = skip_annotations("fuzzy-if(Android,0-1,0-2) skip-if(winWidget) == a b "
+                                "# bug 1234567\nskip-if(Android) == c d # bug 7654321\n",
+                                "dom/media/test/reftest/reftest.list")
+        assert [a["ambiguous"] for a in anns if a["key"] == "skip-if"] == [True, False]
+
+    def test_weak_reasons(self):
+        fixed = {"summary": "Crash in Foo"}
+        assert weak_reason({"ambiguous": False}, fixed) is None
+        assert "several annotations" in weak_reason({"ambiguous": True}, fixed)
+        assert "disabling" in weak_reason({}, {"summary": "Add tests for HEVC"})
+
+    def test_skip_with_one_open_bug_is_not_a_lead(self):
+        bug = lambda i, st: {"id": i, "status": st, "resolution": "FIXED" if st != "NEW" else "",
+                             "summary": "Crash in Foo", "creation_time": "2020-01-01T00:00:00Z",
+                             "last_change_time": "2021-01-01T00:00:00Z"}
+        anns = [{"file": "m.toml", "line": 1, "section": "t", "key": "skip-if",
+                 "cond": "true", "bugs": ["1111111", "2222222"], "ambiguous": False}]
+        bugs = {"1111111": bug(1111111, "RESOLVED"), "2222222": bug(2222222, "NEW")}
+        assert stale_skips(anns, bugs, NOW)["candidates"] == []
+
+    @pytest.mark.parametrize("summary,kind", [
+        ("Intermittent dom/media/test/test_seek.html | Test timed out", "test"),
+        ("Intermittent Assertion failure: mState == X, at MediaDecoder.cpp", "crash"),
+        ("Intermittent ... SUMMARY: AddressSanitizer: heap-use-after-free", "crash"),
+        ("Intermittent application crashed [@ mozilla::MediaFormatReader]", "crash"),
+    ])
+    def test_intermittent_kind(self, summary, kind):
+        assert intermittent_kind(summary) == kind
+
+    def test_dom_media_tests_is_webrtc_scope(self):
+        assert not in_playback_scope("dom/media/tests/crypto/test_x.html")
+
+    def test_condition_free_variant_only_is_not_listed(self, configs):
+        s = summarize_manifest_tests(
+            [_artifact_entry("dom/media/test/test_b.html")], configs,
+            {"dom/media/test/mochitest.toml": {"subsuite": "media", "tags": {}}})
+        assert s["by_platform"]["linux"]["variant_only"] == 1
+        assert s["listed"] == []
+
+    def test_media_runs(self, configs):
+        runs = media_runs(configs)
+        linux = [(e["suite"], e["variant"], e["builds"]) for e in runs["linux"]]
+        assert ("mochitest-media", "nofis", ["debug", "opt"]) in linux
+        assert not any(s == "mochitest-media" and v is None for s, v, _ in linux)
+        assert any(e["variant"] == "mda-gpu" for e in runs["win"])
+
+    def test_disabled_blocks(self):
+        t = lambda n, p: {"test": n, "manifest": "m.toml", "kind": "mochitest",
+                          "skip_if": ["os == 'android'"], "bugs": [str(n)],
+                          "states": {"android": p, "linux": "running"}}
+        listed = [t(1, "disabled"), t(2, "disabled"), t(3, "disabled"), t(4, "running")]
+        assert disabled_blocks(listed) == [{
+            "manifest": "m.toml", "kind": "mochitest", "skip_if": ["os == 'android'"],
+            "platforms": ["android"], "bugs": ["1", "2", "3"], "tests": 3}]
+        assert disabled_blocks(listed[:2]) == []
