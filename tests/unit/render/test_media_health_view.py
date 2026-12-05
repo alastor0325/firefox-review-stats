@@ -12,6 +12,8 @@ keyboard navigation correct for free.
 """
 
 import json
+
+import pytest
 import re
 
 from reviewstats.render import render_html
@@ -166,9 +168,10 @@ class TestCSSMatrix:
             _render(_ROADMAP),
         ), ".health-only must be hidden outside the health view"
 
-    def test_roadmap_panel_hidden_when_metrics_selected(self):
+    @pytest.mark.parametrize("panel", ["roadmap", "metrics", "tests"])
+    def test_each_panel_hidden_unless_selected(self, panel):
         assert re.search(
-            r'body\[data-health="metrics"\][^{]*\.roadmap-only'
+            rf'body:not\(\[data-health="{panel}"\]\)\s*\.{panel}-only'
             r'[^{]*\{[^}]*display:\s*none',
             _render(_ROADMAP),
         )
@@ -1032,7 +1035,7 @@ class TestMetricsComesBeforeRoadmap:
         import re
         html = self._html()
         buttons = re.findall(r'<button data-health="(\w+)"', html)
-        assert buttons[:2] == ["metrics", "roadmap"], buttons
+        assert buttons == ["metrics", "tests", "roadmap"], buttons
 
     def test_metrics_is_the_button_marked_active(self):
         import re
@@ -2173,3 +2176,30 @@ class TestTheCardLinkIsVisibleWithoutExpanding:
         assert "classList.add('is-copied')" in body
         assert "textContent" not in body
         assert ".pm-row-link.is-copied::after" in html
+
+
+class TestTestsSubview:
+    """The Tests subview: gated on its own payload like the other views."""
+
+    _TH = {"fetched_at": "2026-12-04T00:00:00Z", "scorecard": [], "manifest": {}}
+
+    def test_payload_null_without_data(self):
+        assert "const TESTHEALTH = null;" in _render(_ROADMAP)
+
+    def test_payload_injected(self):
+        html = render_html(_MINIMAL_DATA, roadmap_data=_ROADMAP,
+                           testhealth_data=self._TH)
+        m = re.search(r"const TESTHEALTH = (\{.*?\});\n", html, re.DOTALL)
+        assert m and json.loads(m.group(1))["fetched_at"] == "2026-12-04T00:00:00Z"
+
+    def test_toggle_removed_when_no_payload(self):
+        html = _render(_ROADMAP)
+        assert re.search(
+            r"if \(!TESTHEALTH\) \{\s*document\.querySelectorAll\("
+            r"'\.toggle-bar button\[data-health=\"tests\"\]'\)", html)
+
+    def test_panel_markup_present(self):
+        html = _render(_ROADMAP)
+        for el in ("th-score", "th-heat", "th-stale", "th-flaky",
+                   "th-interop", "th-gap"):
+            assert f'id="{el}"' in html

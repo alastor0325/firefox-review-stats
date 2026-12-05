@@ -42,6 +42,7 @@ from reviewstats.parse import (
 from reviewstats.recent_changes import deep_feature_bucket
 from reviewstats.render import render_html
 from reviewstats.perfmetrics import build_metrics_view
+from reviewstats.testhealth import build_testhealth_view
 from reviewstats.roadmap import AUDIENCES, build_roadmap_view
 from reviewstats.report import RECENT_CHANGES_WINDOWS, build_report
 from reviewstats.summarize import (
@@ -404,10 +405,22 @@ def _generate_for_team(
             for w in caps.get("warnings") or []:
                 print(f"[{team.slug}] Media caps WARNING: {w}")
 
+    # Per-platform test health, refreshed by fetch_test_health.py for the
+    # same reason as the metrics: a slow artifact must not fail this build.
+    testhealth_path = team_dir / "data_testhealth.json"
+    testhealth_data = None
+    if roadmap_data and testhealth_path.exists():
+        testhealth_data = build_testhealth_view(
+            json.loads(testhealth_path.read_text(encoding="utf-8")))
+        if testhealth_data:
+            print(f"[{team.slug}] Test health: " + ", ".join(
+                f"{s['label']} {s['running_pct']}%"
+                for s in testhealth_data["scorecard"]) + " of tests run")
+
     html_path = team_dir / "index.html"
     html_path.write_text(
         render_html(report, phab_data=phab_data, roadmap_data=roadmap_data,
-                    metrics_data=metrics_data,
+                    metrics_data=metrics_data, testhealth_data=testhealth_data,
                     libwebrtc_data=_read_libwebrtc_view(team_dir)),
         encoding="utf-8",
     )

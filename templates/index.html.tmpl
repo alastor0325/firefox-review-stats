@@ -1237,9 +1237,53 @@
   body:not([data-view="libwebrtc"]) .libwebrtc-only
     { display: none !important; }
 
-  /* Media Health's own axis: data-health ∈ {roadmap, metrics}. */
-  body[data-health="metrics"] .roadmap-only,
-  body[data-health="roadmap"]     .metrics-only
+  /* ---- Media Health / Tests ------------------------------------------- */
+  .th-score {
+    display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 14px; margin: 6px 0 22px;
+  }
+  .th-tile {
+    background: var(--card); border: 1px solid var(--rule);
+    border-radius: 6px; padding: 12px 14px;
+  }
+  .th-tile.worst { border-color: var(--pm-behind); }
+  .th-tile-h {
+    font-family: var(--mono); font-size: 10px; text-transform: uppercase;
+    letter-spacing: 0.09em; color: var(--ink-soft);
+  }
+  .th-tile-v {
+    font-family: var(--serif); font-size: 30px; line-height: 1.1;
+    font-variation-settings: "opsz" 72, "wght" 500, "SOFT" 20;
+    font-variant-numeric: tabular-nums; margin: 4px 0 6px;
+  }
+  .th-track { height: 6px; background: var(--rule-soft); border-radius: 3px; }
+  .th-fill { height: 6px; background: var(--ink-soft); border-radius: 3px; }
+  .th-tile-n { font-size: 11.5px; color: var(--ink-soft); margin-top: 8px; line-height: 1.45; }
+  .th-tile-n b { color: var(--ink); font-variant-numeric: tabular-nums; }
+  table.th-heat { table-layout: auto; }
+  table.th-heat td.num { min-width: 70px; }
+  table.th-heat td.th-zero, table.th-heat td.th-na { color: var(--muted); }
+  table.th-heat tr.th-group td { font-family: var(--mono); font-size: 9.5px;
+    text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted);
+    border-bottom: 1px solid var(--rule); padding-top: 14px; }
+  .th-stats { display: flex; gap: 26px; flex-wrap: wrap; margin: 4px 0 14px; }
+  .th-stat-v { font-family: var(--serif); font-size: 22px; line-height: 1;
+    font-variant-numeric: tabular-nums; }
+  .th-stat-l { font-family: var(--mono); font-size: 9px; text-transform: uppercase;
+    letter-spacing: 0.09em; color: var(--ink-soft); margin-top: 4px; max-width: 150px; }
+  .th-bars { display: grid; grid-template-columns: 90px minmax(0, 1fr) 60px;
+    gap: 6px 10px; align-items: center; margin: 6px 0 16px; max-width: 640px; }
+  .th-bar { height: 12px; background: var(--pm-them); border-radius: 0 4px 4px 0; }
+  .th-bars .num { font-family: var(--mono); font-size: 11px; text-align: right;
+    font-variant-numeric: tabular-nums; }
+  table.th-list { table-layout: auto; }
+  table.th-list td { overflow-wrap: anywhere; }
+  td.th-low b { color: var(--red-deep); }
+
+  /* Media Health's own axis: data-health ∈ {metrics, tests, roadmap}. */
+  body:not([data-health="roadmap"]) .roadmap-only,
+  body:not([data-health="metrics"]) .metrics-only,
+  body:not([data-health="tests"])   .tests-only
     { display: none !important; }
 
   /* Period axis: `.total-only` covers the 1m / 3m / 6m (data-period=total)
@@ -1410,6 +1454,7 @@ __GH_CORNER__
     <div class="toggle-sep toggle-sep-health" aria-hidden="true"></div>
     <div class="toggle-group toggle-group-health" role="tablist" aria-label="Media Health section">
       <button data-health="metrics" class="active" type="button">Metrics</button>
+      <button data-health="tests" type="button">Tests</button>
       <button data-health="roadmap" type="button">Roadmap</button>
     </div>
   </nav>
@@ -1746,6 +1791,22 @@ __GH_CORNER__
   <section id="pm-caps"></section>
 </div>
 
+<!-- Per-platform test health. Removes its own toggle when no payload. -->
+<div class="health-only tests-only">
+  <section>
+    <h2>Tests that run, per platform <span class="info" data-tip="Share of playback tests (mochitest, browser-chrome, chrome, xpcshell manifests under dom/media, plus the media WPT directories) that run in at least one CI configuration of the platform. A test skipped in every configuration (OS version × arch × debug/opt) is disabled; skipped in some is partial and still counts as running. Suites CI never schedules on a platform are left out of its total."></span></h2>
+    <div id="th-lede"></div>
+    <div class="th-score" id="th-score"></div>
+    <h3>Disabled tests by suite <span class="info" data-tip="Each cell is the number of tests disabled on that platform, shaded by its share of the row. n/a: CI does not schedule the suite there."></span></h3>
+    <div class="table-wrap"><table class="th-heat" id="th-heat"></table></div>
+  </section>
+  <section id="th-stale"></section>
+  <section id="th-flaky"></section>
+  <section id="th-interop"></section>
+  <section id="th-gap"></section>
+  <p class="footer-note" id="th-sources"></p>
+</div>
+
 </main>
 
 <button type="button" id="back-to-top" aria-label="Back to top" title="Back to top">↑</button>
@@ -1762,6 +1823,8 @@ const DISABLED_VIEWS = __DISABLED_VIEWS_JSON__;
 // one payload: Roadmap renders `items`, Performance renders `metrics`.
 const ROADMAP = __ROADMAP_DATA_JSON__;
 const METRICS = __METRICS_DATA_JSON__;
+// Playback only; null elsewhere, which removes the Tests toggle.
+const TESTHEALTH = __TESTHEALTH_DATA_JSON__;
 // WebRTC page only; null elsewhere, which removes the libwebrtc tab.
 const LIBWEBRTC = __LIBWEBRTC_DATA_JSON__;
 
@@ -3751,6 +3814,168 @@ function renderMetrics() {
 
 }
 renderMetrics();
+
+// ---- Media Health / Tests -------------------------------------------------
+if (!TESTHEALTH) {
+  document.querySelectorAll('.toggle-bar button[data-health="tests"]')
+    .forEach(b => { b.style.display = 'none'; });
+}
+
+function renderTestHealth() {
+  if (!TESTHEALTH) return;
+  const T = TESTHEALTH;
+  const esc = s => escHtml(s == null ? '' : String(s));
+  const escA = s => escAttr(s == null ? '' : String(s));
+  const PLATS = T.scorecard.map(s => s.platform);
+  const LABEL = Object.fromEntries(T.scorecard.map(s => [s.platform, s.label]));
+  const fmt = n => n == null ? '—' : Number(n).toLocaleString('en-US');
+  const bug = id => `<a href="https://bugzilla.mozilla.org/show_bug.cgi?id=${encodeURIComponent(id)}" target="_blank" rel="noopener">bug ${esc(id)}</a>`;
+  const sfx = (path, line) => `<a href="https://searchfox.org/firefox-main/source/${escA(path)}${line ? '#' + line : ''}" target="_blank" rel="noopener">${esc(path.replace(/^testing\/web-platform\/meta\//, 'wpt meta: '))}${line ? ':' + line : ''}</a>`;
+  const years = d => d == null ? '—' : (d >= 365 ? (d / 365).toFixed(1) + ' y' : d + ' d');
+  const stat = (v, l) => `<div><div class="th-stat-v">${v}</div><div class="th-stat-l">${l}</div></div>`;
+
+  // Score tiles.
+  const best = T.scorecard.find(s => s.platform === T.best);
+  const worst = T.scorecard.find(s => s.platform === T.worst);
+  document.getElementById('th-lede').innerHTML =
+    `<p class="footer-note">${esc(best.label)} runs the most of the playback suite (<b>${best.running_pct}%</b>); `
+    + `${esc(worst.label)} runs the least (<b>${worst.running_pct}%</b>, ${fmt(worst.disabled)} tests disabled). `
+    + `Counted from the daily test-info and WPT metadata artifacts, fetched ${esc((T.fetched_at || '').slice(0, 10))}.</p>`;
+  document.getElementById('th-score').innerHTML = T.scorecard.map(s => {
+    const extra = [];
+    if (s.manifest_partial) extra.push(`<b>${s.manifest_partial}</b> partly skipped`);
+    if (s.not_scheduled) extra.push(`<b>${s.not_scheduled}</b> not scheduled here`);
+    if (s.intermittent_failures != null) extra.push(`<b>${fmt(s.intermittent_failures)}</b> intermittent failures`);
+    extra.push(s.line_coverage == null ? 'no coverage build' : `<b>${s.line_coverage}%</b> line coverage`);
+    return `<div class="th-tile${s.platform === T.worst ? ' worst' : ''}">
+      <div class="th-tile-h">${esc(s.label)}</div>
+      <div class="th-tile-v">${s.running_pct}%</div>
+      <div class="th-track" role="img" aria-label="${s.running_pct}% of tests run"><div class="th-fill" style="width:${s.running_pct}%"></div></div>
+      <div class="th-tile-n"><b>${fmt(s.disabled)}</b> of ${fmt(s.total)} disabled:
+        ${fmt(s.manifest_disabled)} of ${fmt(s.manifest_total)} manifest tests,
+        ${fmt(s.wpt_disabled)} of ${fmt(s.wpt_total)} WPT.
+        <br>${fmt(s.wpt_intermittent)} WPT marked intermittent.${extra.length ? '<br>' + extra.join(' · ') : ''}</div>
+    </div>`;
+  }).join('');
+
+  // Disabled-by-suite heat table. Shade = share of the row's tests, one hue.
+  const cell = (n, total) => {
+    if (total == null) return '<td class="num th-na">n/a</td>';
+    if (!n) return '<td class="num th-zero">·</td>';
+    const share = 100 * n / total;
+    const a = Math.round(15 + Math.min(1, share / 50) * 70);
+    return `<td class="num" style="background:color-mix(in srgb, var(--pm-behind) ${a}%, transparent)" title="${n} of ${total} (${share.toFixed(1)}%)">${n} <small>${share < 1 ? '<1' : Math.round(share)}%</small></td>`;
+  };
+  const m = T.manifest;
+  const notSched = (suite, p) => ((T.not_scheduled || {})[p] || []).includes(suite);
+  let rows = `<thead><tr><th>Suite</th><th class="num">Tests</th>${PLATS.map(p => `<th class="num">${esc(LABEL[p])}</th>`).join('')}</tr></thead><tbody>`;
+  rows += `<tr class="th-group"><td colspan="${PLATS.length + 2}">Manifest tests (dom/media)</td></tr>`;
+  for (const [suite, n] of Object.entries(m.by_suite)) {
+    const d = m.suite_disabled[suite] || {};
+    rows += `<tr><td>${esc(suite)}</td><td class="num">${fmt(n)}</td>${PLATS.map(p => cell(d[p], notSched(suite, p) ? null : n)).join('')}</tr>`;
+  }
+  rows += `<tr class="th-group"><td colspan="${PLATS.length + 2}">Web platform tests</td></tr>`;
+  for (const [dir, w] of Object.entries(T.wpt || {})) {
+    rows += `<tr><td>${esc(dir.replace('html/semantics/embedded-content/', ''))}</td><td class="num">${fmt(w.tests)}</td>${PLATS.map(p => cell(w.by_platform[p].disabled, w.tests)).join('')}</tr>`;
+  }
+  document.getElementById('th-heat').innerHTML = rows + '</tbody>';
+
+  // Stale skips.
+  const st = T.stale;
+  if (st) {
+    const list = kind => (st.candidate_bugs || []).filter(g => g.kind === kind).map(g =>
+      `<tr><td>${bug(g.bug)}<br><small>${esc(g.summary)}</small></td>
+        <td>${g.skips.map(c => `${sfx(c.file, c.line)}${c.section && kind === 'manifest' ? ` <small>${esc(c.section)}</small>` : ''} <code>${esc(c.cond)}</code>`).join('<br>')}</td>
+        <td class="num">${g.skips.length}</td><td class="num">${years(g.closed_days)}</td></tr>`).join('');
+    const head = '<thead><tr><th>Cited bug (RESOLVED FIXED)</th><th>Skips citing it</th><th class="num">Skips</th><th class="num">Fixed ago</th></tr></thead>';
+    const k = st.candidates_by_kind || {};
+    const nb = kind => (st.candidate_bugs || []).filter(g => g.kind === kind).length;
+    document.getElementById('th-stale').innerHTML = `
+      <h2>Skips that may have outlived their reason <span class="info" data-tip="Every skip-if, fail-if, disabled and reftest-list condition in the in-scope manifests, plus every disabled entry in the media WPT metadata. A skip is a re-enable candidate when the bug it cites is RESOLVED FIXED. That is a lead, not proof: the fix can be partial, or the skip can cite the wrong bug."></span></h2>
+      <div class="th-stats">
+        ${stat(fmt(st.total), 'skip annotations')}
+        ${stat(fmt(st.no_bug), 'cite no bug')}
+        ${stat(fmt(st.cite_closed), 'cite a closed bug')}
+        ${stat(fmt(k.manifest), 'manifest re-enable candidates')}
+        ${stat(fmt(k.wpt), 'WPT re-enable candidates')}
+        ${stat(years(st.median_bug_age_days), 'median age of cited bug')}
+      </div>
+      <details class="sub-details" open><summary>Manifest skips citing a fixed bug (${fmt(k.manifest)} skips, ${nb('manifest')} bugs)</summary>
+        <div class="table-wrap"><table class="th-list">${head}<tbody>${list('manifest')}</tbody></table></div></details>
+      <details class="sub-details"><summary>WPT tests disabled for a fixed bug (${fmt(k.wpt)} tests, ${nb('wpt')} bugs)</summary>
+        <div class="table-wrap"><table class="th-list">${head}<tbody>${list('wpt')}</tbody></table></div></details>`;
+  }
+
+  // Intermittents.
+  const it = T.intermittents;
+  if (it) {
+    const max = Math.max(1, ...Object.values(it.by_platform));
+    const fam = {windows: 'Windows', linux: 'Linux', mac: 'macOS', android: 'Android'};
+    const bars = Object.entries(it.by_platform).sort((a, b) => b[1] - a[1]).map(([f, n]) =>
+      `<div>${esc(fam[f] || f)}</div><div title="${n} failures"><div class="th-bar" style="width:${100 * n / max}%"></div></div><div class="num">${fmt(n)}</div>`).join('');
+    const bugRows = arr => arr.map(b => `<tr><td>${bug(b.id)}<br><small>${esc(b.component)}</small></td><td>${esc(b.summary)}</td><td class="num">${fmt(b.failures)}</td><td class="num">${years(b.age_days)}</td></tr>`).join('');
+    const bh = '<thead><tr><th>Bug</th><th>Summary</th><th class="num">Failures</th><th class="num">Open for</th></tr></thead>';
+    document.getElementById('th-flaky').innerHTML = `
+      <h2>Intermittent failures, ${esc(it.window[0])} to ${esc(it.window[1])} <span class="info" data-tip="Open intermittent-failure bugs in the media Bugzilla components, with the failures sheriffs classified against them on trunk (Treeherder). Only classified failures count, and a media test whose bug is filed in another component is missed. The platform split covers the ${it.platform_sample} bugs with the most failures and is not normalized by how many jobs run per platform."></span></h2>
+      <div class="th-stats">
+        ${stat(fmt(it.open), 'open intermittent bugs')}
+        ${stat(fmt(it.firing), 'fired in the window')}
+        ${stat(fmt(it.failures), 'classified failures')}
+        ${stat(fmt(it.old_firing.length), 'open over a year and still firing')}
+        ${stat(fmt(it.over_stockwell.length), 'over the Stockwell disable bar (150 / 21 days)')}
+      </div>
+      <h3>Failures by platform (top ${it.platform_sample} bugs)</h3>
+      <div class="th-bars">${bars}</div>
+      ${it.over_stockwell.length ? `<h3>Over the Stockwell disable bar</h3><div class="table-wrap"><table class="th-list">${bh}<tbody>${bugRows(it.over_stockwell)}</tbody></table></div>` : ''}
+      <details class="sub-details"><summary>Open over a year and still firing (${it.old_firing.length})</summary>
+        <div class="table-wrap"><table class="th-list">${bh}<tbody>${bugRows(it.old_firing)}</tbody></table></div></details>`;
+  }
+
+  // Cross-browser WPT.
+  const io = T.interop;
+  if (io) {
+    const B = ['firefox', 'chrome', 'safari'];
+    const runs = io.runs || {};
+    const rowsI = Object.entries(io.dirs).map(([d, r]) => {
+      const vals = B.map(b => r[b]).filter(v => v != null);
+      const low = vals.length === 3 && r.firefox === Math.min(...vals);
+      return `<tr><td>${esc(d.replace('html/semantics/embedded-content/', ''))}</td><td class="num">${fmt(r.tests)}</td>
+        ${B.map(b => `<td class="num${b === 'firefox' && low ? ' th-low' : ''}">${r[b] == null ? '—' : (b === 'firefox' && low ? '<b>' + r[b] + '%</b>' : r[b] + '%')}</td>`).join('')}
+        <td class="num">${r.firefox_only ? `<a href="https://wpt.fyi/results/${escA(d)}?label=experimental&label=master&aligned" target="_blank" rel="noopener">${r.firefox_only}</a>` : '·'}</td></tr>`;
+    }).join('');
+    document.getElementById('th-interop').innerHTML = `
+      <h2>Media WPT across browsers <span class="info" data-tip="Subtest pass rate on wpt.fyi's latest aligned experimental runs, over tests all three browsers ran. Firefox-only: tests that fully pass in Chrome and Safari but not in Firefox. wpt.fyi runs Firefox and Chrome on Linux and Safari on macOS, so this is not per platform."></span></h2>
+      <p class="footer-note">${B.filter(b => runs[b]).map(b => `${esc(b[0].toUpperCase() + b.slice(1))} ${esc(runs[b].version)} (${esc(runs[b].os)}, ${esc(runs[b].date)})`).join(' · ')}. Firefox in red where it is the lowest of the three.</p>
+      <div class="table-wrap"><table class="th-list"><thead><tr><th>Directory</th><th class="num">Tests</th><th class="num">Firefox</th><th class="num">Chrome</th><th class="num">Safari</th><th class="num">Firefox-only failures</th></tr></thead><tbody>${rowsI}</tbody></table></div>`;
+  }
+
+  // Line coverage.
+  const cv = T.coverage;
+  if (cv) {
+    const CP = ['all', 'linux', 'win', 'android'];
+    const CL = {all: 'All', linux: 'Linux', win: 'Windows', android: 'Android'};
+    const pc = v => v == null ? '<td class="num th-na">—</td>'
+      : `<td class="num" style="background:color-mix(in srgb, var(--pm-behind) ${Math.round(Math.max(0, 70 - v) * 1.2)}%, transparent)">${v}%</td>`;
+    const areaRows = Object.entries(cv.areas).filter(([, a]) => a.lines >= 200).map(([n, a]) =>
+      `<tr><td>${esc(n)}</td><td class="num">${fmt(a.lines)}</td>${CP.map(k => pc(a[k])).join('')}</tr>`).join('');
+    const lowRows = cv.low_coverage.map(f =>
+      `<tr><td>${sfx(f.path)}</td><td class="num">${fmt(f.covered)} / ${fmt(f.total)}</td><td class="num">${f.pct}%</td></tr>`).join('');
+    document.getElementById('th-gap').innerHTML = `
+      <h2>Code the tests do not reach <span class="info" data-tip="Line coverage of playback source (tests and vendored code left out) from the relman code-coverage bucket, the data Searchfox shows. Coverage builds exist for Linux, Windows and Android only, so macOS-only code (platforms/apple) is never measured. Uploads vary by a few points run to run; read the trend, not one week."></span></h2>
+      <p class="footer-note">Coverage of revision <code>${esc((cv.rev || '').slice(0, 12))}</code>, uploaded ${esc((cv.uploaded || '').slice(0, 10))}. ${CP.map(k => cv.platforms[k] ? `${CL[k]} <b>${cv.platforms[k].pct}%</b>` : '').filter(Boolean).join(' · ')}. No macOS coverage build exists.</p>
+      <h3>By area, lowest first (areas with 200+ lines)</h3>
+      <div class="table-wrap"><table class="th-heat"><thead><tr><th>Area</th><th class="num">Lines</th>${CP.map(k => `<th class="num">${CL[k]}</th>`).join('')}</tr></thead><tbody>${areaRows}</tbody></table></div>
+      <details class="sub-details"><summary>Largest files under 20% coverage (${fmt(cv.low_coverage_count)} files with 50+ lines)</summary>
+        <div class="table-wrap"><table class="th-list"><thead><tr><th>File</th><th class="num">Lines covered</th><th class="num">%</th></tr></thead><tbody>${lowRows}</tbody></table></div></details>`;
+  }
+
+  const src = T.sources || {};
+  document.getElementById('th-sources').innerHTML = 'Sources: '
+    + [['test-info-all-tests.json', src.test_info], ['WPT metadata summary', src.wpt_summary]]
+      .filter(x => x[1]).map(([n, u]) => `<a href="${escA(u)}" target="_blank" rel="noopener">${esc(n)}</a>`).join(', ')
+    + ', Bugzilla, Treeherder, wpt.fyi and the relman code-coverage bucket. Refreshed by <code>fetch_test_health.py</code>.';
+}
+renderTestHealth();
 
 // Keyboard navigation mirroring the toggle bar:
 //   Left / Right         → cycle the view axis (Team → Member → Wait Queue)
