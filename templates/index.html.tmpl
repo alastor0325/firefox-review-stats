@@ -1280,6 +1280,20 @@
   table.th-list td { overflow-wrap: anywhere; }
   td.th-low b { color: var(--red-deep); }
 
+  .th-scroll { max-height: 560px; overflow: auto; }
+  .th-why { font-size: 12.5px; color: var(--ink-soft); margin: 0 0 12px; max-width: 900px; line-height: 1.5; }
+  .th-banner { border: 1px solid var(--pm-behind); background: color-mix(in srgb, var(--pm-behind) 14%, transparent);
+    border-radius: 6px; padding: 10px 14px; margin: 0 0 14px; font-size: 12.5px; }
+  .th-two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 4px; }
+  .th-two .th-tile-v { font-size: 26px; }
+  .th-two .th-sub { font-family: var(--mono); font-size: 9px; text-transform: uppercase;
+    letter-spacing: 0.08em; color: var(--muted); }
+  .th-pick { display: flex; gap: 6px; margin: 0 0 10px; }
+  .th-pick button { font: inherit; font-size: 12px; padding: 4px 10px; border-radius: 12px;
+    border: 1px solid var(--rule); background: var(--pill); cursor: pointer; }
+  .th-pick button[aria-selected="true"] { background: var(--pill-active); color: var(--pill-active-fg); }
+  #th-disabled td:nth-child(2), #th-disabled td:nth-child(5) { white-space: nowrap; }
+  .th-state { font-family: var(--mono); font-size: 10px; text-transform: uppercase; letter-spacing: 0.06em; }
   /* Media Health's own axis: data-health ∈ {metrics, tests, roadmap}. */
   body:not([data-health="roadmap"]) .roadmap-only,
   body:not([data-health="metrics"]) .metrics-only,
@@ -1793,17 +1807,28 @@ __GH_CORNER__
 
 <!-- Per-platform test health. Removes its own toggle when no payload. -->
 <div class="health-only tests-only">
+  <div id="th-banner"></div>
   <section>
-    <h2>Tests that run, per platform <span class="info" data-tip="Share of playback tests (mochitest, browser-chrome, chrome, xpcshell manifests under dom/media, plus the media WPT directories) that run in at least one CI configuration of the platform. A test skipped in every configuration (OS version × arch × debug/opt) is disabled; skipped in some is partial and still counts as running. Suites CI never schedules on a platform are left out of its total."></span></h2>
-    <div id="th-lede"></div>
+    <h2>Tests that run, per platform</h2>
+    <p class="th-why"><b>Why this is here:</b> a disabled test stops guarding the code on that platform, and CI stays green, so nobody sees the loss. Gecko-harness tests (mochitest, browser-chrome, xpcshell, reftest, crashtest under dom/media) and media web platform tests are shown apart: they differ in size and in what a disabled test means.</p>
     <div class="th-score" id="th-score"></div>
-    <h3>Disabled tests by suite <span class="info" data-tip="Each cell is the number of tests disabled on that platform, shaded by its share of the row. n/a: CI does not schedule the suite there."></span></h3>
+    <details class="sub-details"><summary>How a test is counted</summary><div id="th-method"></div></details>
+  </section>
+  <section>
+    <h2>Where the disabled tests are</h2>
+    <p class="th-why"><b>Why this is here:</b> a platform total does not say who can act. This splits it by suite and by spec area, so the owner of the area with the loss can see it.</p>
     <div class="table-wrap"><table class="th-heat" id="th-heat"></table></div>
+  </section>
+  <section>
+    <h2>Disabled tests, by platform</h2>
+    <p class="th-why"><b>Why this is here:</b> a count gives no next step. Each row names the test, the condition that turns it off and the bug it cites.</p>
+    <div class="th-pick" id="th-pick" role="tablist" aria-label="Platform"></div>
+    <div class="table-wrap th-scroll"><table class="th-list" id="th-disabled"></table></div>
   </section>
   <section id="th-stale"></section>
   <section id="th-flaky"></section>
-  <section id="th-interop"></section>
   <section id="th-gap"></section>
+  <section id="th-interop"></section>
   <p class="footer-note" id="th-sources"></p>
 </div>
 
@@ -3830,123 +3855,131 @@ function renderTestHealth() {
   const LABEL = Object.fromEntries(T.scorecard.map(s => [s.platform, s.label]));
   const fmt = n => n == null ? '—' : Number(n).toLocaleString('en-US');
   const bug = id => `<a href="https://bugzilla.mozilla.org/show_bug.cgi?id=${encodeURIComponent(id)}" target="_blank" rel="noopener">bug ${esc(id)}</a>`;
-  const sfx = (path, line) => `<a href="https://searchfox.org/firefox-main/source/${escA(path)}${line ? '#' + line : ''}" target="_blank" rel="noopener">${esc(path.replace(/^testing\/web-platform\/meta\//, 'wpt meta: '))}${line ? ':' + line : ''}</a>`;
+  const rev = T.revision || 'main';
+  const sfx = (path, line) => `<a href="https://searchfox.org/firefox-main/rev/${escA(rev)}/${escA(path)}${line ? '#' + line : ''}" target="_blank" rel="noopener">${esc(path.replace(/^testing\/web-platform\/meta\//, 'wpt meta: '))}${line ? ':' + line : ''}</a>`;
   const years = d => d == null ? '—' : (d >= 365 ? (d / 365).toFixed(1) + ' y' : d + ' d');
   const stat = (v, l) => `<div><div class="th-stat-v">${v}</div><div class="th-stat-l">${l}</div></div>`;
+  const why = t => `<p class="th-why"><b>Why this is here:</b> ${t}</p>`;
+  const short = d => d.replace('html/semantics/embedded-content/', '');
 
-  // Score tiles.
-  const best = T.scorecard.find(s => s.platform === T.best);
-  const worst = T.scorecard.find(s => s.platform === T.worst);
-  document.getElementById('th-lede').innerHTML =
-    `<p class="footer-note">${esc(best.label)} runs the most of the playback suite (<b>${best.running_pct}%</b>); `
-    + `${esc(worst.label)} runs the least (<b>${worst.running_pct}%</b>, ${fmt(worst.disabled)} tests disabled). `
-    + `Counted from the daily test-info and WPT metadata artifacts, fetched ${esc((T.fetched_at || '').slice(0, 10))}.</p>`;
+  // Missing or stale sources, and a stale page.
+  const notes = [];
+  const SEC = {wpt: 'WPT metadata', reftests: 'reftest lists', stale: 'skip staleness',
+               intermittents: 'intermittent failures', interop: 'wpt.fyi results', coverage: 'line coverage'};
+  if ((T.missing || []).length) notes.push(`This refresh could not fetch: ${T.missing.map(m => esc(SEC[m] || m)).join(', ')}. Those sections are left out, and the shares below cover only what was fetched.`);
+  if (T.freshness && T.freshness.stale.length) notes.push(`Older than 8 days at fetch: ${T.freshness.stale.map(esc).join(', ')}.`);
+  const pageAge = T.fetched_at ? Math.floor((Date.now() - Date.parse(T.fetched_at)) / 86400000) : 0;
+  if (pageAge > 8) notes.push(`These numbers were fetched ${pageAge} days ago.`);
+  if ((T.warnings || []).length) notes.push('Fetch warnings: ' + T.warnings.map(esc).join(' · '));
+  document.getElementById('th-banner').innerHTML = notes.length ? `<div class="th-banner">${notes.join('<br>')}</div>` : '';
+
+  // Score tiles: two shares per platform, never pooled.
+  const share = (row, label) => row ? `<div><div class="th-sub">${label}</div>
+      <div class="th-tile-v">${row.share == null ? '—' : row.share + '%'}</div>
+      <div class="th-track" role="img" aria-label="${row.share}% of ${label} tests run"><div class="th-fill" style="width:${row.share || 0}%"></div></div>
+      <div class="th-tile-n"><b>${fmt(row.disabled)}</b> of ${fmt(row.counted)} disabled</div></div>` : '';
   document.getElementById('th-score').innerHTML = T.scorecard.map(s => {
-    const extra = [];
-    if (s.manifest_partial) extra.push(`<b>${s.manifest_partial}</b> partly skipped`);
-    if (s.not_scheduled) extra.push(`<b>${s.not_scheduled}</b> not scheduled here`);
-    if (s.intermittent_failures != null) extra.push(`<b>${fmt(s.intermittent_failures)}</b> intermittent failures`);
-    extra.push(s.line_coverage == null ? 'no coverage build' : `<b>${s.line_coverage}%</b> line coverage`);
-    return `<div class="th-tile${s.platform === T.worst ? ' worst' : ''}">
-      <div class="th-tile-h">${esc(s.label)}</div>
-      <div class="th-tile-v">${s.running_pct}%</div>
-      <div class="th-track" role="img" aria-label="${s.running_pct}% of tests run"><div class="th-fill" style="width:${s.running_pct}%"></div></div>
-      <div class="th-tile-n"><b>${fmt(s.disabled)}</b> of ${fmt(s.total)} disabled:
-        ${fmt(s.manifest_disabled)} of ${fmt(s.manifest_total)} manifest tests,
-        ${fmt(s.wpt_disabled)} of ${fmt(s.wpt_total)} WPT.
-        <br>${fmt(s.wpt_intermittent)} WPT marked intermittent.${extra.length ? '<br>' + extra.join(' · ') : ''}</div>
-    </div>`;
+    const g = s.gecko, more = [];
+    if (g.variant_only + (s.wpt ? s.wpt.variant_only : 0)) more.push(`<b>${fmt(g.variant_only + (s.wpt ? s.wpt.variant_only : 0))}</b> run only in a variant`);
+    if (g.partial) more.push(`<b>${fmt(g.partial)}</b> skipped in some configs`);
+    if (g.not_applicable) more.push(`${fmt(g.not_applicable)} scoped to other platforms`);
+    if (g.not_scheduled) more.push(`${fmt(g.not_scheduled)} in suites not run here`);
+    if (g.unknown) more.push(`<b>${fmt(g.unknown)}</b> with an unreadable condition`);
+    more.push(s.line_coverage == null ? 'no coverage build' : `<b>${s.line_coverage}%</b> line coverage`);
+    return `<div class="th-tile"><div class="th-tile-h">${esc(s.label)}</div>
+      <div class="th-two">${share(g, 'Gecko harness')}${share(s.wpt, 'WPT')}</div>
+      <div class="th-tile-n">${more.join('<br>')}</div></div>`;
   }).join('');
+  const cfgRows = T.configs.map(c => `<tr><td>${esc(LABEL[c.platform])}</td><td><code>${esc(c.name)}</code></td><td>${esc(c.builds.join(', '))}</td><td>${esc(c.suites.join(', '))}</td><td>${esc(c.variants.join(', ') || '—')}</td></tr>`).join('');
+  document.getElementById('th-method').innerHTML = `<p class="footer-note">Each test's skip-if and run-if conditions are evaluated against every CI configuration below that runs its suite, debug and opt, with and without variants. A test is <b>disabled</b> on a platform when a skip keeps it from running in every configuration; <b>run only in a variant</b> when only a variant run (wmfme, mda_gpu, the EME variants) runs it; <b>scoped to other platforms</b> when only a run-if excludes it, which is by design and not counted. Sanitizer, coverage and nightly-as-release builds are left out, so a skip on those alone is not a loss. A WPT file is disabled when every variant of it is, through its own metadata or a parent __dir__.ini. gtest is not counted: its skips live in the code (DISABLED_, GTEST_SKIP), not in a manifest.</p>
+    <div class="table-wrap"><table class="th-list"><thead><tr><th>Platform</th><th>CI configuration</th><th>Builds</th><th>Suites</th><th>Variants</th></tr></thead><tbody>${cfgRows}</tbody></table></div>`;
 
-  // Disabled-by-suite heat table. Shade = share of the row's tests, one hue.
-  const cell = (n, total) => {
-    if (total == null) return '<td class="num th-na">n/a</td>';
-    if (!n) return '<td class="num th-zero">·</td>';
-    const share = 100 * n / total;
-    const a = Math.round(15 + Math.min(1, share / 50) * 70);
-    return `<td class="num" style="background:color-mix(in srgb, var(--pm-behind) ${a}%, transparent)" title="${n} of ${total} (${share.toFixed(1)}%)">${n} <small>${share < 1 ? '<1' : Math.round(share)}%</small></td>`;
+  // Heat table. Shade = share of the row's counted tests that are disabled.
+  const cell = r => {
+    if (!r || !r.counted) return '<td class="num th-na">n/a</td>';
+    if (!r.disabled) return `<td class="num th-zero">·</td>`;
+    const pct = 100 * r.disabled / r.counted;
+    const a = Math.round(15 + Math.min(1, pct / 50) * 70);
+    return `<td class="num" style="background:color-mix(in srgb, var(--pm-behind) ${a}%, transparent)" title="${r.disabled} of ${r.counted} disabled (${pct.toFixed(1)}%)">${r.disabled} <small>${pct < 1 ? '<1' : Math.round(pct)}%</small></td>`;
   };
-  const m = T.manifest;
-  const notSched = (suite, p) => ((T.not_scheduled || {})[p] || []).includes(suite);
-  let rows = `<thead><tr><th>Suite</th><th class="num">Tests</th>${PLATS.map(p => `<th class="num">${esc(LABEL[p])}</th>`).join('')}</tr></thead><tbody>`;
-  rows += `<tr class="th-group"><td colspan="${PLATS.length + 2}">Manifest tests (dom/media)</td></tr>`;
-  for (const [suite, n] of Object.entries(m.by_suite)) {
-    const d = m.suite_disabled[suite] || {};
-    rows += `<tr><td>${esc(suite)}</td><td class="num">${fmt(n)}</td>${PLATS.map(p => cell(d[p], notSched(suite, p) ? null : n)).join('')}</tr>`;
+  let heat = `<thead><tr><th>Suite or directory</th><th class="num">Tests</th>${PLATS.map(p => `<th class="num">${esc(LABEL[p])}</th>`).join('')}</tr></thead><tbody>`;
+  let fam = null;
+  for (const r of T.rows) {
+    if (r.family !== fam) { fam = r.family; heat += `<tr class="th-group"><td colspan="${PLATS.length + 2}">${esc(fam)}</td></tr>`; }
+    heat += `<tr><td>${esc(short(r.name))}</td><td class="num">${fmt(r.tests)}</td>${PLATS.map(p => cell(r.by_platform[p])).join('')}</tr>`;
   }
-  rows += `<tr class="th-group"><td colspan="${PLATS.length + 2}">Web platform tests</td></tr>`;
-  for (const [dir, w] of Object.entries(T.wpt || {})) {
-    rows += `<tr><td>${esc(dir.replace('html/semantics/embedded-content/', ''))}</td><td class="num">${fmt(w.tests)}</td>${PLATS.map(p => cell(w.by_platform[p].disabled, w.tests)).join('')}</tr>`;
-  }
-  document.getElementById('th-heat').innerHTML = rows + '</tbody>';
+  document.getElementById('th-heat').innerHTML = heat + `</tbody>`;
+
+  // Disabled list for one platform at a time.
+  const STATE = {disabled: 'disabled', variant_only: 'variant only', unknown: 'unknown'};
+  const showPlatform = p => {
+    document.querySelectorAll('#th-pick button').forEach(b => b.setAttribute('aria-selected', String(b.dataset.p === p)));
+    const rows = T.listed.filter(t => ['disabled', 'unknown'].includes(t.states[p]))
+      .sort((x, y) => (x.kind + x.test).localeCompare(y.kind + y.test));
+    document.getElementById('th-disabled').innerHTML = `<thead><tr><th>Test</th><th>Kind</th><th>Condition</th><th>Cited bugs</th><th>State</th></tr></thead><tbody>`
+      + rows.map(t => `<tr><td>${t.kind === 'wpt' ? `<a href="https://wpt.fyi/results/${escA(t.test)}?label=master&label=experimental" target="_blank" rel="noopener">${esc(t.test)}</a>` : sfx(t.test)}</td>
+        <td>${esc(t.kind)}</td><td>${(t.skip_if || []).concat((t.run_if || []).map(c => 'run-if: ' + c)).map(c => `<code>${esc(c)}</code>`).join('<br>')}</td>
+        <td>${(t.bugs || []).map(bug).join(', ') || '<span class="th-zero">none</span>'}</td>
+        <td class="th-state">${esc(STATE[t.states[p]] || t.states[p])}</td></tr>`).join('') + '</tbody>';
+  };
+  document.getElementById('th-pick').innerHTML = T.scorecard.map(s =>
+    `<button type="button" role="tab" data-p="${escA(s.platform)}">${esc(s.label)} (${fmt(s.gecko.disabled + (s.wpt ? s.wpt.disabled : 0))})</button>`).join('');
+  document.querySelectorAll('#th-pick button').forEach(b => b.addEventListener('click', () => showPlatform(b.dataset.p)));
+  const worstP = T.scorecard.slice().sort((a, b) => (b.gecko.disabled + (b.wpt ? b.wpt.disabled : 0)) - (a.gecko.disabled + (a.wpt ? a.wpt.disabled : 0)))[0];
+  showPlatform(worstP.platform);
 
   // Stale skips.
   const st = T.stale;
   if (st) {
-    const list = kind => (st.candidate_bugs || []).filter(g => g.kind === kind).map(g =>
+    const groups = (kind, proc) => (st.candidate_bugs || []).filter(g => g.kind === kind && !!g.process_bug === proc);
+    const list = gs => gs.map(g =>
       `<tr><td>${bug(g.bug)}<br><small>${esc(g.summary)}</small></td>
-        <td>${g.skips.map(c => `${sfx(c.file, c.line)}${c.section && kind === 'manifest' ? ` <small>${esc(c.section)}</small>` : ''} <code>${esc(c.cond)}</code>`).join('<br>')}</td>
+        <td>${g.skips.map(c => `${sfx(c.file, c.line)}${c.section && g.kind === 'manifest' ? ` <small>${esc(c.section)}</small>` : ''} <code>${esc(c.cond)}</code>`).join('<br>')}</td>
         <td class="num">${g.skips.length}</td><td class="num">${years(g.closed_days)}</td></tr>`).join('');
     const head = '<thead><tr><th>Cited bug (RESOLVED FIXED)</th><th>Skips citing it</th><th class="num">Skips</th><th class="num">Fixed ago</th></tr></thead>';
     const k = st.candidates_by_kind || {};
-    const nb = kind => (st.candidate_bugs || []).filter(g => g.kind === kind).length;
+    const tbl = (title, gs, open) => gs.length ? `<details class="sub-details"${open ? ' open' : ''}><summary>${title} (${gs.reduce((n, g) => n + g.skips.length, 0)} skips, ${gs.length} bugs)</summary>
+        <div class="table-wrap"><table class="th-list">${head}<tbody>${list(gs)}</tbody></table></div></details>` : '';
     document.getElementById('th-stale').innerHTML = `
-      <h2>Skips that may have outlived their reason <span class="info" data-tip="Every skip-if, fail-if, disabled and reftest-list condition in the in-scope manifests, plus every disabled entry in the media WPT metadata. A skip is a re-enable candidate when the bug it cites is RESOLVED FIXED. That is a lead, not proof: the fix can be partial, or the skip can cite the wrong bug."></span></h2>
+      <h2>Skips that may have outlived their reason</h2>
+      ${why('a skip is added to make CI green while a bug is open. When the bug is fixed, nothing removes the skip, so the test stays off. Each row below cites a bug that is now RESOLVED FIXED: a lead to re-enable the test, not proof, since a fix can be partial. Only skips count here: fail-if and fails-if tests still run, and CI reports an unexpected pass once the bug is fixed.')}
       <div class="th-stats">
         ${stat(fmt(st.total), 'skip annotations')}
         ${stat(fmt(st.no_bug), 'cite no bug')}
-        ${stat(fmt(st.cite_closed), 'cite a closed bug')}
-        ${stat(fmt(k.manifest), 'manifest re-enable candidates')}
-        ${stat(fmt(k.wpt), 'WPT re-enable candidates')}
-        ${stat(years(st.median_bug_age_days), 'median age of cited bug')}
+        ${stat(fmt(k.manifest), 'manifest skips citing a fixed bug')}
+        ${stat(fmt(k.wpt), 'WPT disables citing a fixed bug')}
+        ${stat(years(st.median_bug_age_days), 'median age of a cited bug')}
       </div>
-      <details class="sub-details" open><summary>Manifest skips citing a fixed bug (${fmt(k.manifest)} skips, ${nb('manifest')} bugs)</summary>
-        <div class="table-wrap"><table class="th-list">${head}<tbody>${list('manifest')}</tbody></table></div></details>
-      <details class="sub-details"><summary>WPT tests disabled for a fixed bug (${fmt(k.wpt)} tests, ${nb('wpt')} bugs)</summary>
-        <div class="table-wrap"><table class="th-list">${head}<tbody>${list('wpt')}</tbody></table></div></details>`;
+      ${tbl('Manifest skips citing a fixed bug', groups('manifest', false), true)}
+      ${tbl('WPT tests disabled for a fixed bug', groups('wpt', false), false)}
+      ${tbl('Weaker leads: the cited bug was the disabling or platform set-up itself', groups('manifest', true).concat(groups('wpt', true)), false)}`;
   }
 
   // Intermittents.
   const it = T.intermittents;
   if (it) {
     const max = Math.max(1, ...Object.values(it.by_platform));
-    const fam = {windows: 'Windows', linux: 'Linux', mac: 'macOS', android: 'Android'};
+    const famL = {windows: 'Windows', linux: 'Linux', mac: 'macOS', android: 'Android'};
     const bars = Object.entries(it.by_platform).sort((a, b) => b[1] - a[1]).map(([f, n]) =>
-      `<div>${esc(fam[f] || f)}</div><div title="${n} failures"><div class="th-bar" style="width:${100 * n / max}%"></div></div><div class="num">${fmt(n)}</div>`).join('');
+      `<div>${esc(famL[f] || f)}</div><div title="${n} failures"><div class="th-bar" style="width:${100 * n / max}%"></div></div><div class="num">${fmt(n)}</div>`).join('');
     const bugRows = arr => arr.map(b => `<tr><td>${bug(b.id)}<br><small>${esc(b.component)}</small></td><td>${esc(b.summary)}</td><td class="num">${fmt(b.failures)}</td><td class="num">${years(b.age_days)}</td></tr>`).join('');
     const bh = '<thead><tr><th>Bug</th><th>Summary</th><th class="num">Failures</th><th class="num">Open for</th></tr></thead>';
     document.getElementById('th-flaky').innerHTML = `
-      <h2>Intermittent failures, ${esc(it.window[0])} to ${esc(it.window[1])} <span class="info" data-tip="Open intermittent-failure bugs in the media Bugzilla components, with the failures sheriffs classified against them on trunk (Treeherder). Only classified failures count, and a media test whose bug is filed in another component is missed. The platform split covers the ${it.platform_sample} bugs with the most failures and is not normalized by how many jobs run per platform."></span></h2>
+      <h2>Intermittent failures, ${esc(it.window[0])} to ${esc(it.window[1])}</h2>
+      ${why('intermittent failures are how tests get disabled. Sheriffs (Stockwell) recommend disabling a test at 150 classified failures in 21 days, so bugs over that bar are the next tests the stack is likely to lose. Bugs open over a year and still firing are failures the team has learned to ignore.')}
       <div class="th-stats">
         ${stat(fmt(it.open), 'open intermittent bugs')}
         ${stat(fmt(it.firing), 'fired in the window')}
         ${stat(fmt(it.failures), 'classified failures')}
-        ${stat(fmt(it.old_firing.length), 'open over a year and still firing')}
-        ${stat(fmt(it.over_stockwell.length), 'over the Stockwell disable bar (150 / 21 days)')}
+        ${stat(fmt(it.over_stockwell.length), 'over the Stockwell bar')}
+        ${stat(fmt(it.old_firing.length), 'open over a year, still firing')}
       </div>
-      <h3>Failures by platform (top ${it.platform_sample} bugs)</h3>
-      <div class="th-bars">${bars}</div>
-      ${it.over_stockwell.length ? `<h3>Over the Stockwell disable bar</h3><div class="table-wrap"><table class="th-list">${bh}<tbody>${bugRows(it.over_stockwell)}</tbody></table></div>` : ''}
+      ${it.over_stockwell.length ? `<h3>Over the Stockwell disable bar (150 in 21 days)</h3><div class="table-wrap"><table class="th-list">${bh}<tbody>${bugRows(it.over_stockwell)}</tbody></table></div>` : ''}
       <details class="sub-details"><summary>Open over a year and still firing (${it.old_firing.length})</summary>
-        <div class="table-wrap"><table class="th-list">${bh}<tbody>${bugRows(it.old_firing)}</tbody></table></div></details>`;
-  }
-
-  // Cross-browser WPT.
-  const io = T.interop;
-  if (io) {
-    const B = ['firefox', 'chrome', 'safari'];
-    const runs = io.runs || {};
-    const rowsI = Object.entries(io.dirs).map(([d, r]) => {
-      const vals = B.map(b => r[b]).filter(v => v != null);
-      const low = vals.length === 3 && r.firefox === Math.min(...vals);
-      return `<tr><td>${esc(d.replace('html/semantics/embedded-content/', ''))}</td><td class="num">${fmt(r.tests)}</td>
-        ${B.map(b => `<td class="num${b === 'firefox' && low ? ' th-low' : ''}">${r[b] == null ? '—' : (b === 'firefox' && low ? '<b>' + r[b] + '%</b>' : r[b] + '%')}</td>`).join('')}
-        <td class="num">${r.firefox_only ? `<a href="https://wpt.fyi/results/${escA(d)}?label=experimental&label=master&aligned" target="_blank" rel="noopener">${r.firefox_only}</a>` : '·'}</td></tr>`;
-    }).join('');
-    document.getElementById('th-interop').innerHTML = `
-      <h2>Media WPT across browsers <span class="info" data-tip="Subtest pass rate on wpt.fyi's latest aligned experimental runs, over tests all three browsers ran. Firefox-only: tests that fully pass in Chrome and Safari but not in Firefox. wpt.fyi runs Firefox and Chrome on Linux and Safari on macOS, so this is not per platform."></span></h2>
-      <p class="footer-note">${B.filter(b => runs[b]).map(b => `${esc(b[0].toUpperCase() + b.slice(1))} ${esc(runs[b].version)} (${esc(runs[b].os)}, ${esc(runs[b].date)})`).join(' · ')}. Firefox in red where it is the lowest of the three.</p>
-      <div class="table-wrap"><table class="th-list"><thead><tr><th>Directory</th><th class="num">Tests</th><th class="num">Firefox</th><th class="num">Chrome</th><th class="num">Safari</th><th class="num">Firefox-only failures</th></tr></thead><tbody>${rowsI}</tbody></table></div>`;
+        <div class="table-wrap"><table class="th-list">${bh}<tbody>${bugRows(it.old_firing)}</tbody></table></div></details>
+      <details class="sub-details"><summary>Raw failure counts by platform (top ${it.platform_sample} bugs)</summary>
+        <p class="footer-note">Raw counts, not a rate: a platform with more CI jobs fails more often for the same flakiness. Use them to see where a bug fires, not to rank platforms. Components: Audio/Video (all), Web Audio; media tests whose bugs are filed elsewhere are missed.</p>
+        <div class="th-bars">${bars}</div></details>`;
   }
 
   // Line coverage.
@@ -3961,19 +3994,38 @@ function renderTestHealth() {
     const lowRows = cv.low_coverage.map(f =>
       `<tr><td>${sfx(f.path)}</td><td class="num">${fmt(f.covered)} / ${fmt(f.total)}</td><td class="num">${f.pct}%</td></tr>`).join('');
     document.getElementById('th-gap').innerHTML = `
-      <h2>Code the tests do not reach <span class="info" data-tip="Line coverage of playback source (tests and vendored code left out) from the relman code-coverage bucket, the data Searchfox shows. Coverage builds exist for Linux, Windows and Android only, so macOS-only code (platforms/apple) is never measured. Uploads vary by a few points run to run; read the trend, not one week."></span></h2>
-      <p class="footer-note">Coverage of revision <code>${esc((cv.rev || '').slice(0, 12))}</code>, uploaded ${esc((cv.uploaded || '').slice(0, 10))}. ${CP.map(k => cv.platforms[k] ? `${CL[k]} <b>${cv.platforms[k].pct}%</b>` : '').filter(Boolean).join(' · ')}. No macOS coverage build exists.</p>
-      <h3>By area, lowest first (areas with 200+ lines)</h3>
+      <h2>Code the tests do not reach</h2>
+      ${why('the sections above count tests; this one checks what they reach. A decoder or CDM path with no coverage on a platform has no test there at all, enabled or not. Areas are sorted lowest first, and a dash means the platform has no build of that code.')}
+      <p class="footer-note">Line coverage of playback source (tests and vendored code left out), revision <code>${esc((cv.rev || '').slice(0, 12))}</code>, uploaded ${esc((cv.uploaded || '').slice(0, 10))}: ${CP.map(k => cv.platforms[k] ? `${CL[k]} <b>${cv.platforms[k].pct}%</b>` : '').filter(Boolean).join(' · ')}. No macOS coverage build exists, so platforms/apple is never measured. Uploads vary by a few points; read the trend, not one week.</p>
       <div class="table-wrap"><table class="th-heat"><thead><tr><th>Area</th><th class="num">Lines</th>${CP.map(k => `<th class="num">${CL[k]}</th>`).join('')}</tr></thead><tbody>${areaRows}</tbody></table></div>
       <details class="sub-details"><summary>Largest files under 20% coverage (${fmt(cv.low_coverage_count)} files with 50+ lines)</summary>
         <div class="table-wrap"><table class="th-list"><thead><tr><th>File</th><th class="num">Lines covered</th><th class="num">%</th></tr></thead><tbody>${lowRows}</tbody></table></div></details>`;
   }
 
+  // Cross-browser WPT.
+  const io = T.interop;
+  if (io) {
+    const B = ['firefox', 'chrome', 'safari'];
+    const runs = io.runs || {};
+    const rowsI = Object.entries(io.dirs).map(([d, r]) => {
+      const vals = B.map(b => r[b]).filter(v => v != null);
+      const low = vals.length === 3 && r.firefox === Math.min(...vals);
+      return `<tr><td>${esc(short(d))}</td><td class="num">${fmt(r.tests)}</td>
+        ${B.map(b => `<td class="num${b === 'firefox' && low ? ' th-low' : ''}">${r[b] == null ? '—' : (b === 'firefox' && low ? '<b>' + r[b] + '%</b> <small>lowest</small>' : r[b] + '%')}</td>`).join('')}
+        <td class="num">${r.firefox_only ? `<a href="https://wpt.fyi/results/${escA(d)}?label=experimental&label=master&aligned" target="_blank" rel="noopener">${r.firefox_only}</a>` : '·'}</td></tr>`;
+    }).join('');
+    document.getElementById('th-interop').innerHTML = `
+      <h2>Media WPT across browsers</h2>
+      ${why('a test that passes in Chrome and Safari but fails in Firefox points at a Firefox bug, not a test bug, so these are the spec gaps a web developer meets. This is the one section that is not per platform: wpt.fyi runs Firefox and Chrome on Linux and Safari on macOS.')}
+      <p class="footer-note">${B.filter(b => runs[b]).map(b => `${esc(b[0].toUpperCase() + b.slice(1))} ${esc(runs[b].version)} (${esc(runs[b].os)}, ${esc(runs[b].date)})`).join(' · ')}. Subtest pass rate over test variants all three ran (a .any.js file is several variants, so counts differ from the tables above).</p>
+      <div class="table-wrap"><table class="th-list"><thead><tr><th>Directory</th><th class="num">Test variants</th><th class="num">Firefox</th><th class="num">Chrome</th><th class="num">Safari</th><th class="num">Fail only in Firefox</th></tr></thead><tbody>${rowsI}</tbody></table></div>`;
+  }
+
   const src = T.sources || {};
-  document.getElementById('th-sources').innerHTML = 'Sources: '
+  document.getElementById('th-sources').innerHTML = `Fetched ${esc((T.fetched_at || '').slice(0, 10))} at revision <code>${esc((T.revision || '').slice(0, 12))}</code>. Sources: `
     + [['test-info-all-tests.json', src.test_info], ['WPT metadata summary', src.wpt_summary]]
-      .filter(x => x[1]).map(([n, u]) => `<a href="${escA(u)}" target="_blank" rel="noopener">${esc(n)}</a>`).join(', ')
-    + ', Bugzilla, Treeherder, wpt.fyi and the relman code-coverage bucket. Refreshed by <code>fetch_test_health.py</code>.';
+      .filter(x => x[1] && x[1].url).map(([n, u]) => `<a href="${escA(u.url)}" target="_blank" rel="noopener">${esc(n)}</a> (${esc((u.date || '').slice(0, 10))})`).join(', ')
+    + ', Bugzilla, Treeherder, wpt.fyi and the relman code-coverage bucket. Refreshed by <code>fetch_test_health.py</code>. Why each section is here: <code>docs/test-health-rationale.md</code>.';
 }
 renderTestHealth();
 

@@ -11,20 +11,31 @@ import pytest
 
 from reviewstats.testhealth import (
     PLATFORMS,
+    attach_skip_reasons,
     build_testhealth_view,
+    classify,
+    counted_total,
     coverage_area,
-    summarize_coverage,
     eval_condition,
     in_playback_scope,
     interop_by_dir,
-    manifest_status,
-    platform_envs,
+    is_process_bug,
+    known_identifiers,
+    parse_reftest_lists,
     platform_family,
+    reftest_includes,
+    platform_state,
+    run_configs,
+    run_share,
     skip_annotations,
+    source_ages,
     stale_skips,
+    summarize_coverage,
     summarize_intermittents,
     summarize_manifest_tests,
+    summarize_reftests,
     summarize_wpt_metadata,
+    unknown_identifiers,
 )
 
 NOW = datetime(2026, 12, 4, tzinfo=timezone.utc)
@@ -53,6 +64,12 @@ class TestEvalCondition:
     def test_grammar(self, expr, env, want):
         assert eval_condition(expr, env) is want
 
+    def test_js_regex_test_from_reftest_lists(self):
+        assert eval_condition("gtkWidget&&/^24\\.04$/.test(os_version)",
+                              {"gtkWidget": True, "os_version": "24.04"}) is True
+        assert eval_condition("!/^15\\.30$/.test(os_version)", {"os_version": "10.15"}) is True
+        assert eval_condition("/34/.test(AndroidVersion)", {}) is False
+
     def test_unknown_identifier_is_false_not_an_error(self):
         assert eval_condition("swgl", {"os": "win"}) is False
 
@@ -77,145 +94,6 @@ class TestScope:
         assert not in_playback_scope("dom/media/webrtc/tests/x.html")
         assert not in_playback_scope("dom/media/systemservices/x.html")
         assert not in_playback_scope("dom/base/test/x.html")
-
-
-class TestManifestStatus:
-    def test_disabled_only_when_every_config_skips(self):
-        envs = platform_envs()["linux"]
-        t = {"skip-if": "os == 'linux'"}
-        assert manifest_status(t, envs) == "disabled"
-
-    def test_partial_when_some_configs_skip(self):
-        envs = platform_envs()["linux"]
-        assert manifest_status({"skip-if": "os == 'linux' && debug"}, envs) == "partial"
-
-    def test_run_if_that_never_matches_disables(self):
-        envs = platform_envs()["linux"]
-        assert manifest_status({"run-if": "os == 'android'"}, envs) == "disabled"
-
-    def test_multiline_conditions_are_or_ed(self):
-        envs = platform_envs()["win"]
-        t = {"skip-if": "os == 'android'\nos == 'win'"}
-        assert manifest_status(t, envs) == "disabled"
-
-    def test_running(self):
-        assert manifest_status({}, platform_envs()["mac"]) == "running"
-
-    def test_variant_only_skips_do_not_disable(self):
-        # wmfme / mda_gpu are extra variants; the default variant still runs.
-        assert manifest_status({"skip-if": "wmfme"}, platform_envs()["win"]) == "running"
-
-
-def _artifact_entry(test, manifest="dom/media/test/mochitest.toml", **conds):
-    return {"test": test, "manifest": [manifest], **conds}
-
-
-class TestSummarizeManifestTests:
-    def test_counts_per_platform_and_lists_disabled(self):
-        tests = [
-            _artifact_entry("dom/media/test/test_a.html", **{"skip-if": "os == 'android'"}),
-            _artifact_entry("dom/media/test/test_b.html"),
-            _artifact_entry("dom/media/test/test_c.html", **{"skip-if": "true"}),
-            _artifact_entry("dom/media/webrtc/t.html"),
-            _artifact_entry("dom/media/test/perf.js",
-                            manifest="dom/media/test/perftest.toml"),
-            _artifact_entry("dom/media/test/reftest.html",
-                            manifest="dom/media/test/reftest.list"),
-        ]
-        s = summarize_manifest_tests(tests)
-        assert s["total"] == 3
-        assert s["by_platform"]["linux"]["disabled"] == 1
-        assert s["by_platform"]["android"]["disabled"] == 2
-        assert s["by_platform"]["android"]["running"] == 1
-        dis = {d["test"]: d["platforms"] for d in s["disabled"]}
-        assert dis["dom/media/test/test_c.html"] == list(PLATFORMS)
-        assert dis["dom/media/test/test_a.html"] == ["android"]
-
-    def test_counts_suites_from_manifest_name(self):
-        tests = [
-            _artifact_entry("dom/media/test/browser/b.js",
-                            manifest="dom/media/test/browser/browser.toml"),
-            _artifact_entry("dom/media/test/a.html"),
-        ]
-        s = summarize_manifest_tests(tests)
-        assert s["by_suite"] == {"browser": 1, "mochitest": 1}
-        assert s["by_platform"]["android"]["total"] == 1
-        assert s["by_platform"]["android"]["not_scheduled"] == 1
-        assert s["by_platform"]["linux"]["total"] == 2
-
-    def test_disabled_counts_per_suite_and_platform(self):
-        s = summarize_manifest_tests([
-            _artifact_entry("dom/media/test/browser/b.js",
-                            manifest="dom/media/test/browser/browser.toml",
-                            **{"skip-if": "os == 'linux'"}),
-            _artifact_entry("dom/media/test/a.html"),
-        ])
-        assert s["suite_disabled"]["browser"] == {
-            "linux": 1, "win": 0, "mac": 0, "android": 0}
-        assert s["suite_disabled"]["mochitest"]["android"] == 0
-        assert s["suite_disabled"]["browser"]["android"] == 0  # not scheduled
-
-    def test_unparseable_condition_is_reported_not_counted(self):
-        s = summarize_manifest_tests([
-            _artifact_entry("dom/media/test/a.html", **{"skip-if": "os =="}),
-        ])
-        assert s["unparsed"] == ["os =="]
-        assert s["by_platform"]["linux"]["disabled"] == 0
-
-
-_WPT_SUMMARY = {
-    "media-source": {"_tests": {
-        "a.html": {"_filename": "a.html", "disabled": [
-            [None, "https://bugzilla.mozilla.org/show_bug.cgi?id=1288343"]]},
-        "b.html": {"_filename": "b.html", "intermittent": [
-            ['(os == "win") and debug\n', ["OK", "CRASH"]]]},
-        "c.any.html": {"_filename": "c.any.js", "disabled": [
-            ['(os == "android")\n', "bug 2"]]},
-        "c.any.worker.html": {"_filename": "c.any.js", "disabled": [
-            ['(os == "android")\n', "bug 2"]]},
-    }},
-    "media-source/sub": {"disabled": [['os == "mac"', "dir off"]],
-                         "_tests": {"d.html": {"_filename": "d.html"}}},
-    "webcodecs": {"_tests": {"e.html": {"_filename": "e.html"}}},
-}
-
-
-class TestWptMetadata:
-    def test_counts_files_not_variants(self):
-        s = summarize_wpt_metadata(_WPT_SUMMARY, {"media-source": 10, "webcodecs": 5})
-        ms = s["media-source"]
-        assert ms["tests"] == 10
-        assert ms["by_platform"]["linux"]["disabled"] == 1
-        assert ms["by_platform"]["android"]["disabled"] == 2
-        assert ms["by_platform"]["win"]["intermittent"] == 1
-        assert ms["by_platform"]["linux"]["intermittent"] == 0
-
-    def test_file_disabled_only_when_every_variant_is(self):
-        summary = {"webcodecs": {"_tests": {
-            "f.any.html?vp8": {"_filename": "f.any.js",
-                               "disabled": [['os == "android"', "bug 7"]]},
-            "f.any.html?av1": {"_filename": "f.any.js"},
-        }}}
-        s = summarize_wpt_metadata(summary, {"webcodecs": 1})
-        assert s["webcodecs"]["by_platform"]["android"]["disabled"] == 0
-
-    def test_parent_directory_disable_is_inherited(self):
-        summary = {"encrypted-media": {"disabled": [['os == "win"', "bug 8"]]},
-                   "encrypted-media/sub": {"_tests": {
-                       "x.html": {"_filename": "x.html"}}}}
-        s = summarize_wpt_metadata(summary, {"encrypted-media": 1})
-        assert s["encrypted-media"]["by_platform"]["win"]["disabled"] == 1
-        assert s["encrypted-media"]["by_platform"]["mac"]["disabled"] == 0
-
-    def test_directory_level_disabled_covers_its_tests(self):
-        s = summarize_wpt_metadata(_WPT_SUMMARY, {"media-source": 10})
-        assert s["media-source"]["by_platform"]["mac"]["disabled"] == 2
-
-    def test_disabled_reasons_keep_bug_numbers(self):
-        s = summarize_wpt_metadata(_WPT_SUMMARY, {"media-source": 10})
-        reasons = s["media-source"]["disabled"]
-        assert {"test": "media-source/a.html", "platforms": list(PLATFORMS),
-                "bugs": ["1288343"]} in reasons
 
 
 _MANIFEST = '''[DEFAULT]
@@ -251,66 +129,6 @@ class TestSkipAnnotations:
             ("skip-if", "Android", ["4444444"]),
             ("fails-if", "winWidget", ["4444444"]),
         ]
-
-
-class TestStaleSkips:
-    def test_fixed_bug_is_a_reenable_candidate(self):
-        anns = [
-            {"file": "f.toml", "line": 1, "section": "a", "key": "skip-if",
-             "cond": "os == 'win'", "bugs": ["1"]},
-            {"file": "f.toml", "line": 2, "section": "b", "key": "skip-if",
-             "cond": "os == 'mac'", "bugs": ["2"]},
-            {"file": "f.toml", "line": 3, "section": "c", "key": "skip-if",
-             "cond": "os == 'mac'", "bugs": []},
-        ]
-        bugs = {
-            "1": {"id": 1, "status": "RESOLVED", "resolution": "FIXED",
-                  "creation_time": "2020-12-04T00:00:00Z",
-                  "last_change_time": "2021-01-01T00:00:00Z", "summary": "s"},
-            "2": {"id": 2, "status": "NEW", "resolution": "",
-                  "creation_time": "2025-12-04T00:00:00Z",
-                  "last_change_time": "2026-01-01T00:00:00Z", "summary": "t"},
-        }
-        s = stale_skips(anns, bugs, NOW)
-        assert s["total"] == 3
-        assert s["cite_bug"] == 2
-        assert s["no_bug"] == 1
-        assert [c["bug"] for c in s["candidates"]] == [1]
-        assert s["candidates"][0]["kind"] == "manifest"
-        assert s["candidates_by_kind"] == {"manifest": 1, "wpt": 0}
-        assert s["candidates"][0]["closed_days"] > 1000
-        assert s["median_bug_age_days"] == (2191 + 365) / 2
-
-    def test_candidates_are_grouped_by_bug(self):
-        anns = [{"file": "r.list", "line": n, "section": None, "key": "skip-if",
-                 "cond": "Android", "bugs": ["4"]} for n in (1, 2)]
-        bugs = {"4": {"id": 4, "status": "RESOLVED", "resolution": "FIXED",
-                      "creation_time": "2024-01-01T00:00:00Z",
-                      "last_change_time": "2024-02-01T00:00:00Z", "summary": "s"}}
-        s = stale_skips(anns, bugs, NOW)
-        assert len(s["candidates"]) == 2
-        assert len(s["candidate_bugs"]) == 1
-        assert [k["line"] for k in s["candidate_bugs"][0]["skips"]] == [1, 2]
-
-    def test_wpt_disabled_entries_are_their_own_kind(self):
-        anns = [{"file": "testing/web-platform/meta/x.html.ini", "line": None,
-                 "section": "x.html", "key": "wpt-disabled", "cond": "linux",
-                 "bugs": ["5"]}]
-        bugs = {"5": {"id": 5, "status": "RESOLVED", "resolution": "FIXED",
-                      "creation_time": "2024-01-01T00:00:00Z",
-                      "last_change_time": "2024-02-01T00:00:00Z", "summary": "s"}}
-        assert stale_skips(anns, bugs, NOW)["candidates_by_kind"] == {
-            "manifest": 0, "wpt": 1}
-
-    def test_closed_but_not_fixed_counts_separately(self):
-        anns = [{"file": "f", "line": 1, "section": "a", "key": "skip-if",
-                 "cond": "x", "bugs": ["9"]}]
-        bugs = {"9": {"id": 9, "status": "RESOLVED", "resolution": "INCOMPLETE",
-                      "creation_time": "2024-01-01T00:00:00Z",
-                      "last_change_time": "2024-02-01T00:00:00Z", "summary": "s"}}
-        s = stale_skips(anns, bugs, NOW)
-        assert s["candidates"] == []
-        assert s["cite_closed"] == 1
 
 
 class TestIntermittents:
@@ -376,38 +194,6 @@ class TestInterop:
         assert interop_by_dir(res, ["d"])["d"]["firefox"] == 100.0
 
 
-class TestBuildView:
-    def _raw(self):
-        return {
-            "fetched_at": "2026-12-04T00:00:00Z",
-            "manifest": {"total": 100, "by_suite": {}, "unparsed": [], "disabled": [],
-                         "by_platform": {p: {"disabled": d, "partial": 0, "running": 100 - d,
-                                             "total": 100, "not_scheduled": 0}
-                                         for p, d in zip(PLATFORMS, (5, 5, 5, 20))}},
-            "wpt": {"media-source": {"tests": 100, "disabled": [], "by_platform": {
-                p: {"disabled": d, "intermittent": 1}
-                for p, d in zip(PLATFORMS, (0, 0, 0, 30))}}},
-        }
-
-    def test_score_is_share_of_tests_that_run(self):
-        v = build_testhealth_view(self._raw())
-        sc = {s["platform"]: s for s in v["scorecard"]}
-        assert sc["linux"]["running_pct"] == 97.5
-        assert sc["android"]["running_pct"] == 75.0
-        assert sc["android"]["disabled"] == 50
-        assert v["best"] == "linux"
-        assert v["worst"] == "android"
-
-    def test_missing_sections_are_none(self):
-        v = build_testhealth_view(self._raw())
-        assert v["intermittents"] is None
-        assert v["interop"] is None
-        assert v["stale"] is None
-        assert v["coverage"] is None
-
-    def test_empty_input(self):
-        assert build_testhealth_view(None) is None
-
 
 def _tree(files):
     root = {"children": {}}
@@ -441,9 +227,307 @@ class TestCoverage:
         assert [f["path"] for f in s["low_coverage"]] == ["dom/media/eme/B.cpp"]
         assert s["low_coverage_count"] == 1
 
-    def test_scorecard_carries_coverage_and_none_for_mac(self):
-        raw = TestBuildView()._raw()
-        raw["coverage"] = {"platforms": {"linux": {"pct": 66.9}, "win": {"pct": 70.6}}}
-        sc = {x["platform"]: x for x in build_testhealth_view(raw)["scorecard"]}
-        assert sc["linux"]["line_coverage"] == 66.9
-        assert sc["mac"]["line_coverage"] is None
+
+
+class TestCIConfigs:
+    def test_wayland_runs_on_2204(self):
+        envs = [c["env"] for c in run_configs("linux", "mochitest")]
+        assert {(e["os_version"], e["display"]) for e in envs} == {
+            ("24.04", "x11"), ("22.04", "wayland")}
+
+    def test_windows_32_bit_is_modeled(self):
+        assert any(c["env"]["bits"] == 32 for c in run_configs("win", "mochitest"))
+
+    def test_android_runs_no_browser_chrome(self):
+        assert run_configs("android", "browser") == []
+
+    def test_android_hardware_runs_mochitest_media(self):
+        assert any(c["name"].startswith("android-hw") for c in run_configs("android", "mochitest"))
+
+    def test_variants_are_separate_runs(self):
+        variants = {c["variant"] for c in run_configs("win", "mochitest")}
+        assert {None, "wmfme", "mda_gpu"} <= variants
+        assert "emesigned+vmpSigned" in {c["variant"] for c in run_configs("win", "wpt")}
+
+    def test_reftests_on_windows_run_on_24h2(self):
+        assert {c["env"]["os_version"] for c in run_configs("win", "reftest")
+                if c["env"]["bits"] == 64} == {"11.26100"}
+
+
+class TestClassify:
+    def test_states(self):
+        assert classify([]) == "not_scheduled"
+        assert classify([(None, "run"), (None, "skip")]) == "partial"
+        assert classify([(None, "run")]) == "running"
+        assert classify([(None, "skip"), ("wmfme", "run")]) == "variant_only"
+        assert classify([(None, "na"), ("x", "na")]) == "not_applicable"
+        assert classify([(None, "na"), (None, "skip")]) == "disabled"
+
+    def test_run_if_variant_test_runs_in_its_variant(self):
+        # test_eme_mfcdm_*: run-if = wmfme. The eval found these read as disabled.
+        assert platform_state([], ["wmfme"], "win", "mochitest") == "variant_only"
+        assert platform_state([], ["wmfme"], "linux", "mochitest") == "not_applicable"
+
+    def test_skip_without_mda_gpu_runs_on_hardware(self):
+        assert platform_state(["!mda_gpu"], [], "win", "mochitest") == "variant_only"
+
+    def test_platform_scoped_test_is_not_applicable_elsewhere(self):
+        assert platform_state([], ["os == 'android'"], "mac", "mochitest") == "not_applicable"
+        assert platform_state([], ["os == 'android'"], "android", "mochitest") == "running"
+
+    def test_skip_on_wayland_2204_is_partial(self):
+        cond = "os == 'linux' && os_version == '22.04' && display == 'wayland'"
+        assert platform_state([cond], [], "linux", "mochitest") == "partial"
+
+    def test_webrtc_builds(self):
+        # 59 dom/media tests carry skip-if = !webrtc; Firefox builds have it.
+        assert platform_state(["!webrtc"], [], "linux", "mochitest") == "running"
+
+    def test_disabled(self):
+        assert platform_state(["os == 'android'"], [], "android", "mochitest") == "disabled"
+
+    def test_unparseable_is_unknown(self):
+        assert platform_state(["os =="], [], "linux", "mochitest") == "unknown"
+
+    def test_reftest_sandbox_names(self):
+        assert platform_state(["Android"], [], "android", "reftest") == "disabled"
+        assert platform_state(["cocoaWidget"], [], "mac", "crashtest") == "disabled"
+        assert platform_state(["winWidget&&!is64Bit"], [], "win", "reftest") == "partial"
+
+    def test_share_excludes_scoped_away_and_unscheduled(self):
+        counts = {"running": 8, "partial": 1, "variant_only": 1, "disabled": 2,
+                  "not_applicable": 5, "not_scheduled": 3, "unknown": 0}
+        assert counted_total(counts) == 12
+        assert run_share(counts) == 83.3
+
+
+def _artifact_entry(test, manifest="dom/media/test/mochitest.toml", **conds):
+    return {"test": test, "manifest": [manifest], **conds}
+
+
+class TestSummarizeManifestTests:
+    def test_counts_and_lists(self):
+        tests = [
+            _artifact_entry("dom/media/test/test_a.html", **{"skip-if": "os == 'android'"}),
+            _artifact_entry("dom/media/test/test_b.html"),
+            _artifact_entry("dom/media/test/test_c.html", **{"skip-if": "true"}),
+            _artifact_entry("dom/media/test/test_w.html", **{"run-if": "wmfme"}),
+            _artifact_entry("dom/media/webrtc/t.html"),
+            _artifact_entry("dom/media/test/perf.js", manifest="dom/media/test/perftest.toml"),
+            _artifact_entry("dom/media/test/b.js", manifest="dom/media/test/browser.toml"),
+        ]
+        s = summarize_manifest_tests(tests)
+        assert s["total"] == 5
+        android = s["by_platform"]["android"]
+        assert android["disabled"] == 2
+        assert android["not_scheduled"] == 1
+        assert android["not_applicable"] == 1
+        assert s["by_platform"]["win"]["variant_only"] == 1
+        assert s["by_kind"]["browser"]["tests"] == 1
+        listed = {t["test"]: t["states"] for t in s["listed"]}
+        assert listed["dom/media/test/test_c.html"]["linux"] == "disabled"
+        assert "dom/media/test/test_b.html" not in listed
+
+    def test_reports_os_versions_no_config_models(self):
+        s = summarize_manifest_tests([_artifact_entry(
+            "dom/media/test/a.html", **{"skip-if": "os == 'mac' && os_version == '14.70'"})])
+        assert s["unknown_os_versions"] == ["14.70"]
+
+    def test_unknown_identifiers(self):
+        assert unknown_identifiers(["swgl && os == 'win'", "foo"], known_identifiers()) == {"foo"}
+
+
+class TestReftests:
+    def test_includes(self):
+        text = "skip-if(Android) include ../sub/reftest.list\n# include x.list\n"
+        assert reftest_includes(text, "dom/media/test/reftest/reftest.list") == [
+            "dom/media/test/sub/reftest.list"]
+
+    def test_include_skip_applies_to_child(self):
+        texts = {
+            "dom/media/test/reftest/reftest.list":
+                "skip-if(Android) include color_quads/reftest.list\n"
+                "== a.html a-ref.html\n",
+            "dom/media/test/reftest/color_quads/reftest.list":
+                "skip-if(winWidget) == b.webm b.png # bug 1234567\n",
+            "dom/media/test/crashtests/crashtests.list": "load c.html\nskip load d.html\n",
+        }
+        tests = {t["test"]: t for t in parse_reftest_lists(texts)}
+        assert tests["dom/media/test/reftest/color_quads/b.webm"]["skip_if"] == [
+            "Android", "winWidget"]
+        assert tests["dom/media/test/reftest/a.html"]["kind"] == "reftest"
+        assert tests["dom/media/test/reftest/color_quads/b.webm"]["bugs"] == ["1234567"]
+        assert tests["dom/media/test/crashtests/d.html"]["skip_if"] == ["true"]
+        s = summarize_reftests(list(tests.values()))
+        assert s["by_platform"]["android"]["disabled"] == 2
+        assert s["by_platform"]["win"]["disabled"] == 2
+        assert s["by_kind"]["crashtest"]["tests"] == 2
+
+
+_WPT_SUMMARY = {
+    "media-source": {"_tests": {
+        "a.html": {"_filename": "a.html", "disabled": [
+            [None, "https://bugzilla.mozilla.org/show_bug.cgi?id=1288343"]]},
+        "b.html": {"_filename": "b.html", "intermittent": [
+            ['(os == "win") and debug', ["OK", "CRASH"]]]},
+    }},
+    "encrypted-media": {"disabled": [
+        ["verify", "https://bugzilla.mozilla.org/show_bug.cgi?id=2079432"],
+        ['(os == "mac") and not vmpSigned', "https://bugzilla.mozilla.org/show_bug.cgi?id=2067309"],
+        ['(os == "linux")', "bug 3333333"],
+    ], "_tests": {"e.html": {"_filename": "e.html"}}},
+    "webcodecs": {"_tests": {
+        "f.any.html?vp8": {"_filename": "f.any.js",
+                           "disabled": [['os == "android"', "bug 7"]]},
+        "f.any.html?av1": {"_filename": "f.any.js"},
+    }},
+}
+_WPT_FILES = {
+    "media-source": ["media-source/a.html", "media-source/b.html", "media-source/c.html"],
+    "encrypted-media": ["encrypted-media/e.html", "encrypted-media/sub/no-ini.html"],
+    "webcodecs": ["webcodecs/f.any.js"],
+}
+
+
+class TestWptMetadata:
+    def _s(self):
+        return summarize_wpt_metadata(_WPT_SUMMARY, _WPT_FILES)
+
+    def test_counts(self):
+        ms = self._s()["media-source"]
+        assert ms["tests"] == 3
+        assert ms["by_platform"]["linux"]["disabled"] == 1
+        assert ms["by_platform"]["linux"]["running"] == 2
+        assert ms["intermittent"]["win"] == 1
+        assert ms["intermittent"]["linux"] == 0
+
+    def test_dir_disable_reaches_files_without_metadata(self):
+        em = self._s()["encrypted-media"]
+        assert em["by_platform"]["linux"]["disabled"] == 2
+
+    def test_signed_variant_runs_eme_on_mac(self):
+        em = self._s()["encrypted-media"]
+        assert em["by_platform"]["mac"]["variant_only"] == 2
+        assert em["by_platform"]["mac"]["disabled"] == 0
+
+    def test_bug_is_from_the_matching_entry_only(self):
+        listed = {t["test"]: t for t in self._s()["encrypted-media"]["listed"]}
+        assert listed["encrypted-media/e.html"]["bugs"] == ["2067309", "3333333"]
+        assert "2079432" not in listed["encrypted-media/sub/no-ini.html"]["bugs"]
+
+    def test_file_disabled_only_when_every_variant_is(self):
+        wc = self._s()["webcodecs"]
+        assert wc["by_platform"]["android"]["disabled"] == 0
+
+
+class TestStaleSkips:
+    def _bug(self, i, status="RESOLVED", resolution="FIXED", summary="s",
+             created="2020-12-04T00:00:00Z"):
+        return {"id": i, "status": status, "resolution": resolution,
+                "creation_time": created,
+                "last_change_time": "2021-01-01T00:00:00Z", "summary": summary}
+
+    def _ann(self, line, bugs, key="skip-if"):
+        return {"file": "f.toml", "line": line, "section": "t", "key": key,
+                "cond": "x", "bugs": bugs}
+
+    def test_fixed_bug_is_a_reenable_candidate(self):
+        anns = [self._ann(1, ["1"]), self._ann(2, ["2"]), self._ann(3, [])]
+        bugs = {"1": self._bug(1),
+                "2": self._bug(2, "NEW", "", created="2025-12-04T00:00:00Z")}
+        s = stale_skips(anns, bugs, NOW)
+        assert (s["total"], s["cite_bug"], s["no_bug"]) == (3, 2, 1)
+        assert [c["bug"] for c in s["candidates"]] == [1]
+        assert s["candidates_by_kind"] == {"manifest": 1, "wpt": 0}
+        assert s["median_bug_age_days"] == (2191 + 365) / 2
+
+    def test_fail_if_is_not_a_skip(self):
+        s = stale_skips([self._ann(1, ["1"], key="fail-if"),
+                         self._ann(2, ["1"], key="fails-if")], {"1": self._bug(1)}, NOW)
+        assert s["total"] == 0
+        assert s["expected_failures"] == 2
+        assert s["candidates"] == []
+
+    def test_process_bug_is_demoted(self):
+        assert is_process_bug("Disable EME persistent-license WPT")
+        assert is_process_bug("Run mochitest-browser-chrome (opt) on macosx1500-aarch64-vms")
+        assert is_process_bug("Add macosx1500 platform")
+        assert not is_process_bug("Non PCM encoded Wave files do not play")
+        s = stale_skips([self._ann(1, ["1"])],
+                        {"1": self._bug(1, summary="Disable test_x on Android")}, NOW)
+        assert s["candidates_by_kind"] == {"manifest": 0, "wpt": 0}
+        assert s["process_bug_skips"] == 1
+        assert s["candidate_bugs"][0]["process_bug"] is True
+
+    def test_grouped_by_bug(self):
+        s = stale_skips([self._ann(1, ["4"]), self._ann(2, ["4"])], {"4": self._bug(4)}, NOW)
+        assert len(s["candidate_bugs"]) == 1
+        assert [k["line"] for k in s["candidate_bugs"][0]["skips"]] == [1, 2]
+
+    def test_closed_but_not_fixed(self):
+        s = stale_skips([self._ann(1, ["9"])], {"9": self._bug(9, resolution="INCOMPLETE")}, NOW)
+        assert s["candidates"] == []
+        assert s["cite_closed"] == 1
+
+    def test_attach_reasons(self):
+        listed = [{"test": "dom/media/test/test_a.html",
+                   "manifest": "dom/media/test/mochitest.toml"}]
+        anns = [{"file": "dom/media/test/mochitest.toml", "section": "test_a.html",
+                 "key": "skip-if", "bugs": ["5"]},
+                {"file": "dom/media/test/mochitest.toml", "section": "DEFAULT",
+                 "key": "skip-if", "bugs": ["6"]},
+                {"file": "dom/media/test/mochitest.toml", "section": "test_a.html",
+                 "key": "fail-if", "bugs": ["7"]}]
+        assert attach_skip_reasons(listed, anns)[0]["bugs"] == ["5", "6"]
+
+
+def _counts(**kw):
+    base = {"running": 0, "partial": 0, "variant_only": 0, "disabled": 0,
+            "not_applicable": 0, "not_scheduled": 0, "unknown": 0}
+    return {**base, **kw}
+
+
+class TestBuildView:
+    def _raw(self):
+        return {
+            "fetched_at": "2026-12-04T00:00:00Z",
+            "sources": {"test_info": {"date": "2026-12-04"},
+                        "wpt_summary": {"date": "2026-11-20T00:00:00Z"}},
+            "manifest": {"total": 100, "listed": [],
+                         "by_kind": {"mochitest": {"tests": 100, **{
+                             p: _counts(running=95, disabled=5) for p in PLATFORMS}}},
+                         "by_platform": {p: _counts(running=100 - d, disabled=d)
+                                         for p, d in zip(PLATFORMS, (5, 5, 5, 20))}},
+            "wpt": {"media-source": {"tests": 100, "listed": [],
+                                     "intermittent": {p: 1 for p in PLATFORMS},
+                                     "by_platform": {p: _counts(running=100 - d, disabled=d)
+                                                     for p, d in zip(PLATFORMS, (0, 0, 0, 30))}}},
+        }
+
+    def test_gecko_and_wpt_shares_are_separate(self):
+        sc = {s["platform"]: s for s in build_testhealth_view(self._raw())["scorecard"]}
+        assert sc["android"]["gecko"]["share"] == 80.0
+        assert sc["android"]["wpt"]["share"] == 70.0
+        assert sc["linux"]["gecko"]["disabled"] == 5
+
+    def test_missing_sections_are_named(self):
+        v = build_testhealth_view(self._raw())
+        assert set(v["missing"]) == {"reftests", "stale", "intermittents", "interop", "coverage"}
+
+    def test_stale_source_flagged(self):
+        v = build_testhealth_view(self._raw())
+        assert v["freshness"]["stale"] == ["wpt_summary"]
+        assert v["freshness"]["ages"]["test_info"] == 0
+
+    def test_rows_cover_suites_and_wpt_dirs(self):
+        rows = build_testhealth_view(self._raw())["rows"]
+        assert [(r["family"], r["name"]) for r in rows] == [
+            ("Gecko harness", "mochitest"), ("Web platform tests", "media-source")]
+        assert rows[1]["by_platform"]["android"]["share"] == 70.0
+
+    def test_empty_input(self):
+        assert build_testhealth_view(None) is None
+
+    def test_source_ages(self):
+        assert source_ages({"a": {"date": "2026-11-01"}}, "2026-12-04T00:00:00Z") == {
+            "ages": {"a": 33}, "stale": ["a"]}

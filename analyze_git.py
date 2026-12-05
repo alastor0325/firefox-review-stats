@@ -413,9 +413,12 @@ def _generate_for_team(
         testhealth_data = build_testhealth_view(
             json.loads(testhealth_path.read_text(encoding="utf-8")))
         if testhealth_data:
-            print(f"[{team.slug}] Test health: " + ", ".join(
-                f"{s['label']} {s['running_pct']}%"
-                for s in testhealth_data["scorecard"]) + " of tests run")
+            print(f"[{team.slug}] Test health (Gecko harness / WPT run): " + ", ".join(
+                f"{s['label']} {s['gecko']['share']}% / "
+                f"{(s['wpt'] or {}).get('share')}%"
+                for s in testhealth_data["scorecard"]))
+            for w in testhealth_data["warnings"]:
+                print(f"[{team.slug}] Test health WARNING: {w}")
 
     html_path = team_dir / "index.html"
     html_path.write_text(

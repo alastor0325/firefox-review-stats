@@ -30,6 +30,7 @@ only the test-info artifact is required, since the score rests on it.
 import argparse
 import gzip
 import json
+import re
 import subprocess
 import sys
 import time
@@ -41,8 +42,14 @@ from pathlib import Path
 from reviewstats.github_http import NETWORK_ERRORS
 from reviewstats.testhealth import (
     COVERAGE_PLATFORMS,
-    STOCKWELL_WINDOW_DAYS,
     WPT_DIRS,
+    attach_skip_reasons,
+    known_identifiers,
+    parse_reftest_lists,
+    reftest_includes,
+    summarize_reftests,
+    unknown_identifiers,
+    STOCKWELL_WINDOW_DAYS,
     in_playback_scope,
     interop_by_dir,
     skip_annotations,
@@ -55,11 +62,13 @@ from reviewstats.testhealth import (
 
 UA = "firefox-review-stats (media dashboard; github.com/alastor0325/firefox-review-stats)"
 TC_INDEX = "https://firefox-ci-tc.services.mozilla.com/api/index/v1/task"
-TEST_INFO = (f"{TC_INDEX}/gecko.v2.mozilla-central.latest.source.test-info-all"
-             "/artifacts/public/test-info-all-tests.json")
-WPT_SUMMARY = (f"{TC_INDEX}/gecko.v2.mozilla-central.latest.source."
-               "source-wpt-metadata-summary/artifacts/public/summary.json")
-RAW_MANIFEST = "https://raw.githubusercontent.com/mozilla-firefox/firefox/main/{}"
+TC_QUEUE = "https://firefox-ci-tc.services.mozilla.com/api/queue/v1/task"
+TEST_INFO_NS = "gecko.v2.mozilla-central.latest.source.test-info-all"
+WPT_SUMMARY_NS = "gecko.v2.mozilla-central.latest.source.source-wpt-metadata-summary"
+TEST_INFO = f"{TC_INDEX}/{TEST_INFO_NS}/artifacts/public/test-info-all-tests.json"
+WPT_SUMMARY = f"{TC_INDEX}/{WPT_SUMMARY_NS}/artifacts/public/summary.json"
+RAW_MANIFEST = "https://raw.githubusercontent.com/mozilla-firefox/firefox/{rev}/{path}"
+WPT_ROOT = "testing/web-platform/tests/"
 BUGZILLA = "https://bugzilla.mozilla.org/rest/bug"
 TREEHERDER = "https://treeherder.mozilla.org/api"
 WPT_FYI = "https://wpt.fyi/api/runs"
@@ -121,34 +130,61 @@ def _bugs(ids: set[str]) -> dict[str, dict]:
     return out
 
 
-def _manifest_text(path: str, src: Path | None) -> str | None:
+def _task(namespace: str) -> dict:
+    """The Taskcluster task behind an index namespace."""
+    task_id = _json(f"{TC_INDEX}/{namespace}")["taskId"]
+    return _json(f"{TC_QUEUE}/{task_id}")
+
+
+def _manifest_text(path: str, src: Path | None, rev: str) -> str | None:
     if src:
         f = src / path
         return f.read_text(encoding="utf-8") if f.exists() else None
     try:
-        return _get(RAW_MANIFEST.format(path), timeout=60).decode()
+        return _get(RAW_MANIFEST.format(rev=rev, path=path), timeout=60).decode()
     except NETWORK_ERRORS:
         return None
 
 
-def fetch_staleness(tests, wpt, src, now):
-    manifests = sorted({m for t in tests for m in t.get("manifest") or []
-                        if in_playback_scope(m) and m.endswith((".toml", ".list"))
-                        and not m.endswith(("perftest.toml", "Cargo.toml"))})
+def fetch_manifest_texts(tests, src, rev) -> dict[str, str]:
+    """In-scope manifests and reftest lists, at the artifact's revision.
+
+    Fetched at the revision the conditions came from, so line links and
+    conditions agree. Included reftest lists are followed.
+    """
+    todo = sorted({m for t in tests for m in t.get("manifest") or []
+                   if in_playback_scope(m) and m.endswith((".toml", ".list"))
+                   and not m.endswith(("perftest.toml", "Cargo.toml"))})
+    texts: dict[str, str] = {}
+    while todo:
+        m = todo.pop()
+        if m in texts:
+            continue
+        text = _manifest_text(m, src, rev)
+        if text is None:
+            print(f"WARNING manifest not fetched: {m}", file=sys.stderr)
+            continue
+        texts[m] = text
+        if m.endswith(".list"):
+            todo += reftest_includes(text, m)
+    return texts
+
+
+def fetch_staleness(texts, wpt, now):
     anns = []
-    for m in manifests:
-        text = _manifest_text(m, src)
-        if text is not None:
-            anns += skip_annotations(text, m)
+    for m, text in sorted(texts.items()):
+        anns += skip_annotations(text, m)
     for d in wpt.values():
-        for r in d["disabled"]:
-            anns.append({"file": f"testing/web-platform/meta/{r['test']}.ini",
-                         "line": None, "section": r["test"], "key": "wpt-disabled",
-                         "cond": ", ".join(r["platforms"]), "bugs": r["bugs"]})
+        for r in d["listed"]:
+            off = [p for p, st in r["states"].items() if st == "disabled"]
+            if off:
+                anns.append({"file": f"testing/web-platform/meta/{r['test']}.ini",
+                             "line": None, "section": r["test"], "key": "wpt-disabled",
+                             "cond": ", ".join(off), "bugs": r["bugs"]})
     bugs = _bugs({b for a in anns for b in a["bugs"]})
     stale = stale_skips(anns, bugs, now)
-    stale["manifests"] = len(manifests)
-    return stale
+    stale["manifests"] = len(texts)
+    return stale, anns
 
 
 def fetch_intermittents(now):
@@ -239,43 +275,89 @@ def _section(name, fn, *args):
         return None
 
 
+def _is_safe_to_write(new_total: int, path: Path) -> bool:
+    """Refuse a fetch that lost over half the tests the last one had."""
+    if not path.exists():
+        return new_total > 0
+    old = (json.loads(path.read_text(encoding="utf-8")).get("manifest") or {}).get("total") or 0
+    return new_total >= old / 2
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--team", default="playback")
     ap.add_argument("--src", type=Path,
                     help="Local Firefox checkout to read manifests from, "
-                         "instead of GitHub raw.")
+                         "instead of GitHub at the artifact's revision.")
     ap.add_argument("--refresh", action="store_true",
                     help="Re-download the Taskcluster artifacts even if cached.")
     a = ap.parse_args(argv)
     now = datetime.now(timezone.utc)
+    warnings: list[str] = []
 
+    info_task = _task(TEST_INFO_NS)
+    rev = info_task["payload"]["env"]["GECKO_HEAD_REV"]
     info = _cached_json(TEST_INFO, "test-info-all-tests.json", a.refresh)
     tests = [t for group in info["tests"].values() for t in group]
     manifest = summarize_manifest_tests(tests)
-    print(f"manifest tests in scope: {manifest['total']}", file=sys.stderr)
+    print(f"manifest tests in scope: {manifest['total']} at {rev[:12]}", file=sys.stderr)
     for c in manifest["unparsed"]:
-        print(f"WARNING unparsed condition: {c!r}", file=sys.stderr)
+        warnings.append(f"unparsed condition counted as unknown: {c!r}")
+    for v in manifest["unknown_os_versions"]:
+        warnings.append(f"a condition names os_version {v!r}, which no modeled CI config runs")
+    known = known_identifiers()
+    conds = [c for t in tests if in_playback_scope(t.get("test", ""))
+             for k in ("skip-if", "run-if") for c in (t.get(k) or "").splitlines() if c.strip()]
+    for name in sorted(unknown_identifiers(conds, known)):
+        warnings.append(f"condition identifier {name!r} is not modeled; it reads as false")
 
-    wpt_totals = {}
-    for d in WPT_DIRS:
-        prefix = f"testing/web-platform/tests/{d}/"
-        wpt_totals[d] = len({t["test"] for t in tests if t["test"].startswith(prefix)})
+    texts = fetch_manifest_texts(tests, a.src, rev)
+    reftests = _section("reftests", lambda: summarize_reftests(
+        parse_reftest_lists({k: v for k, v in texts.items() if k.endswith(".list")})))
+
+    wpt_files = {d: sorted({t["test"][len(WPT_ROOT):] for t in tests
+                            if t["test"].startswith(f"{WPT_ROOT}{d}/")}) for d in WPT_DIRS}
+    wpt_task = _section("wpt task", _task, WPT_SUMMARY_NS)
     wpt = _section("wpt metadata", lambda: summarize_wpt_metadata(
-        _cached_json(WPT_SUMMARY, "wpt-summary.json", a.refresh), wpt_totals))
+        _cached_json(WPT_SUMMARY, "wpt-summary.json", a.refresh), wpt_files))
 
+    stale_and_anns = _section("staleness", fetch_staleness, texts, wpt or {}, now)
+    stale, anns = stale_and_anns if stale_and_anns else (None, [])
+    attach_skip_reasons(manifest["listed"], anns)
+
+    intermittents = _section("intermittents", fetch_intermittents, now)
+    interop = _section("interop", fetch_interop)
+    coverage = _section("coverage", fetch_coverage)
+
+    as_of = re.search(r"as of (\d{4}-\d{2}-\d{2})", info.get("description", ""))
+    sources = {
+        "test_info": {"url": TEST_INFO, "date": as_of.group(1) if as_of else info_task["created"]},
+        "wpt_summary": {"url": WPT_SUMMARY, "date": wpt_task["created"] if wpt_task else None},
+        "intermittents": {"date": intermittents["window"][1] if intermittents else None},
+        "interop": {"date": min(r["date"] for r in interop["runs"].values()) if interop else None},
+        "coverage": {"date": coverage["uploaded"] if coverage else None},
+    }
     data = {
         "fetched_at": now.isoformat(timespec="seconds"),
-        "sources": {"test_info": TEST_INFO, "wpt_summary": WPT_SUMMARY},
+        "revision": rev,
+        "sources": sources,
+        "warnings": warnings,
         "manifest": manifest,
+        "reftests": reftests,
         "wpt": wpt,
-        "stale": _section("staleness", fetch_staleness, tests, wpt or {}, a.src, now),
-        "intermittents": _section("intermittents", fetch_intermittents, now),
-        "interop": _section("interop", fetch_interop),
-        "coverage": _section("coverage", fetch_coverage),
+        "stale": stale,
+        "intermittents": intermittents,
+        "interop": interop,
+        "coverage": coverage,
     }
+    for w in warnings:
+        print(f"WARNING {w}", file=sys.stderr)
     path = Path(a.team) / "data_testhealth.json"
+    if not _is_safe_to_write(manifest["total"], path):
+        print(f"refusing to write {path}: test count fell to {manifest['total']}",
+              file=sys.stderr)
+        return 1
     path.write_text(json.dumps(data, indent=1), encoding="utf-8")
     print(f"wrote {path}", file=sys.stderr)
     return 0
