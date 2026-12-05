@@ -21,6 +21,10 @@ from reviewstats.testhealth import (
     interop_by_dir,
     is_process_bug,
     configs_from_tasks,
+    coverage_suites,
+    default_share,
+    landed_a_disable,
+    wpt_conditions,
     disabled_blocks,
     intermittent_kind,
     known_identifiers,
@@ -759,3 +763,85 @@ class TestEval2Fixes:
             "manifest": "m.toml", "kind": "mochitest", "skip_if": ["os == 'android'"],
             "platforms": ["android"], "bugs": ["1", "2", "3"], "tests": 3}]
         assert disabled_blocks(listed[:2]) == []
+
+
+class TestEval3Fixes:
+    """Findings of the third independent eval, each pinned by a test."""
+
+    def test_run_if_wins_over_skip_if(self, configs):
+        # test_hw_video_decoding: skip-if !mda_gpu, run-if os == 'win'. On
+        # Linux it is scoped away, not disabled.
+        cfgs = _cfgs(configs, "mac", "mochitest-media")
+        assert platform_state(["!mda_gpu"], ["os == 'win'"], cfgs) == "not_applicable"
+
+    def test_not_equal_skip_if_is_scoping_in_toml(self, configs):
+        s = summarize_manifest_tests(
+            [_artifact_entry("dom/media/test/test_gv.html", **{"skip-if": "os != 'android'"})],
+            configs, {"dom/media/test/mochitest.toml": {"subsuite": "media", "tags": {}}})
+        assert s["by_platform"]["mac"]["disabled"] == 0
+        assert s["by_platform"]["mac"]["not_applicable"] == 1
+        assert s["by_platform"]["android"]["running"] == 1
+
+    def test_scoping_combines_with_run_if(self):
+        assert split_scoping(["os != 'android'", "debug"]) == (["debug"], ["os == 'android'"])
+
+    @pytest.mark.parametrize("bug,why", [
+        ({"summary": "Crash in Foo", "whiteboard": "[stockwell disabled]"}, "stockwell"),
+        ({"summary": "Crash in Foo", "landed_disable": True}, "landed"),
+        ({"summary": "Intermittent test_x.html | timed out"}, "intermittent"),
+    ])
+    def test_disabling_fixes_are_weak(self, bug, why):
+        assert why in weak_reason({}, bug)
+
+    def test_landing_comment_detection(self):
+        assert landed_a_disable(["Pushed by a@b.c:\nhttps://hg.mozilla.org/x/rev/1\n"
+                                 "Disable test_loop.html in wmfme. r=me"])
+        assert not landed_a_disable(["Disable it please"])  # not a landing
+        assert not landed_a_disable(["Pushed by a@b.c:\nFix the race. r=me"])
+
+    def _bug(self, i, status, changed, resolved=None):
+        return {"id": i, "status": status, "resolution": "FIXED" if status == "RESOLVED" else "",
+                "summary": "Crash in Foo", "creation_time": "2010-01-01T00:00:00Z",
+                "last_change_time": changed, "cf_last_resolved": resolved}
+
+    def test_fixed_age_uses_resolution_date(self):
+        anns = [{"file": "m.toml", "line": 1, "section": "t", "key": "skip-if",
+                 "cond": "true", "bugs": ["1111111"], "ambiguous": False}]
+        bugs = {"1111111": self._bug(1111111, "RESOLVED", "2025-12-04T00:00:00Z",
+                                     "2016-12-04T00:00:00Z")}
+        (c,) = stale_skips(anns, bugs, NOW)["candidates"]
+        assert c["closed_days"] > 3650
+
+    def test_dormant_open_bug(self):
+        anns = [{"file": "m.toml", "line": n, "section": f"t{n}", "key": "skip-if",
+                 "cond": "os == 'android'", "bugs": ["1232305"], "ambiguous": False}
+                for n in (1, 2)]
+        bugs = {"1232305": self._bug(1232305, "NEW", "2019-12-06T00:00:00Z")}
+        s = stale_skips(anns, bugs, NOW)
+        assert s["dormant_skips"] == 2
+        assert s["dormant_bugs"][0]["bug"] == 1232305
+        recent = {"1232305": self._bug(1232305, "NEW", "2026-11-01T00:00:00Z")}
+        assert stale_skips(anns, recent, NOW)["dormant_skips"] == 0
+
+    def test_wpt_rows_are_not_blanket_skips(self):
+        t = lambda n: {"test": n, "manifest": "webvtt", "kind": "wpt", "skip_if": [],
+                       "bugs": [], "states": {"linux": "disabled"}}
+        assert disabled_blocks([t(1), t(2), t(3)]) == []
+
+    def test_default_share(self):
+        c = {"running": 10, "partial": 0, "variant_only": 30, "disabled": 0,
+             "not_applicable": 0, "not_scheduled": 0, "unknown": 0}
+        assert run_share(c) == 100.0 and default_share(c) == 25.0
+
+    def test_coverage_suites(self, variants):
+        labels = ["test-linux2404-64-ccov/opt-mochitest-plain-1",
+                  "test-linux2404-64-ccov/opt-mochitest-browser-media",
+                  "test-windows11-64-24h2-ccov/opt-mochitest-media-wmfme-1",
+                  "test-windows11-64-24h2/opt-mochitest-media"]
+        assert coverage_suites(labels, variants) == {
+            "linux": {"mochitest-browser-media": ["default"]},
+            "win": {"mochitest-media": ["wmfme"]}}
+
+    def test_wpt_conditions(self):
+        assert wpt_conditions(_WPT_SUMMARY, ["encrypted-media"]) == [
+            "verify", '(os == "mac") and not vmpSigned', '(os == "linux")']

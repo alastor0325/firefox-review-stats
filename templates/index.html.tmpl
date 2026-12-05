@@ -3888,10 +3888,14 @@ function renderTestHealth() {
     const vo = g.variant_only + (s.wpt ? s.wpt.variant_only : 0);
     const noDef = (T.media_runs?.[s.platform] || []).filter(e => e.suite === 'mochitest-media').every(e => e.variant != null);
     if (vo) more.push(`<b>${fmt(vo)}</b> run only in a variant${noDef ? ': no default mochitest-media run, see "What CI runs for media" below' : ''}`);
+    const mm = (T.media_runs?.[s.platform] || []).filter(e => e.suite === 'mochitest-media');
+    const mmDef = mm.find(e => e.variant == null), mmAll = new Set(mm.flatMap(e => e.configs).filter(c => !c.includes("hw-ref")));
+    if (mmDef && mmDef.configs.length < mmAll.size) more.push(`default mochitest-media run only on <b>${mmDef.configs.map(esc).join(', ')}</b>`);
     if (g.partial) more.push(`<b>${fmt(g.partial)}</b> skipped in some configs`);
     if (g.not_applicable) more.push(`${fmt(g.not_applicable)} scoped to other platforms`);
     if (g.not_scheduled) more.push(`${fmt(g.not_scheduled)} in suites not run here`);
     if (g.unknown) more.push(`<b>${fmt(g.unknown)}</b> with an unreadable condition`);
+    if (g.default_share != null) more.unshift(`<b>${g.default_share}%</b> run in a default config (no variant)`);
     more.push(s.line_coverage == null ? 'no coverage build' : `<b>${s.line_coverage}%</b> line coverage`);
     return `<div class="th-tile"><div class="th-tile-h">${esc(s.label)}</div>
       <div class="th-two">${share(g, 'Gecko harness')}${share(s.wpt, 'WPT')}</div>
@@ -3939,7 +3943,7 @@ function renderTestHealth() {
       ${why(`a test counts as running if any CI job runs it, but which job matters. The default job (Fission on, hardware WebRender) is closest to what users ship; a variant turns one thing off or on. This table shows, from mozilla-central's task graph, which variants run each media suite. A cell marked "no default run" means every test in it runs only with something changed from the shipping setup. ${PLATS.filter(p => !hw(p)).map(p => esc(LABEL[p])).join(', ') || 'No platform'} has no <code>mda-gpu</code> run, the variant that runs media-gpu tests on a GPU worker, so hardware decoding is not tested there. "Only on" names the machines a default run is limited to: a test that is skipped there runs nowhere else by default on that platform. Hover an entry for its machines.`)}
       <div class="table-wrap"><table class="th-list th-runs"><thead><tr><th>Suite</th>${PLATS.map(p => `<th>${esc(LABEL[p])}</th>`).join('')}</tr></thead>
       <tbody>${suites.map(su => `<tr><td>${esc(SUITE_L[su])}</td>${PLATS.map(p => rcell(p, su)).join('')}</tr>`).join('')}</tbody></table></div>
-      <p class="footer-note">d = debug, o = opt. Variants: nofis = Fission off, swr = software WebRender, nogpu = no GPU process, wmfme = Media Foundation media engine, mda-gpu = GPU worker, emewmf / emesigned = PlayReady / signed CDM, isolated / java-media = GeckoView isolated process / Java decoder, repeat / standalone = test-verify runs. The schedule comes from the <code>mochitest-media</code> entry in <code>taskcluster/kinds/mochitest/kind.yml</code> and <code>taskcluster/test_configs/variants.yml</code>.</p>`;
+      <p class="footer-note">d = debug, o = opt. Variants: nofis = Fission off, swr = software WebRender, nogpu = no GPU process, wmfme = Media Foundation media engine, mda-gpu = GPU worker, emewmf / emesigned = PlayReady / signed CDM, isolated / java-media = GeckoView isolated process / Java decoder, repeat = every test run twice, standalone = browser restarted between tests. The schedule comes from the <code>mochitest-media</code> entry in <code>taskcluster/kinds/mochitest/kind.yml</code> and <code>taskcluster/test_configs/variants.yml</code>.</p>`;
   }
 
   // One condition that turns off many tests at once.
@@ -3947,11 +3951,11 @@ function renderTestHealth() {
   if (blocks.length) {
     const blockTests = blocks.reduce((n, b) => n + b.tests, 0);
     document.getElementById('th-blocks').innerHTML = `
-      <h2>Blanket skips</h2>
-      ${why(`one condition in one manifest often turns off a whole group. These ${blocks.length} conditions disable ${fmt(blockTests)} tests between them. Each is one edit to undo, so they are the cheapest place to win coverage back: re-run the group on try without the condition and keep the tests that pass.`)}
+      <h2>Same condition, many tests</h2>
+      ${why(`a few conditions, copied onto many tests of one manifest, explain most of a platform's loss. These ${blocks.length} groups disable ${fmt(blockTests)} tests between them. Each group is one try push to check: remove the condition from the whole group, run the suite on the platform, and keep the tests that pass. Each test has its own annotation, so the edit touches every line.`)}
       <div class="table-wrap"><table class="th-list"><thead><tr><th>Manifest or directory</th><th>Condition</th><th>Platforms</th><th class="num">Tests</th><th>Cited bugs</th></tr></thead><tbody>
-      ${blocks.map(b => `<tr><td>${b.kind === 'wpt' ? esc(short(b.manifest)) + ' <small>(WPT)</small>' : sfx(b.manifest)}</td>
-        <td>${b.skip_if.length ? b.skip_if.map(c => `<code>${esc(c)}</code>`).join('<br>') : '<small>per-file WPT metadata</small>'}</td>
+      ${blocks.map(b => `<tr><td>${sfx(b.manifest)}</td>
+        <td>${b.skip_if.map(c => `<code>${esc(c)}</code>`).join('<br>')}</td>
         <td>${b.platforms.map(p => esc(LABEL[p])).join(', ')}</td><td class="num">${fmt(b.tests)}</td>
         <td>${b.bugs.length ? b.bugs.slice(0, 6).map(bug).join(', ') + (b.bugs.length > 6 ? ` <small>+${b.bugs.length - 6}</small>` : '') : '<span class="th-zero">none</span>'}</td></tr>`).join('')}
       </tbody></table></div>`;
@@ -3965,7 +3969,7 @@ function renderTestHealth() {
       .sort((x, y) => (x.kind + x.test).localeCompare(y.kind + y.test));
     document.getElementById('th-disabled').innerHTML = `<thead><tr><th>Test</th><th>Kind</th><th>Condition</th><th>Cited bugs</th><th>State</th></tr></thead><tbody>`
       + rows.map(t => `<tr><td>${t.kind === 'wpt' ? `<a href="https://wpt.fyi/results/${escA(t.test)}?label=master&label=experimental" target="_blank" rel="noopener">${esc(t.test)}</a>` : sfx(t.test)}</td>
-        <td>${esc(t.kind)}</td><td>${(t.skip_if || []).concat((t.run_if || []).map(c => 'run-if: ' + c)).map(c => `<code>${esc(c)}</code>`).join('<br>')}</td>
+        <td>${esc(t.kind)}</td><td>${t.kind === 'wpt' ? '<small>disabled in its WPT metadata</small>' : (t.skip_if || []).concat((t.run_if || []).map(c => 'run-if: ' + c)).map(c => `<code>${esc(c)}</code>`).join('<br>')}</td>
         <td>${(t.bugs || []).map(bug).join(', ') || '<span class="th-zero">none</span>'}</td>
         <td class="th-state">${esc(STATE[t.states[p]] || t.states[p])}</td></tr>`).join('') + '</tbody>';
   };
@@ -3989,7 +3993,7 @@ function renderTestHealth() {
         <div class="table-wrap"><table class="th-list">${head}<tbody>${list(gs)}</tbody></table></div></details>` : '';
     document.getElementById('th-stale').innerHTML = `
       <h2>Skips that may have outlived their reason</h2>
-      ${why('a skip is added to make CI green while a bug is open. When the bug is fixed, nothing removes the skip, so the test stays off. Each row below is a skip whose cited bugs are all closed, one of them RESOLVED FIXED: a lead to re-enable the test, not proof, since a fix can be partial. A skip that also cites an open bug is left out. Only skips count here: fail-if and fails-if tests still run, and CI reports an unexpected pass once the bug is fixed.')}
+      ${why('a skip is added to make CI green while a bug is open. When the bug is fixed, nothing removes the skip, so the test stays off. Each row below is a skip whose cited bugs are all closed, one of them RESOLVED FIXED: a lead to re-enable the test, not proof, since a fix can be partial. A skip that also cites an open bug is left out. A bug that was closed by the skip itself (a [stockwell disabled] whiteboard, a landing that disables a test, an intermittent-failure bug) is a weaker lead, with the reason shown. Only skips count here: fail-if and fails-if tests still run, and CI reports an unexpected pass once the bug is fixed.')}
       <div class="th-stats">
         ${stat(fmt(st.total), 'skip annotations')}
         ${stat(fmt(st.no_bug), 'cite no bug')}
@@ -3999,7 +4003,12 @@ function renderTestHealth() {
       </div>
       ${tbl('Manifest skips citing a fixed bug', groups('manifest', false), true)}
       ${tbl('WPT tests disabled for a fixed bug', groups('wpt', false), false)}
-      ${tbl('Weaker leads: the bug may not be the reason for the skip', groups('manifest', true).concat(groups('wpt', true)), false)}`;
+      ${tbl('Weaker leads: the bug may not be the reason for the skip', groups('manifest', true).concat(groups('wpt', true)), false)}
+      ${(st.dormant_bugs || []).length ? `<details class="sub-details"><summary>Skips citing only open bugs untouched for 5+ years (${fmt(st.dormant_skips)} skips, ${st.dormant_bugs.length} bugs)</summary>
+        <p class="footer-note">Nobody is working towards these re-enables. The bug is open, so the skip is not stale by the rule above, but the bug is dead: re-run the test, or close the bug and keep the skip on purpose.</p>
+        <div class="table-wrap"><table class="th-list"><thead><tr><th>Cited bug (open)</th><th>Skips citing it</th><th class="num">Skips</th><th class="num">Idle for</th></tr></thead><tbody>
+        ${st.dormant_bugs.map(g => `<tr><td>${bug(g.bug)}<br><small>${esc(g.summary)}</small></td><td>${g.skips.slice(0, 8).map(c => `${sfx(c.file, c.line)}${c.section ? ` <small>${esc(c.section)}</small>` : ''}`).join('<br>')}${g.skips.length > 8 ? `<br><small>+${g.skips.length - 8} more</small>` : ''}</td><td class="num">${g.skips.length}</td><td class="num">${years(g.idle_days)}</td></tr>`).join('')}
+        </tbody></table></div></details>` : ''}`;
   }
 
   // Intermittents.
@@ -4028,7 +4037,7 @@ function renderTestHealth() {
       <details class="sub-details"><summary>Open over a year and still firing (${it.old_firing.length})</summary>
         <div class="table-wrap"><table class="th-list">${bh}<tbody>${bugRows(it.old_firing)}</tbody></table></div></details>
       <details class="sub-details"><summary>Raw failure counts by platform (top ${it.platform_sample} bugs)</summary>
-        <p class="footer-note">Raw counts, not a rate: a platform with more CI jobs fails more often for the same flakiness. Use them to see where a bug fires, not to rank platforms. Components: Audio/Video (all), Web Audio; media tests whose bugs are filed elsewhere are missed.</p>
+        <p class="footer-note">Raw counts, not a rate: a platform with more CI jobs fails more often for the same flakiness. Use them to see where a bug fires, not to rank platforms. Bugs are picked by Bugzilla component (Audio/Video, Web Audio), not by test path, so a bug filed there about a test outside dom/media (for example toolkit/content) is included, and a media test whose bug is filed elsewhere is missed.</p>
         <div class="th-bars">${bars}</div></details>`;
   }
 
@@ -4045,7 +4054,8 @@ function renderTestHealth() {
       `<tr><td>${sfx(f.path)}</td><td class="num">${fmt(f.covered)} / ${fmt(f.total)}</td><td class="num">${f.pct}%</td></tr>`).join('');
     document.getElementById('th-gap').innerHTML = `
       <h2>Code the tests do not reach</h2>
-      ${why('the sections above count tests; this one checks what they reach. A decoder or CDM path with no coverage on a platform has no test there at all, enabled or not. Areas are sorted lowest first, and a dash means the platform has no build of that code.')}
+      ${why('the sections above count tests; this one checks what the coverage builds reach. Low coverage has three causes, and each has a different fix: no test exists (add one), the coverage build does not run the suite that has the test (schedule it, see the list below), or the code runs in a process whose coverage is not collected. Areas are sorted lowest first, and a dash means the platform has no build of that code.')}
+      ${cv.suites ? `<p class="footer-note">Media suites each coverage build runs: ${['linux', 'win', 'android'].map(p => `${esc(LABEL[p] || p)}: ${Object.keys(cv.suites[p] || {}).length ? Object.entries(cv.suites[p]).map(([su, vs]) => `${esc(su)} <small>(${vs.map(esc).join(', ')})</small>`).join(', ') : '<b>none</b>'}`).join(' · ')}.${['linux', 'win', 'android'].filter(p => !(cv.suites[p] || {})['mochitest-media']).map(p => ` <b>${esc(LABEL[p] || p)} coverage does not run mochitest-media</b>, so media code those tests reach reads low there.`).join('')} Code that runs only in the utility, GPU or RDD process (the Media Foundation engine, remote CDMs) can read 0% even when tests run it, if that process's coverage is not collected.</p>` : ''}
       <p class="footer-note">Line coverage of playback source (tests and vendored code left out), revision <code>${esc((cv.rev || '').slice(0, 12))}</code>, uploaded ${esc((cv.uploaded || '').slice(0, 10))}: ${CP.map(k => cv.platforms[k] ? `${CL[k]} <b>${cv.platforms[k].pct}%</b>` : '').filter(Boolean).join(' · ')}. No macOS coverage build exists, so platforms/apple is never measured. Uploads vary by a few points; read the trend, not one week.</p>
       ${(cv.never_run_areas || []).length ? `<p class="footer-note">Not ranked: ${cv.never_run_areas.map(n => `<code>${esc(n)}</code>`).join(', ')} shows 0% on every coverage build. That code is most likely not built in any tested configuration, so this says no CI build compiles it, not that its tests are missing.</p>` : ''}
       <div class="table-wrap"><table class="th-heat"><thead><tr><th>Area</th><th class="num">Lines</th>${CP.map(k => `<th class="num">${CL[k]}</th>`).join('')}</tr></thead><tbody>${areaRows}</tbody></table></div>
@@ -4060,14 +4070,15 @@ function renderTestHealth() {
     const runs = io.runs || {};
     const rowsI = Object.entries(io.dirs).map(([d, r]) => {
       const vals = B.map(b => r[b]).filter(v => v != null);
-      const low = vals.length === 3 && r.firefox === Math.min(...vals);
+      const low = vals.length === 3 && r.tests >= 20 && r.firefox === Math.min(...vals);
       return `<tr><td>${esc(short(d))}</td><td class="num">${fmt(r.tests)}</td>
         ${B.map(b => `<td class="num${b === 'firefox' && low ? ' th-low' : ''}">${r[b] == null ? '—' : (b === 'firefox' && low ? '<b>' + r[b] + '%</b> <small>lowest</small>' : r[b] + '%')}</td>`).join('')}
-        <td class="num">${r.firefox_only ? `<a href="https://wpt.fyi/results/${escA(d)}?label=experimental&label=master&aligned" target="_blank" rel="noopener">${r.firefox_only}</a>` : '·'}</td></tr>`;
+        <td class="num">${r.firefox_only ? `<a href="https://wpt.fyi/results/${escA(d)}?label=experimental&label=master&aligned" target="_blank" rel="noopener">${r.firefox_only}</a>` : '·'}</td></tr>`
+        + ((r.firefox_only_tests || []).length ? `<tr class="th-note"><td colspan="6"><details><summary><small>Fail only in Firefox (${r.firefox_only_tests.length})</small></summary><small>${r.firefox_only_tests.slice(0, 40).map(t => `<a href="https://wpt.fyi/results${escA(t)}?label=experimental&label=master&aligned" target="_blank" rel="noopener">${esc(t)}</a>`).join('<br>')}${r.firefox_only_tests.length > 40 ? `<br>+${r.firefox_only_tests.length - 40} more` : ''}</small></details></td></tr>` : '');
     }).join('');
     document.getElementById('th-interop').innerHTML = `
       <h2>Media WPT across browsers</h2>
-      ${why('a test that passes in Chrome and Safari but fails in Firefox points at a Firefox bug, not a test bug, so these are the spec gaps a web developer meets. This is the one section that is not per platform: wpt.fyi runs Firefox and Chrome on Linux and Safari on macOS.')}
+      ${why('a test that passes in Chrome and Safari but fails in Firefox points at a Firefox bug, not a test bug, so these are the spec gaps a web developer meets. The action is the list of Firefox-only failures: each one needs a bug, or a known reason. A pass rate over fewer than 20 tests is not ranked. This is the one section that is not per platform: wpt.fyi runs Firefox and Chrome on Linux and Safari on macOS.')}
       <p class="footer-note">${B.filter(b => runs[b]).map(b => `${esc(b[0].toUpperCase() + b.slice(1))} ${esc(runs[b].version)} (${esc(runs[b].os)}, ${esc(runs[b].date)})`).join(' · ')}. Subtest pass rate over test variants all three ran (a .any.js file is several variants, so counts differ from the tables above).</p>
       <div class="table-wrap"><table class="th-list"><thead><tr><th>Directory</th><th class="num">Test variants</th><th class="num">Firefox</th><th class="num">Chrome</th><th class="num">Safari</th><th class="num">Fail only in Firefox</th></tr></thead><tbody>${rowsI}</tbody></table></div>`;
   }

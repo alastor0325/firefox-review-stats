@@ -52,6 +52,9 @@ from reviewstats.testhealth import (
     reftest_includes,
     summarize_reftests,
     unknown_identifiers,
+    landed_a_disable,
+    coverage_suites,
+    wpt_conditions,
     STOCKWELL_WINDOW_DAYS,
     in_playback_scope,
     interop_by_dir,
@@ -130,9 +133,21 @@ def _bugs(ids: set[str]) -> dict[str, dict]:
         got = _json(BUGZILLA, {
             "id": ",".join(ids_sorted[i:i + 100]),
             "include_fields": "id,status,resolution,creation_time,"
-                              "last_change_time,summary"})
+                              "last_change_time,cf_last_resolved,summary,whiteboard"})
         out.update({str(b["id"]): b for b in got["bugs"]})
     return out
+
+
+def _mark_disabling_landings(bugs: dict[str, dict]) -> None:
+    """Set `landed_disable` on FIXED bugs whose landing comment disables a test."""
+    fixed = sorted(i for i, b in bugs.items() if b.get("resolution") == "FIXED")
+    for i in range(0, len(fixed), 50):
+        batch = fixed[i:i + 50]
+        got = _json(f"{BUGZILLA}/{batch[0]}/comment", {"ids": batch[1:],
+                                                       "include_fields": "text"})
+        for bug_id, v in got["bugs"].items():
+            bugs[bug_id]["landed_disable"] = landed_a_disable(
+                [c["text"] for c in v["comments"]])
 
 
 def _task(namespace: str) -> dict:
@@ -187,6 +202,7 @@ def fetch_staleness(texts, wpt, now):
                              "line": None, "section": r["test"], "key": "wpt-disabled",
                              "cond": ", ".join(off), "bugs": r["bugs"]})
     bugs = _bugs({b for a in anns for b in a["bugs"]})
+    _mark_disabling_landings(bugs)
     stale = stale_skips(anns, bugs, now)
     stale["manifests"] = len(texts)
     return stale, anns
@@ -312,7 +328,8 @@ def main(argv: list[str] | None = None) -> int:
     decision_rev = decision["payload"]["env"].get("GECKO_HEAD_REV", "")
     variants = parse_variants_yml(_get(RAW_MANIFEST.format(
         rev=rev, path="taskcluster/test_configs/variants.yml"), timeout=60).decode())
-    configs = configs_from_tasks(_json(TARGET_TASKS, timeout=300), variants)
+    labels = _json(TARGET_TASKS, timeout=300)
+    configs = configs_from_tasks(labels, variants)
     print(f"{len(configs)} CI configurations from the task graph", file=sys.stderr)
 
     texts = fetch_manifest_texts(tests, a.src, rev)
@@ -342,8 +359,13 @@ def main(argv: list[str] | None = None) -> int:
     wpt_files = {d: sorted({t["test"][len(WPT_ROOT):] for t in tests
                             if t["test"].startswith(f"{WPT_ROOT}{d}/")}) for d in WPT_DIRS}
     wpt_task = _section("wpt task", _task, WPT_SUMMARY_NS)
+    wpt_summary = _section("wpt summary", _cached_json, WPT_SUMMARY, "wpt-summary.json",
+                           a.refresh)
     wpt = _section("wpt metadata", lambda: summarize_wpt_metadata(
-        _cached_json(WPT_SUMMARY, "wpt-summary.json", a.refresh), wpt_files, configs))
+        wpt_summary, wpt_files, configs)) if wpt_summary else None
+    if wpt_summary:
+        for name in sorted(unknown_identifiers(wpt_conditions(wpt_summary, WPT_DIRS), known)):
+            warnings.append(f"WPT metadata identifier {name!r} is not modeled; it reads as false")
 
     stale_and_anns = _section("staleness", fetch_staleness, texts, wpt or {}, now)
     stale, anns = stale_and_anns if stale_and_anns else (None, [])
@@ -352,6 +374,8 @@ def main(argv: list[str] | None = None) -> int:
     intermittents = _section("intermittents", fetch_intermittents, now)
     interop = _section("interop", fetch_interop)
     coverage = _section("coverage", fetch_coverage)
+    if coverage:
+        coverage["suites"] = coverage_suites(labels, variants)
 
     as_of = re.search(r"as of (\d{4}-\d{2}-\d{2})", info.get("description", ""))
     sources = {

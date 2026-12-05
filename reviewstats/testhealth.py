@@ -191,7 +191,8 @@ _BASE_ENV = dict(verify=False, wmfme=False, mda_gpu=False, xorigin=False,
                  tsan=False, swgl=False, bits=64, vmpSigned=False,
                  playready=False, emewmf=False, emesigned=False,
                  webrtc=True, repeat=False, e10s=True, nogpu=False,
-                 isolated_process=False, msix=False,
+                 isolated_process=False, msix=False, openh264=False,
+                 release_or_beta=False,
                  **{"verify-standalone": False})
 
 # Builds whose skips are not a loss of platform coverage: sanitizers,
@@ -205,11 +206,16 @@ SUITES = ("mochitest-browser-media", "mochitest-browser-chrome", "mochitest-medi
           "web-platform-tests-webcodecs", "web-platform-tests-eme",
           "web-platform-tests", "xpcshell", "reftest", "crashtest")
 
+MEDIA_SUITES = ("mochitest-media", "mochitest-browser-media", "web-platform-tests-eme",
+                "web-platform-tests-webcodecs", "reftest", "crashtest")
+
 # Variant flags whose mozinfo name means "this is off".
 _NEGATED_MOZINFO = {"nofis": "fission", "1proc": "e10s"}
 # wptrunner run-info a variant sets (wptrunner/browsers/firefox.py):
 # eme-wmf enables media.eme.playready.enabled, eme-signed runs a signed build.
-_WPT_RUN_INFO = {"emewmf": {"playready": True}, "emesigned": {"vmpSigned": True}}
+# openh264 provides the GMP plugin, which sets wptrunner's `openh264`.
+_WPT_RUN_INFO = {"emewmf": {"playready": True}, "emesigned": {"vmpSigned": True},
+                 "openh264": {"openh264": True}}
 
 
 def parse_variants_yml(text: str) -> dict[str, dict]:
@@ -393,11 +399,15 @@ def _conds(text) -> list[str]:
 
 
 def _config_result(skip_if, run_if, env) -> str:
-    """`run`, `skip` (a skip-if matched) or `na` (a run-if excluded it)."""
-    if any(eval_condition(c, env) for c in skip_if):
-        return "skip"
+    """`run`, `skip` (a skip-if matched) or `na` (a run-if excluded it).
+
+    run-if is read first: a configuration that run-if excludes was never
+    meant to run the test, whatever its skip-ifs say.
+    """
     if run_if and not any(eval_condition(c, env) for c in run_if):
         return "na"
+    if any(eval_condition(c, env) for c in skip_if):
+        return "skip"
     return "run"
 
 
@@ -547,6 +557,11 @@ def summarize_manifest_tests(tests: list[dict], configs: list[dict],
         k = by_kind.setdefault(kind, {"tests": 0, **{p: _empty_counts() for p in PLATFORMS}})
         k["tests"] += 1
         skip_if, run_if = _conds(t.get("skip-if")), _conds(t.get("run-if"))
+        skip_if, scoping = split_scoping(skip_if)
+        if scoping:
+            # Both must hold: the manifest's run-if and the scoping skip-ifs.
+            run_if = [" && ".join(f"({c})" for c in (
+                [" || ".join(f"({r})" for r in run_if)] if run_if else []) + scoping)]
         unknown_versions |= _unknown_os_versions(skip_if + run_if, known_versions)
         states = {}
         for p in PLATFORMS:
@@ -655,20 +670,32 @@ def _norm(path: str) -> str:
 
 
 _NEGATION = re.compile(r"^!\s*(\w+|\([^()]*\)|/(?:\\/|[^/])+/\.test\(\w+\))$")
+_NOT_EQUAL = re.compile(r"^\(?\s*(\w+)\s*!=\s*(['\"][^'\"]*['\"])\s*\)?$")
+
+
+def _positive(part: str) -> str | None:
+    """`x` for `!x`, `os == 'a'` for `os != 'a'`, else None."""
+    if _NEGATION.match(part):
+        return part[1:].strip()
+    if m := _NOT_EQUAL.match(part):
+        return f"{m.group(1)} == {m.group(2)}"
+    return None
 
 
 def split_scoping(skip_if: list[str]) -> tuple[list[str], list[str]]:
-    """Separate reftest skip-ifs that only say "run on X" from real skips.
+    """Separate skip-ifs that only say "run on X" from real skips.
 
     Reftest lists have no run-if, so `skip-if(!winWidget)` is how a list
-    scopes a test to Windows. A skip-if whose every `||` part is a negation
-    becomes the run-if of their conjunction; that is by design, not a loss.
+    scopes a test to Windows; TOML manifests do the same with
+    `skip-if = os != 'android'`. A skip-if whose every `||` part is a
+    negation becomes the run-if of their conjunction; that is by design,
+    not a loss.
     """
     skips, run_if = [], []
     for c in skip_if:
-        parts = [p.strip() for p in c.split("||")]
-        if all(_NEGATION.match(p) for p in parts):
-            run_if.append(" && ".join(p[1:].strip() for p in parts))
+        parts = [_positive(p.strip()) for p in c.split("||")]
+        if all(parts):
+            run_if.append(" && ".join(parts))
         else:
             skips.append(c)
     return skips, run_if
@@ -887,13 +914,35 @@ def is_process_bug(summary: str) -> bool:
     return bool(_PROCESS_BUG.search(summary or ""))
 
 
+_LANDING = re.compile(r"Pushed by|hg\.mozilla\.org/|github\.com/mozilla-firefox/firefox/commit")
+_DISABLING = re.compile(r"\b(disabl|skip|annotat|mark(ed|s)? .{0,40}(fail|intermittent|random))", re.I)
+
+
+def landed_a_disable(comments: list[str]) -> bool:
+    """Whether a landing comment on the bug (pulsebot, Lando) disables or skips."""
+    return any(_LANDING.search(c) and _DISABLING.search(c) for c in comments)
+
+
 def weak_reason(annotation: dict, fixed: dict) -> str | None:
-    """Why a fixed-bug lead is weak, or None when it is a strong lead."""
+    """Why a fixed-bug lead is weak, or None when it is a strong lead.
+
+    A bug is FIXED when its patch landed; for an intermittent bug that patch
+    is often the skip itself (Stockwell's `[stockwell disabled]`).
+    """
     if annotation.get("ambiguous"):
         return "the line has several annotations; the bug may be about another one"
+    if "stockwell disabled" in (fixed.get("whiteboard") or "").lower():
+        return "sheriffs closed the bug by disabling the test ([stockwell disabled])"
+    if fixed.get("landed_disable"):
+        return "a patch that landed on the bug disables or skips the test"
+    if re.search(r"intermittent|perma|frequent", fixed.get("summary") or "", re.I):
+        return "an intermittent-failure bug is often closed by the skip itself"
     if is_process_bug(fixed["summary"]):
         return "the bug was the disabling, a platform set-up or the test itself"
     return None
+
+
+DORMANT_YEARS = 5
 
 
 def stale_skips(annotations: list[dict], bugs: dict[str, dict], now: datetime) -> dict:
@@ -905,13 +954,24 @@ def stale_skips(annotations: list[dict], bugs: dict[str, dict], now: datetime) -
     """
     skips = [a for a in annotations if a["key"] in SKIP_KEYS]
     cite = [a for a in skips if a["bugs"]]
-    candidates, closed, ages = [], 0, []
+    candidates, closed, ages, dormant = [], 0, [], {}
     for a in cite:
         info = [bugs[b] for b in a["bugs"] if b in bugs]
         if info:
             ages.append((now - _parse_ts(info[0]["creation_time"])).days)
         if any(b["status"] in _CLOSED for b in info):
             closed += 1
+        # Every cited bug open and untouched for years: nobody is working
+        # towards re-enabling, so the skip is forgotten.
+        if info and len(info) == len(a["bugs"]) and all(
+                b["status"] not in _CLOSED and
+                (now - _parse_ts(b["last_change_time"])).days > 365 * DORMANT_YEARS
+                for b in info):
+            for b in info:
+                g = dormant.setdefault(b["id"], {
+                    "bug": b["id"], "summary": b["summary"],
+                    "idle_days": (now - _parse_ts(b["last_change_time"])).days, "skips": []})
+                g["skips"].append({k: a[k] for k in ("file", "line", "section", "cond")})
         # Every cited bug must be closed: a skip citing one fixed and one
         # open bug is still waiting on the open one.
         if not info or len(info) < len(a["bugs"]) or any(
@@ -925,7 +985,8 @@ def stale_skips(annotations: list[dict], bugs: dict[str, dict], now: datetime) -
                 "process_bug": weak is not None, "weak_reason": weak,
                 "file": a["file"], "line": a["line"], "section": a["section"],
                 "cond": a["cond"], "bug": fixed["id"], "summary": fixed["summary"],
-                "closed_days": (now - _parse_ts(fixed["last_change_time"])).days,
+                "closed_days": (now - _parse_ts(fixed.get("cf_last_resolved")
+                                                or fixed["last_change_time"])).days,
             })
     candidates.sort(key=lambda c: -c["closed_days"])
     grouped: dict[tuple, dict] = {}
@@ -948,6 +1009,8 @@ def stale_skips(annotations: list[dict], bugs: dict[str, dict], now: datetime) -
         "candidates_by_kind": {
             k: sum(c["kind"] == k for c in strong) for k in ("manifest", "wpt")},
         "process_bug_skips": len(candidates) - len(strong),
+        "dormant_bugs": sorted(dormant.values(), key=lambda g: -len(g["skips"])),
+        "dormant_skips": sum(len(g["skips"]) for g in dormant.values()),
         "median_bug_age_days": statistics.median(ages) if ages else None,
     }
 
@@ -1087,6 +1150,43 @@ _THIRD_PARTY = (
 )
 
 
+def coverage_suites(labels: list[str], variants: dict[str, dict]) -> dict:
+    """{platform: {suite: [variant or "default"]}} for media suites on ccov builds.
+
+    Coverage only counts what the coverage build runs: a media suite that
+    the ccov build does not schedule reads as untested code, not as a
+    missing test.
+    """
+    out: dict[str, dict[str, set]] = {}
+    for label in labels:
+        t = parse_task_label(label, variants)
+        if not t or "-ccov" not in t["platform_key"] or t["suite"] not in MEDIA_SUITES:
+            continue
+        pe = platform_env(t["platform_key"].replace("-ccov", ""))
+        if not pe:
+            continue
+        out.setdefault(pe[0], {}).setdefault(t["suite"], set()).add(
+            "+".join(t["variants"]) or "default")
+    return {p: {su: sorted(v) for su, v in sorted(d.items())} for p, d in sorted(out.items())}
+
+
+def wpt_conditions(summary: dict, dirs) -> list[str]:
+    """Every `disabled` condition in the media WPT metadata."""
+    out = []
+
+    def walk(node):
+        if isinstance(node, dict):
+            for k, v in node.items():
+                if k == "disabled" and isinstance(v, list):
+                    out.extend(e[0] for e in v if isinstance(e, list) and e and e[0])
+                else:
+                    walk(v)
+    for k, v in summary.items():
+        if any(k == d or k.startswith(d + "/") for d in dirs):
+            walk(v)
+    return out
+
+
 def _coverage_files(node: dict, prefix: str):
     for name, child in (node.get("children") or {}).items():
         path = f"{prefix}/{name}"
@@ -1160,8 +1260,15 @@ def summarize_coverage(trees: dict[str, dict], low_min_lines: int = 50,
 STALE_SOURCE_DAYS = 8
 
 
+def default_share(counts: dict) -> float | None:
+    """Share of counted tests that run in a default (no-variant) configuration."""
+    total = counted_total(counts)
+    return round(100 * (counts["running"] + counts["partial"]) / total, 1) if total else None
+
+
 def _share_row(counts: dict) -> dict:
-    return {**counts, "counted": counted_total(counts), "share": run_share(counts)}
+    return {**counts, "counted": counted_total(counts), "share": run_share(counts),
+            "default_share": default_share(counts)}
 
 
 def _merge(*count_dicts) -> dict:
@@ -1187,8 +1294,6 @@ def source_ages(sources: dict, fetched_at: str) -> dict:
 _SECTIONS = ("wpt", "reftests", "stale", "intermittents", "interop", "coverage")
 
 
-MEDIA_SUITES = ("mochitest-media", "mochitest-browser-media", "web-platform-tests-eme",
-                "web-platform-tests-webcodecs", "reftest", "crashtest")
 
 
 def media_runs(configs: list[dict]) -> dict:
@@ -1222,7 +1327,8 @@ def disabled_blocks(listed: list[dict], min_size: int = 3, cap: int = 8) -> list
     groups: dict[tuple, dict] = {}
     for t in listed:
         off = tuple(p for p in PLATFORMS if t["states"].get(p) == "disabled")
-        if not off:
+        # WPT rows carry no shared condition: each file has its own metadata.
+        if not off or not t.get("skip_if"):
             continue
         key = (t["manifest"], tuple(t.get("skip_if") or ()), off)
         g = groups.setdefault(key, {"manifest": t["manifest"], "kind": t["kind"],
