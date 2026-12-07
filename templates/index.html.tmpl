@@ -1251,6 +1251,14 @@
   .th-kv dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; }
   .th-kv dd.th-bad { color: var(--red-deep); }
   .th-chart { position: relative; height: 260px; }
+  .th-explain { font-size: 12.5px; line-height: 1.5; max-width: 900px; margin: 0 0 12px; padding: 8px 12px;
+    border-left: 3px solid var(--rule); background: var(--card); }
+  .th-jobs { margin-top: 10px; font-size: 11.5px; }
+  .th-jobs summary { cursor: pointer; font-family: var(--mono); font-size: 10px; text-transform: uppercase; letter-spacing: 0.06em; }
+  .th-jobs ul { margin: 2px 0 8px; padding-left: 16px; }
+  .th-jobs li { overflow-wrap: anywhere; }
+  .th-jobs .th-bad, .th-jobs li.th-bad { color: var(--red-deep); }
+  .th-jobs-s { margin-top: 6px; }
   table.th-heat { table-layout: auto; }
   table.th-heat td.num { min-width: 70px; }
   table.th-heat td.th-zero, table.th-heat td.th-na { color: var(--muted); }
@@ -1785,10 +1793,11 @@ __GH_CORNER__
   <div id="th-banner"></div>
   <section>
     <h2>Tests that run, per platform</h2>
-    <p class="th-why">Share of dom/media tests that CI runs. <b>Default</b>: runs without a variant.</p>
+    <p class="th-why">Share of dom/media Gecko-harness tests (mochitest, browser-chrome, reftest, crashtest, xpcshell) that CI runs on each platform.</p>
+    <div class="th-pick" id="th-trend-pick" role="tablist" aria-label="Which CI jobs count"></div>
+    <div class="th-explain" id="th-explain"></div>
     <div class="th-score" id="th-score"></div>
     <div id="th-trend-wrap">
-      <div class="th-pick" id="th-trend-pick" role="tablist" aria-label="Trend measure"></div>
       <div class="th-chart"><canvas id="th-trend" aria-label="Weekly share of Gecko-harness tests that run, per platform"></canvas></div>
       <p class="footer-note" id="th-trend-note"></p>
     </div>
@@ -3841,65 +3850,99 @@ function renderTestHealth() {
   if ((T.warnings || []).length) notes.push('Warnings: ' + T.warnings.map(esc).join(' · '));
   document.getElementById('th-banner').innerHTML = notes.length ? `<div class="th-banner">${notes.join('<br>')}</div>` : '';
 
-  // Cards: the number, its default-config share, the WPT share.
-  document.getElementById('th-score').innerHTML = T.scorecard.map(s => {
-    const g = s.gecko, w = s.wpt;
-    const lowDefault = g.default_share != null && g.share - g.default_share > 10;
-    return `<div class="th-tile">
-      <div class="th-tile-h"><span class="th-dot" style="background:${PCOL[s.platform]}"></span>${esc(s.label)}</div>
-      <div class="th-tile-v">${g.share == null ? '—' : g.share + '%'}</div>
-      <div class="th-track"><div class="th-fill" style="width:${g.share || 0}%"></div></div>
-      <dl class="th-kv">
-        <dt>Default</dt><dd class="${lowDefault ? 'th-bad' : ''}">${g.default_share == null ? '—' : g.default_share + '%'}</dd>
-        <dt>WPT</dt><dd>${w && w.share != null ? w.share + '%' : '—'}</dd>
-        <dt>Disabled</dt><dd>${fmt(g.disabled)}</dd>
-      </dl></div>`;
-  }).join('');
+  // One switch drives the explanation, the cards and the trend.
+  const MEAS = {share: 'Any CI job', default_share: 'Normal job only'};
+  const OTHER = {share: 'default_share', default_share: 'share'};
+  const th = r => `https://treeherder.mozilla.org/jobs?repo=mozilla-central&revision=${encodeURIComponent(T.decision_revision || '')}&searchStr=${encodeURIComponent(r)}`;
+  const kr = T.kind_rule;
+  const ruleLink = kr && kr.line ? `<a href="https://searchfox.org/firefox-main/rev/${escA(rev)}/${escA(kr.path)}#${kr.line}" target="_blank" rel="noopener"><code>${esc(kr.rule)}</code> in ${esc(kr.path.split('/').slice(-2).join('/'))}</a>` : '';
+  let measure = 'share', chart = null;
+
+  const renderExplain = () => {
+    const gaps = T.scorecard.filter(s => s.gecko.share - s.gecko.default_share > 10);
+    document.getElementById('th-explain').innerHTML = measure === 'share'
+      ? `<b>Any CI job:</b> a test counts as running if at least one CI job on the platform runs it. This includes <b>variant</b> jobs. A variant job changes one setting from what users have: for example Fission off, software WebRender, or a GPU-only test set.`
+      : `<b>Normal job only:</b> a test counts as running only if a normal job (no variant) runs it. The normal job is the setup closest to what users run. A test that runs only in variant jobs is not checked in the user setup, so a bug that shows only there can pass CI.`
+      + (gaps.length ? ` ${gaps.map(s => `<b>${esc(s.label)}</b>: ${s.gecko.share}% in any job, ${s.gecko.default_share}% in the normal job.`).join(' ')} ${ruleLink ? `Why: the rule ${ruleLink} removes the normal mochitest-media job from platforms whose name has no <code>-qr</code>.` : ''} Open "CI jobs" on a card to see the jobs in Treeherder.` : '');
+  };
+
+  const jobsFor = p => {
+    const all = (T.ci_jobs || {})[p] || [];
+    const shown = measure === 'share' ? all : all.filter(e => e.default);
+    const suites = [...new Set(all.map(e => e.suite))];
+    const noNormal = suites.filter(su => !all.some(e => e.suite === su && e.default));
+    const row = e => `<li>${e.labels.slice(0, 6).map(l => `<a href="${escA(th(l))}" target="_blank" rel="noopener">${esc(l.replace(/^test-/, ''))}</a>`).join('<br>')}${e.labels.length > 6 ? `<br><small>+${e.labels.length - 6} more</small>` : ''}</li>`;
+    const groups = suites.map(su => {
+      const es = shown.filter(e => e.suite === su);
+      const tests = (all.find(e => e.suite === su) || {}).tests;
+      const miss = measure === 'default_share' && noNormal.includes(su)
+        ? `<li class="th-bad">No normal job: every ${esc(su)} job here has a variant suffix. Check in Treeherder: ${[...new Set(all.filter(e => e.suite === su).flatMap(e => e.searches))].slice(0, 3).map(q => `<a href="${escA(th(q))}" target="_blank" rel="noopener">${esc(q.replace(/^test-/, ''))}</a>`).join(', ')}.</li>` : '';
+      return es.length || miss ? `<div class="th-jobs-s"><b>${esc(su)}</b> <small>${fmt(tests)} tests</small><ul>${miss}${es.map(row).join('')}</ul></div>` : '';
+    }).join('');
+    return `<details class="th-jobs"><summary>CI jobs (${shown.reduce((n, e) => n + e.labels.length, 0)})</summary>${groups}
+      <p class="footer-note">Jobs of mozilla-central push <a href="https://treeherder.mozilla.org/jobs?repo=mozilla-central&revision=${encodeURIComponent(T.decision_revision || '')}" target="_blank" rel="noopener"><code>${esc((T.decision_revision || '').slice(0, 12))}</code></a>. Sanitizer and coverage jobs are not counted.</p></details>`;
+  };
+
+  const renderCards = () => {
+    document.getElementById('th-score').innerHTML = T.scorecard.map(s => {
+      const g = s.gecko, w = s.wpt, v = g[measure], o = g[OTHER[measure]];
+      return `<div class="th-tile">
+        <div class="th-tile-h"><span class="th-dot" style="background:${PCOL[s.platform]}"></span>${esc(s.label)}</div>
+        <div class="th-tile-v">${v == null ? '—' : v + '%'}</div>
+        <div class="th-track"><div class="th-fill" style="width:${v || 0}%"></div></div>
+        <dl class="th-kv">
+          <dt>${esc(MEAS[OTHER[measure]])}</dt><dd class="${Math.abs(g.share - g.default_share) > 10 ? 'th-bad' : ''}">${o == null ? '—' : o + '%'}</dd>
+          <dt>Disabled</dt><dd>${fmt(g.disabled)} of ${fmt(g.counted)}</dd>
+          <dt>WPT runs</dt><dd>${w && w.share != null ? w.share + '%' : '—'}</dd>
+        </dl>${jobsFor(s.platform)}</div>`;
+    }).join('');
+  };
 
   // Weekly trend, same rules as today's numbers.
   const H = (T.history || []).filter(h => h.platforms);
   const wrap = document.getElementById('th-trend-wrap');
-  if (H.length < 2) { wrap.hidden = true; } else {
-    const MEAS = {share: 'All runs', default_share: 'Default config'};
-    let measure = 'share', chart = null;
-    const draw = () => {
-      document.querySelectorAll('#th-trend-pick button').forEach(b => b.setAttribute('aria-selected', String(b.dataset.m === measure)));
-      const labels = H.map(h => h.date);
-      const sets = PLATS.map(p => ({label: LABEL[p], platform: p, data: H.map(h => h.platforms[p]?.[measure] ?? null),
-        borderColor: PCOL[p], backgroundColor: PCOL[p], borderWidth: 2, tension: 0, pointRadius: 0,
-        pointHoverRadius: 5, pointHoverBorderColor: '#FFFFFF', pointHoverBorderWidth: 2, spanGaps: true}));
-      const vals = sets.flatMap(d => d.data).filter(v => v != null);
-      const endLabels = {id: 'thEnd', afterDatasetsDraw(c) {
-        const ctx = c.ctx; ctx.save(); ctx.font = '11px system-ui, sans-serif'; ctx.fillStyle = '#3B342D'; ctx.textBaseline = 'middle';
-        const placed = [];
-        c.data.datasets.forEach((d, i) => {
-          const pts = c.getDatasetMeta(i).data; const last = pts[pts.length - 1];
-          if (!last || d.data[d.data.length - 1] == null) return;
-          let y = last.y; while (placed.some(q => Math.abs(q - y) < 12)) y += 12; placed.push(y);
-          ctx.fillText(d.label, last.x + 6, y);
-        });
-        ctx.restore();
-      }};
-      if (chart) chart.destroy();
-      chart = new Chart(document.getElementById('th-trend'), {
-        type: 'line', data: {labels, datasets: sets}, plugins: [endLabels],
-        options: {maintainAspectRatio: false, layout: {padding: {right: 64, top: 6}},
-          interaction: {mode: 'index', intersect: false},
-          plugins: {legend: {display: true, position: 'top', align: 'start',
-                             labels: {boxWidth: 14, boxHeight: 3, color: '#3B342D'}},
-                    tooltip: {callbacks: {label: ctx => `${ctx.dataset.label}: ${ctx.parsed.y}%`}}},
-          scales: {x: {grid: {display: false}, ticks: {maxTicksLimit: 8, color: '#6B635A'}},
-                   y: {min: Math.max(0, Math.floor(Math.min(...vals) / 5) * 5), max: 100,
-                       grid: {color: 'rgba(0,0,0,0.06)'}, border: {display: false},
-                       ticks: {callback: v => v + '%', color: '#6B635A', maxTicksLimit: 5}}}},
+  const drawTrend = () => {
+    if (H.length < 2) { wrap.hidden = true; return; }
+    const labels = H.map(h => h.date);
+    const sets = PLATS.map(p => ({label: LABEL[p], platform: p, data: H.map(h => h.platforms[p]?.[measure] ?? null),
+      borderColor: PCOL[p], backgroundColor: PCOL[p], borderWidth: 2, tension: 0, pointRadius: 0,
+      pointHoverRadius: 5, pointHoverBorderColor: '#FFFFFF', pointHoverBorderWidth: 2, spanGaps: true}));
+    const vals = sets.flatMap(d => d.data).filter(v => v != null);
+    const endLabels = {id: 'thEnd', afterDatasetsDraw(c) {
+      const ctx = c.ctx; ctx.save(); ctx.font = '11px system-ui, sans-serif'; ctx.fillStyle = '#3B342D'; ctx.textBaseline = 'middle';
+      const placed = [];
+      c.data.datasets.forEach((d, i) => {
+        const pts = c.getDatasetMeta(i).data; const last = pts[pts.length - 1];
+        if (!last || d.data[d.data.length - 1] == null) return;
+        let y = last.y; while (placed.some(q => Math.abs(q - y) < 12)) y += 12; placed.push(y);
+        ctx.fillText(d.label, last.x + 6, y);
       });
-    };
-    document.getElementById('th-trend-pick').innerHTML = Object.entries(MEAS).map(([m, l]) =>
-      `<button type="button" role="tab" data-m="${m}">${l}</button>`).join('');
-    document.querySelectorAll('#th-trend-pick button').forEach(b => b.addEventListener('click', () => { measure = b.dataset.m; draw(); }));
-    draw();
-    document.getElementById('th-trend-note').textContent = `Gecko-harness tests, one point a week, ${H[0].date} to ${H[H.length - 1].date}.`;
-  }
+      ctx.restore();
+    }};
+    if (chart) chart.destroy();
+    chart = new Chart(document.getElementById('th-trend'), {
+      type: 'line', data: {labels, datasets: sets}, plugins: [endLabels],
+      options: {maintainAspectRatio: false, layout: {padding: {right: 64, top: 6}},
+        interaction: {mode: 'index', intersect: false},
+        plugins: {legend: {display: true, position: 'top', align: 'start',
+                           labels: {boxWidth: 14, boxHeight: 3, color: '#3B342D'}},
+                  tooltip: {callbacks: {label: ctx => `${ctx.dataset.label}: ${ctx.parsed.y}%`}}},
+        scales: {x: {grid: {display: false}, ticks: {maxTicksLimit: 8, color: '#6B635A'}},
+                 y: {min: Math.max(0, Math.floor(Math.min(...vals) / 5) * 5), max: 100,
+                     grid: {color: 'rgba(0,0,0,0.06)'}, border: {display: false},
+                     ticks: {callback: v => v + '%', color: '#6B635A', maxTicksLimit: 5}}}},
+    });
+    document.getElementById('th-trend-note').textContent = `${MEAS[measure]}: one point a week, ${H[0].date} to ${H[H.length - 1].date}, with today's rules.`;
+  };
+
+  const renderMeasure = () => {
+    document.querySelectorAll('#th-trend-pick button').forEach(b => b.setAttribute('aria-selected', String(b.dataset.m === measure)));
+    renderExplain(); renderCards(); drawTrend();
+  };
+  document.getElementById('th-trend-pick').innerHTML = Object.entries(MEAS).map(([m, l]) =>
+    `<button type="button" role="tab" data-m="${m}">${l}</button>`).join('');
+  document.querySelectorAll('#th-trend-pick button').forEach(b => b.addEventListener('click', () => { measure = b.dataset.m; renderMeasure(); }));
+  renderMeasure();
 
   // Heat table: disabled count per suite or area; shade = share disabled.
   const cell = r => {

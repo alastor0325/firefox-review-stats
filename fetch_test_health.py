@@ -54,6 +54,7 @@ from reviewstats.testhealth import (
     unknown_identifiers,
     landed_a_disable,
     gecko_point,
+    rule_line,
     upsert_point,
     coverage_suites,
     wpt_conditions,
@@ -378,6 +379,11 @@ def main(argv: list[str] | None = None) -> int:
             warnings.append(f"reftest lists parsed to {reftests['total']} tests; "
                             f"test-info lists {expected}")
 
+    kind_text = _get(RAW_MANIFEST.format(
+        rev=rev, path="taskcluster/kinds/mochitest/kind.yml"), timeout=60).decode()
+    kind_rule = {"path": "taskcluster/kinds/mochitest/kind.yml",
+                 "line": rule_line(kind_text, "mochitest-media", "(?!.*-qr)"),
+                 "rule": "(?!.*-qr).*: []"}
     wpt_dirs = media_wpt_dirs(_get(RAW_MANIFEST.format(
         rev=rev, path="testing/web-platform/moz.build"), timeout=60).decode())
     wpt_files = {d: sorted({t["test"][len(WPT_ROOT):] for t in tests
@@ -415,6 +421,7 @@ def main(argv: list[str] | None = None) -> int:
         "revision": rev,
         "decision_revision": decision_rev,
         "wpt_dirs": wpt_dirs,
+        "kind_rule": kind_rule,
         "configs": configs,
         "sources": sources,
         "warnings": warnings,

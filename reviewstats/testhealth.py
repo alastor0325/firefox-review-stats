@@ -346,7 +346,7 @@ def parse_task_label(label: str, variants: dict[str, dict]) -> dict | None:
 
 def configs_from_tasks(labels: list[str], variants: dict[str, dict]) -> list[dict]:
     """The configurations CI schedules, one per (platform, build, suite, variant)."""
-    seen, out = set(), []
+    seen, out = {}, []
     for label in labels:
         t = parse_task_label(label, variants)
         if not t:
@@ -357,9 +357,10 @@ def configs_from_tasks(labels: list[str], variants: dict[str, dict]) -> list[dic
         platform, name, env = pe
         variant = "+".join(t["variants"]) or None
         key = (name, t["build"], t["suite"], variant)
+        label = re.sub(r"-\d+$", "", label)
         if key in seen:
+            seen[key]["labels"] = sorted(set(seen[key]["labels"]) | {label})
             continue
-        seen.add(key)
         flags, tags = {}, []
         for v in t["variants"]:
             if v in _NEGATED_MOZINFO:
@@ -368,10 +369,12 @@ def configs_from_tasks(labels: list[str], variants: dict[str, dict]) -> list[dic
                 flags[variants[v]["mozinfo"]] = True
             flags.update(_WPT_RUN_INFO.get(v, {}))
             tags += variants[v].get("tags") or []
-        out.append({"platform": platform, "name": name, "build": t["build"],
+        seen[key] = {"platform": platform, "name": name, "build": t["build"],
                     "suite": t["suite"], "variant": variant, "tags": sorted(set(tags)),
+                    "labels": [label],
                     "env": {**_BASE_ENV, **env, **flags, "debug": t["build"] == "debug",
-                            "opt": t["build"] == "opt"}})
+                            "opt": t["build"] == "opt"}}
+        out.append(seen[key])
     return sorted(out, key=lambda c: (c["platform"], c["name"], c["suite"],
                                       c["variant"] or "", c["build"]))
 
@@ -566,7 +569,7 @@ def summarize_manifest_tests(tests: list[dict], configs: list[dict],
     known_versions = {c["env"]["os_version"] for c in configs}
     by_platform = {p: _empty_counts() for p in PLATFORMS}
     by_kind: dict[str, dict] = {}
-    listed, unparsed, unknown_versions = [], [], set()
+    listed, unparsed, unknown_versions, by_suite = [], [], set(), {}
     for t in tests:
         manifest = (t.get("manifest") or [""])[0]
         if not (in_playback_scope(t.get("test", "")) and manifest.endswith(".toml")
@@ -579,6 +582,8 @@ def summarize_manifest_tests(tests: list[dict], configs: list[dict],
         tags = _test_tags(meta, section)
         k = by_kind.setdefault(kind, {"tests": 0, **{p: _empty_counts() for p in PLATFORMS}})
         k["tests"] += 1
+        for su in suites:
+            by_suite[su] = by_suite.get(su, 0) + 1
         skip_if, run_if = _conds(t.get("skip-if")), _conds(t.get("run-if"))
         skip_if, scoping = split_scoping(skip_if)
         if scoping:
@@ -603,7 +608,7 @@ def summarize_manifest_tests(tests: list[dict], configs: list[dict],
                            "states": states, "skip_if": skip_if, "run_if": run_if})
     return {"total": sum(k["tests"] for k in by_kind.values()),
             "by_platform": by_platform, "by_kind": dict(sorted(by_kind.items())),
-            "listed": listed, "unparsed": unparsed,
+            "listed": listed, "unparsed": unparsed, "by_suite": by_suite,
             "unknown_os_versions": sorted(unknown_versions)}
 
 
@@ -1341,6 +1346,48 @@ def media_runs(configs: list[dict]) -> dict:
             for p, v in out.items()}
 
 
+def ci_jobs(configs: list[dict], suite_tests: dict[str, int]) -> dict:
+    """Per platform, the CI jobs that run dom/media Gecko-harness tests.
+
+    One entry per (suite, variant): its builds, task labels (chunk number
+    removed, so a Treeherder search finds every chunk) and whether it is a
+    default job. `suite_tests` maps a suite to how many in-scope tests it
+    runs; suites with none are left out.
+    """
+    out: dict[str, dict] = {p: {} for p in PLATFORMS}
+    for c in configs:
+        if c["suite"] not in suite_tests:
+            continue
+        e = out[c["platform"]].setdefault((c["suite"], c["variant"] or ""), {
+            "suite": c["suite"], "variant": c["variant"], "default": c["variant"] is None,
+            "tests": suite_tests[c["suite"]], "builds": set(), "labels": set(),
+            "searches": set()})
+        e["builds"].add(c["build"])
+        e["labels"].update(c.get("labels") or [])
+        # `test-<platform>/<build>-[geckoview-]<suite>`: a Treeherder search
+        # for it lists the suite's jobs with every variant suffix.
+        for lb in c.get("labels") or []:
+            i = lb.find(c["suite"])
+            if i > 0:
+                e["searches"].add(lb[:i + len(c["suite"])])
+    order = sorted(suite_tests, key=lambda su: -suite_tests[su])
+    return {p: sorted(({**e, "builds": sorted(e["builds"]), "labels": sorted(e["labels"]),
+                        "searches": sorted(e["searches"])} for e in v.values()),
+                      key=lambda e: (order.index(e["suite"]), not e["default"], e["variant"] or ""))
+            for p, v in out.items()}
+
+
+def rule_line(text: str, entry: str, needle: str) -> int | None:
+    """Line number of the first `needle` after the `entry:` key in a YAML file."""
+    inside = False
+    for n, line in enumerate(text.splitlines(), 1):
+        if re.match(rf"^\s*{re.escape(entry)}:\s*$", line):
+            inside = True
+        elif inside and needle in line:
+            return n
+    return None
+
+
 def disabled_blocks(listed: list[dict], min_size: int = 3, cap: int = 8) -> list[dict]:
     """The largest groups of tests disabled by one condition in one manifest.
 
@@ -1378,6 +1425,13 @@ def upsert_point(history: list[dict], point: dict) -> list[dict]:
     """Add or replace the point for its date; keep the list sorted by date."""
     out = [h for h in history if h["date"] != point["date"]] + [point]
     return sorted(out, key=lambda h: h["date"])
+
+
+def _suite_tests(raw: dict) -> dict[str, int]:
+    out = dict((raw.get("manifest") or {}).get("by_suite") or {})
+    for kind, k in ((raw.get("reftests") or {}).get("by_kind") or {}).items():
+        out[kind] = out.get(kind, 0) + k["tests"]
+    return out
 
 
 def build_testhealth_view(raw: dict | None) -> dict | None:
@@ -1434,4 +1488,7 @@ def build_testhealth_view(raw: dict | None) -> dict | None:
         "coverage": raw.get("coverage"),
         "history": raw.get("history") or [],
         "wpt_dirs": raw.get("wpt_dirs") or {},
+        "decision_revision": raw.get("decision_revision"),
+        "ci_jobs": ci_jobs(raw.get("configs") or [], _suite_tests(raw)),
+        "kind_rule": raw.get("kind_rule"),
     }
