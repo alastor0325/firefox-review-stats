@@ -22854,5 +22854,549 @@
     ]
    }
   }
+ },
+ "fuzz": {
+  "targets": [
+   {
+    "name": "MediaADTS",
+    "path": "dom/media/fuzz/FuzzMedia.cpp"
+   },
+   {
+    "name": "MediaFlac",
+    "path": "dom/media/fuzz/FuzzMedia.cpp"
+   },
+   {
+    "name": "MediaMP3",
+    "path": "dom/media/fuzz/FuzzMedia.cpp"
+   },
+   {
+    "name": "MediaMP4",
+    "path": "dom/media/fuzz/FuzzMedia.cpp"
+   },
+   {
+    "name": "MediaOgg",
+    "path": "dom/media/fuzz/FuzzMedia.cpp"
+   },
+   {
+    "name": "MediaWAV",
+    "path": "dom/media/fuzz/FuzzMedia.cpp"
+   },
+   {
+    "name": "MediaWebM",
+    "path": "dom/media/fuzz/FuzzMedia.cpp"
+   },
+   {
+    "name": "SdpParser",
+    "path": "dom/media/webrtc/tests/fuzztests/sdp_parser_libfuzz.cpp"
+   },
+   {
+    "name": "StunParser",
+    "path": "dom/media/webrtc/transport/fuzztest/stun_parser_libfuzz.cpp"
+   },
+   {
+    "name": "Dav1dDecode",
+    "path": "media/libdav1d/test/fuzztest/dav1d_fuzz_adapter.cpp"
+   },
+   {
+    "name": "AV1Decode",
+    "path": "media/libaom/test/fuzztest/av1_fuzzer.cpp"
+   }
+  ],
+  "missing": []
+ },
+ "regressions": {
+  "filed": 201,
+  "found_by": {
+   "ci": 49,
+   "fuzzing": 17,
+   "report": 106,
+   "crash": 29
+  },
+  "escaped": 152,
+  "fixed": 126,
+  "with_test": 48,
+  "without_test": 71,
+  "unknown": 7,
+  "with_test_pct": 40.3,
+  "without_list": [
+   {
+    "id": 2067925,
+    "summary": "macOS: RDD process reaches 34.6 GB physical footprint after ~80 h while about:memory accounts for only 8.5 MiB heap",
+    "component": "Audio/Video: Playback",
+    "found_by": "report"
+   },
+   {
+    "id": 2052401,
+    "summary": "ThreadSanitizer: data race [@ get] vs. [@ own]",
+    "component": "Audio/Video: MediaStreamGraph",
+    "found_by": "report"
+   },
+   {
+    "id": 2089482,
+    "summary": "Microphones are enumerated twice when cameras are enumerated",
+    "component": "Audio/Video",
+    "found_by": "report"
+   },
+   {
+    "id": 2096465,
+    "summary": "Video end promise timer reject handler runs with a moved-from lambda in VideoSink::MaybeResolveEndPromise",
+    "component": "Audio/Video",
+    "found_by": "report"
+   },
+   {
+    "id": 2027740,
+    "summary": "Can't join a meeting in meet.google.com",
+    "component": "Audio/Video: Playback",
+    "found_by": "report"
+   },
+   {
+    "id": 2081651,
+    "summary": "WebCodecs H.264 encoder ignores bitrate with system FFmpeg 4.x: stale ffmpeg58 version.h shifts AVCodecContext, x264 opens with qmin=35",
+    "component": "Audio/Video: Web Codecs",
+    "found_by": "report"
+   },
+   {
+    "id": 2025492,
+    "summary": "Heap use-after-free in [@ ImageDecoder::CheckOutstandingDecodes] via Object.prototype.then reentrancy during ImageDecodeResult promise resolution",
+    "component": "Audio/Video: Web Codecs",
+    "found_by": "report"
+   },
+   {
+    "id": 2012855,
+    "summary": "Poison crash in [@ mozilla::camera::CamerasChild::RecvDeliverFrame]",
+    "component": "Audio/Video",
+    "found_by": "crash"
+   },
+   {
+    "id": 2025422,
+    "summary": "Stack-buffer-overflow in [@ ADTSTrackDemuxer::Read] due to int32 truncation of >2GB stream length",
+    "component": "Audio/Video",
+    "found_by": "report"
+   },
+   {
+    "id": 2025468,
+    "summary": "Stack buffer overflow in [@ H265::ParseStRefPicSet] via unbounded numDeltaPocs growth in inter-predicted reference picture sets",
+    "component": "Audio/Video: Playback",
+    "found_by": "report"
+   },
+   {
+    "id": 2027147,
+    "summary": "Use of uninitialized memory in [@ HEVCChangeMonitor::CheckForChange] via Result::unwrap on error-state HVCCConfig",
+    "component": "Audio/Video: Web Codecs",
+    "found_by": "fuzzing"
+   },
+   {
+    "id": 2033458,
+    "summary": "Crash in [@ java.lang.ArrayIndexOutOfBoundsException: at androidx.media3.exoplayer.trackselection.BaseTrackSelection.isTrackExcluded(BaseTrackSelection.java)]",
+    "component": "Audio/Video: Playback",
+    "found_by": "crash"
+   },
+   {
+    "id": 2068878,
+    "summary": "www.nytimes.com - Videos cannot be played (Android)",
+    "component": "Audio/Video: Playback",
+    "found_by": "report"
+   },
+   {
+    "id": 2008641,
+    "summary": "Video with createMediaElementSource becomes permanently sluggish / freezes after switching playbackRate a few times with zero video frame copy",
+    "component": "Audio/Video: Playback",
+    "found_by": "report"
+   },
+   {
+    "id": 2027151,
+    "summary": "Out-of-bounds read in [@ GMPVideoi420FrameImpl::MaybeResize] \u2014 memcpy copies new (larger) size from old (smaller) shmem",
+    "component": "Audio/Video",
+    "found_by": "report"
+   },
+   {
+    "id": 2025505,
+    "summary": "Heap-use-after-free in [@ ImageDecoder::Close] via missing kungFuDeathGrip in [@ WorkerShutdownWatcher::OnShutdown]",
+    "component": "Audio/Video: Web Codecs",
+    "found_by": "report"
+   },
+   {
+    "id": 2027161,
+    "summary": "Heap-use-after-free in [@ mozilla::gmp::ProcessPendingGmpEvents] \u2014 SpinPendingGmpEventsUntil exits while worker still holds live callback pointer",
+    "component": "Audio/Video",
+    "found_by": "report"
+   },
+   {
+    "id": 2004696,
+    "summary": "When I play this video, only black bars and gray bars appear. (sometimes `Video can't be played because the file is corrupt.`)",
+    "component": "Audio/Video: Playback",
+    "found_by": "report"
+   },
+   {
+    "id": 2045756,
+    "summary": "Heap use-after-free of gfx::FileHandleWrapper in [@ DMABufSurfaceYUV::CreateTexture] - VideoFramePool<LIBAV_VER>::GetVideoFrameSurface() re-imports a renderer-live DMABufSurfaceYUV on duplicate VASurfaceIDs (VP9/AV1 show_existing_frame)",
+    "component": "Audio/Video",
+    "found_by": "report"
+   },
+   {
+    "id": 2023880,
+    "summary": "Type confusion caused by NullData in RemoteMediaDataEncoderParent::RecvEncode with media.use-remote-encoder.video",
+    "component": "Audio/Video",
+    "found_by": "report"
+   }
+  ],
+  "window": [
+   "2025-12-07",
+   "2026-12-07"
+  ]
+ },
+ "coverage_depth": {
+  "total": {
+   "covered": 112361,
+   "no_check": 2837,
+   "one_suite": 20147,
+   "no_check_pct": 2.5,
+   "one_suite_pct": 17.9
+  },
+  "areas": {
+   "webcodecs": {
+    "covered": 5057,
+    "no_check": 1908,
+    "one_suite": 2105,
+    "no_check_pct": 37.7,
+    "one_suite_pct": 41.6
+   },
+   "webaudio": {
+    "covered": 10990,
+    "no_check": 184,
+    "one_suite": 1039,
+    "no_check_pct": 1.7,
+    "one_suite_pct": 9.5
+   },
+   "(top-level)": {
+    "covered": 31199,
+    "no_check": 140,
+    "one_suite": 4072,
+    "no_check_pct": 0.4,
+    "one_suite_pct": 13.1
+   },
+   "mp4": {
+    "covered": 2981,
+    "no_check": 91,
+    "one_suite": 278,
+    "no_check_pct": 3.1,
+    "one_suite_pct": 9.3
+   },
+   "platforms/agnostic": {
+    "covered": 4081,
+    "no_check": 73,
+    "one_suite": 742,
+    "no_check_pct": 1.8,
+    "one_suite_pct": 18.2
+   },
+   "platforms/ffmpeg": {
+    "covered": 3083,
+    "no_check": 72,
+    "one_suite": 872,
+    "no_check_pct": 2.3,
+    "one_suite_pct": 28.3
+   },
+   "platforms/wmf": {
+    "covered": 4703,
+    "no_check": 55,
+    "one_suite": 1349,
+    "no_check_pct": 1.2,
+    "one_suite_pct": 28.7
+   },
+   "ipc": {
+    "covered": 5191,
+    "no_check": 43,
+    "one_suite": 1577,
+    "no_check_pct": 0.8,
+    "one_suite_pct": 30.4
+   },
+   "platforms/wrappers": {
+    "covered": 943,
+    "no_check": 41,
+    "one_suite": 74,
+    "no_check_pct": 4.3,
+    "one_suite_pct": 7.8
+   },
+   "gmp": {
+    "covered": 5865,
+    "no_check": 33,
+    "one_suite": 2048,
+    "no_check_pct": 0.6,
+    "one_suite_pct": 34.9
+   },
+   "ogg": {
+    "covered": 2043,
+    "no_check": 30,
+    "one_suite": 364,
+    "no_check_pct": 1.5,
+    "one_suite_pct": 17.8
+   },
+   "platforms": {
+    "covered": 1683,
+    "no_check": 23,
+    "one_suite": 168,
+    "no_check_pct": 1.4,
+    "one_suite_pct": 10.0
+   },
+   "flac": {
+    "covered": 606,
+    "no_check": 21,
+    "one_suite": 47,
+    "no_check_pct": 3.5,
+    "one_suite_pct": 7.8
+   },
+   "mediaelement": {
+    "covered": 5921,
+    "no_check": 19,
+    "one_suite": 608,
+    "no_check_pct": 0.3,
+    "one_suite_pct": 10.3
+   },
+   "mediasource": {
+    "covered": 4556,
+    "no_check": 18,
+    "one_suite": 475,
+    "no_check_pct": 0.4,
+    "one_suite_pct": 10.4
+   },
+   "utils": {
+    "covered": 835,
+    "no_check": 18,
+    "one_suite": 152,
+    "no_check_pct": 2.2,
+    "one_suite_pct": 18.2
+   },
+   "wave": {
+    "covered": 469,
+    "no_check": 12,
+    "one_suite": 52,
+    "no_check_pct": 2.6,
+    "one_suite_pct": 11.1
+   },
+   "webm": {
+    "covered": 1932,
+    "no_check": 12,
+    "one_suite": 238,
+    "no_check_pct": 0.6,
+    "one_suite_pct": 12.3
+   },
+   "encoder": {
+    "covered": 1794,
+    "no_check": 9,
+    "one_suite": 208,
+    "no_check_pct": 0.5,
+    "one_suite_pct": 11.6
+   },
+   "mediacapabilities": {
+    "covered": 1126,
+    "no_check": 8,
+    "one_suite": 489,
+    "no_check_pct": 0.7,
+    "one_suite_pct": 43.4
+   },
+   "eme": {
+    "covered": 3617,
+    "no_check": 7,
+    "one_suite": 1306,
+    "no_check_pct": 0.2,
+    "one_suite_pct": 36.1
+   },
+   "mediasink": {
+    "covered": 2528,
+    "no_check": 6,
+    "one_suite": 96,
+    "no_check_pct": 0.2,
+    "one_suite_pct": 3.8
+   },
+   "driftcontrol": {
+    "covered": 689,
+    "no_check": 5,
+    "one_suite": 82,
+    "no_check_pct": 0.7,
+    "one_suite_pct": 11.9
+   },
+   "mediasession": {
+    "covered": 493,
+    "no_check": 3,
+    "one_suite": 90,
+    "no_check_pct": 0.6,
+    "one_suite_pct": 18.3
+   },
+   "doctor": {
+    "covered": 533,
+    "no_check": 2,
+    "one_suite": 42,
+    "no_check_pct": 0.4,
+    "one_suite_pct": 7.9
+   },
+   "mp3": {
+    "covered": 878,
+    "no_check": 2,
+    "one_suite": 34,
+    "no_check_pct": 0.2,
+    "one_suite_pct": 3.9
+   },
+   "webvtt": {
+    "covered": 1737,
+    "no_check": 2,
+    "one_suite": 80,
+    "no_check_pct": 0.1,
+    "one_suite_pct": 4.6
+   },
+   "autoplay": {
+    "covered": 363,
+    "no_check": 0,
+    "one_suite": 171,
+    "no_check_pct": 0.0,
+    "one_suite_pct": 47.1
+   },
+   "bridge": {
+    "covered": 2,
+    "no_check": 0,
+    "one_suite": 2,
+    "no_check_pct": 0.0,
+    "one_suite_pct": 100.0
+   },
+   "hls": {
+    "covered": 553,
+    "no_check": 0,
+    "one_suite": 45,
+    "no_check_pct": 0.0,
+    "one_suite_pct": 8.1
+   },
+   "imagecapture": {
+    "covered": 168,
+    "no_check": 0,
+    "one_suite": 168,
+    "no_check_pct": 0.0,
+    "one_suite_pct": 100.0
+   },
+   "mediacontrol": {
+    "covered": 2375,
+    "no_check": 0,
+    "one_suite": 256,
+    "no_check_pct": 0.0,
+    "one_suite_pct": 10.8
+   },
+   "platforms/android": {
+    "covered": 382,
+    "no_check": 0,
+    "one_suite": 380,
+    "no_check_pct": 0.0,
+    "one_suite_pct": 99.5
+   },
+   "platforms/omx": {
+    "covered": 0,
+    "no_check": 0,
+    "one_suite": 0,
+    "no_check_pct": null,
+    "one_suite_pct": null
+   },
+   "webspeech": {
+    "covered": 2985,
+    "no_check": 0,
+    "one_suite": 438,
+    "no_check_pct": 0.0,
+    "one_suite_pct": 14.7
+   }
+  },
+  "sole_suite": {
+   "web-platform-tests": 5541,
+   "mochitest-media": 5192,
+   "gtest": 4339,
+   "crashtest": 2782,
+   "mochitest-browser-chrome": 1408,
+   "mochitest-browser-media": 480,
+   "mochitest-plain": 79,
+   "xpcshell": 76,
+   "web-platform-tests-reftest": 57,
+   "web-platform-tests-crashtest": 45,
+   "reftest": 40,
+   "mochitest-chrome": 37,
+   "mochitest-devtools-chrome": 33,
+   "web-platform-tests-print-reftest": 14,
+   "web-platform-tests-wdspec": 9,
+   "mochitest-plain-gpu": 8,
+   "web-platform-tests-backlog": 4,
+   "mochitest-chrome-gpu": 2,
+   "mochitest-webgl1-core": 1
+  },
+  "no_check_files": [
+   {
+    "path": "dom/media/webcodecs/DecoderTemplate.cpp",
+    "covered": 465,
+    "no_check": 465
+   },
+   {
+    "path": "dom/media/webcodecs/VideoDecoder.cpp",
+    "covered": 285,
+    "no_check": 285
+   },
+   {
+    "path": "dom/media/webcodecs/DecoderAgent.cpp",
+    "covered": 259,
+    "no_check": 259
+   },
+   {
+    "path": "dom/media/webcodecs/AudioDecoder.cpp",
+    "covered": 171,
+    "no_check": 171
+   },
+   {
+    "path": "dom/media/webcodecs/EncoderTemplate.cpp",
+    "covered": 526,
+    "no_check": 138
+   },
+   {
+    "path": "dom/media/webcodecs/WebCodecsUtils.cpp",
+    "covered": 177,
+    "no_check": 107
+   },
+   {
+    "path": "dom/media/webcodecs/AudioData.cpp",
+    "covered": 319,
+    "no_check": 87
+   },
+   {
+    "path": "dom/media/webcodecs/AudioEncoder.cpp",
+    "covered": 80,
+    "no_check": 80
+   },
+   {
+    "path": "dom/media/webcodecs/EncodedVideoChunk.cpp",
+    "covered": 99,
+    "no_check": 64
+   },
+   {
+    "path": "dom/media/platforms/wmf/MFTEncoder.cpp",
+    "covered": 669,
+    "no_check": 47
+   },
+   {
+    "path": "dom/media/webcodecs/VideoEncoder.cpp",
+    "covered": 237,
+    "no_check": 43
+   },
+   {
+    "path": "dom/media/webcodecs/VideoFrame.cpp",
+    "covered": 1166,
+    "no_check": 40
+   },
+   {
+    "path": "dom/media/mp4/SampleIterator.cpp",
+    "covered": 611,
+    "no_check": 37
+   },
+   {
+    "path": "dom/media/platforms/wrappers/MediaChangeMonitor.cpp",
+    "covered": 699,
+    "no_check": 36
+   },
+   {
+    "path": "dom/media/platforms/ffmpeg/FFmpegDataEncoder.cpp",
+    "covered": 274,
+    "no_check": 34
+   }
+  ]
  }
 }

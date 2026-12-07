@@ -39,8 +39,15 @@ import urllib.request
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
+from reviewstats.commit_files import fetch_commit_files_cached
+from reviewstats.github_commits import _get_auth_token
 from reviewstats.github_http import NETWORK_ERRORS
 from reviewstats.testhealth import (
+    coverage_depth,
+    fix_commits,
+    fuzz_targets,
+    regression_found_by,
+    summarize_regressions,
     COVERAGE_PLATFORMS,
     configs_from_tasks,
     manifest_meta,
@@ -80,6 +87,7 @@ DECISION_NS = "gecko.v2.mozilla-central.latest.taskgraph.decision"
 TARGET_TASKS = f"{TC_INDEX}/{DECISION_NS}/artifacts/public/target-tasks.json"
 RAW_MANIFEST = "https://raw.githubusercontent.com/mozilla-firefox/firefox/{rev}/{path}"
 WPT_ROOT = "testing/web-platform/tests/"
+COMMIT_FILES_CACHE = Path(".commit_files_cache")
 BUGZILLA = "https://bugzilla.mozilla.org/rest/bug"
 TREEHERDER = "https://treeherder.mozilla.org/api"
 WPT_FYI = "https://wpt.fyi/api/runs"
@@ -290,6 +298,66 @@ def fetch_coverage():
     return s
 
 
+def fetch_coverage_depth(rev):
+    """Per-suite coverage at the same upload, decoded one suite at a time."""
+    names = [i["name"].rsplit("/", 1)[-1] for i in _gcs_names(
+        prefix=f"mozilla-central/{rev}/all:", fields="items(name),nextPageToken")]
+
+    def trees():
+        for n in names:
+            raw = _get(f"{COVERAGE_RAW}mozilla-central/{rev}/{n}", timeout=600)
+            tree = json.loads(subprocess.run(["zstd", "-dqc"], input=raw,
+                                             capture_output=True, check=True).stdout)
+            yield n[len("all:"):-len(".json.zstd")], tree
+    return coverage_depth(trees())
+
+
+REGRESSION_WINDOW_DAYS = 365
+
+
+def fetch_regressions(now):
+    since = (now - timedelta(days=REGRESSION_WINDOW_DAYS)).date().isoformat()
+    bugs = _json(BUGZILLA, {
+        "product": "Core", "component": list(MEDIA_COMPONENTS),
+        "f1": "regressed_by", "o1": "isnotempty",
+        "f2": "creation_ts", "o2": "greaterthan", "v2": since,
+        "include_fields": "id,summary,component,keywords,resolution,whiteboard,cf_crash_signature",
+        "limit": 0})["bugs"]
+    escaped = [b for b in bugs if b["resolution"] == "FIXED" and regression_found_by(b) != "ci"]
+    token = _get_auth_token()
+    files: dict[str, list[str] | None] = {}
+    ids = [str(b["id"]) for b in escaped]
+    for i in range(0, len(ids), 20):
+        batch = ids[i:i + 20]
+        got = _json(f"{BUGZILLA}/{batch[0]}/comment",
+                    {"ids": batch[1:], "include_fields": "text,creator"})["bugs"]
+        for bid in batch:
+            shas = fix_commits((got.get(bid) or {}).get("comments") or [])
+            changed = [f for h in shas for f in fetch_commit_files_cached(
+                "mozilla-firefox/firefox", h, cache_dir=COMMIT_FILES_CACHE, token=token)]
+            files[bid] = changed if shas else None
+    out = summarize_regressions(bugs, files)
+    out["window"] = [since, now.date().isoformat()]
+    return out
+
+
+FUZZ_FILES = ("dom/media/fuzz/FuzzMedia.cpp",
+              "dom/media/webrtc/tests/fuzztests/sdp_parser_libfuzz.cpp",
+              "dom/media/webrtc/transport/fuzztest/stun_parser_libfuzz.cpp",
+              "media/libdav1d/test/fuzztest/dav1d_fuzz_adapter.cpp",
+              "media/libaom/test/fuzztest/av1_fuzzer.cpp")
+
+
+def fetch_fuzz(rev):
+    texts = {}
+    for path in FUZZ_FILES:
+        try:
+            texts[path] = _get(RAW_MANIFEST.format(rev=rev, path=path), timeout=60).decode()
+        except Exception:  # noqa: BLE001 - a moved file is reported as missing
+            texts[path] = None
+    return {"targets": fuzz_targets(texts), "missing": [p for p, t in texts.items() if t is None]}
+
+
 def gecko_snapshot(tests, rev, labels, src=None):
     """(manifest texts, manifest summary, reftest summary) at one revision."""
     variants = parse_variants_yml(_get(RAW_MANIFEST.format(
@@ -406,6 +474,9 @@ def main(argv: list[str] | None = None) -> int:
     coverage = _section("coverage", fetch_coverage)
     if coverage:
         coverage["suites"] = coverage_suites(labels, variants)
+    depth = _section("coverage depth", fetch_coverage_depth, coverage["rev"]) if coverage else None
+    regressions = _section("regressions", fetch_regressions, now)
+    fuzz = _section("fuzz targets", fetch_fuzz, rev)
 
     as_of = re.search(r"as of (\d{4}-\d{2}-\d{2})", info.get("description", ""))
     sources = {
@@ -432,6 +503,9 @@ def main(argv: list[str] | None = None) -> int:
         "intermittents": intermittents,
         "interop": interop,
         "coverage": coverage,
+        "coverage_depth": depth,
+        "regressions": regressions,
+        "fuzz": fuzz,
     }
     for w in warnings:
         print(f"WARNING {w}", file=sys.stderr)

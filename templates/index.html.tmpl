@@ -1251,6 +1251,7 @@
   .th-kv dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; }
   .th-kv dd.th-bad { color: var(--red-deep); }
   .th-chart { position: relative; height: 260px; }
+  .th-score-auto { grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); }
   .th-explain { font-size: 12.5px; line-height: 1.5; max-width: 900px; margin: 0 0 12px; padding: 8px 12px;
     border-left: 3px solid var(--rule); background: var(--card); }
   .th-jobs { margin-top: 10px; font-size: 11.5px; }
@@ -1808,6 +1809,7 @@ __GH_CORNER__
     <div class="table-wrap"><table class="th-heat" id="th-heat"></table></div>
   </section>
   <section id="th-gap"></section>
+  <section id="th-strength"></section>
   <section id="th-interop"></section>
   <p class="footer-note" id="th-sources"></p>
 </div>
@@ -3981,6 +3983,42 @@ function renderTestHealth() {
       <div class="table-wrap"><table class="th-heat"><thead><tr><th>Area</th><th class="num">Lines</th>${CP.map(k => `<th class="num">${CL[k]}</th>`).join('')}</tr></thead><tbody>${areaRows}</tbody></table></div>
       <details class="sub-details"><summary>Largest files under 20% (${fmt(cv.low_coverage_count)})</summary>
         <div class="table-wrap"><table class="th-list"><thead><tr><th>File</th><th class="num">Lines run</th><th class="num">%</th></tr></thead><tbody>${lowRows}</tbody></table></div></details>`;
+  }
+
+  // How strong the tests are: what runs but is not checked, what one
+  // suite alone guards, what got past CI, and (local pilot) planted bugs.
+  const cd = T.coverage_depth, rg = T.regressions, fz = T.fuzz, mu = T.mutation;
+  if (cd || rg || mu) {
+    const tile = (big, label, why) => `<div class="th-tile"><div class="th-tile-h">${label}</div><div class="th-tile-v">${big}</div><small>${why}</small></div>`;
+    const tiles = [];
+    if (mu && mu.functions) tiles.push(tile(`${mu.survived_pct}%`, 'Emptied, no test failed',
+      `${fmt(mu.survived)} of ${fmt(mu.functions)} gtest-reached functions in <code>${esc(mu.scope)}</code>. Local pilot, ±${mu.ci95} points.`));
+    if (cd) {
+      tiles.push(tile(`${cd.total.no_check_pct}%`, 'Run, never checked', `${fmt(cd.total.no_check)} of ${fmt(cd.total.covered)} covered lines run only in crash tests.`));
+      tiles.push(tile(`${cd.total.one_suite_pct}%`, 'One suite only', `${fmt(cd.total.one_suite)} covered lines. If that suite stops, they lose coverage.`));
+    }
+    if (rg) {
+      const fb = rg.found_by || {};
+      tiles.push(tile(`${fmt(rg.escaped)}`, 'Regressions past CI', `of ${fmt(rg.filed)} filed in 12 months. Found by people ${fmt(fb.report || 0)}, crash reports ${fmt(fb.crash || 0)}, fuzzing ${fmt(fb.fuzzing || 0)}.`));
+      tiles.push(tile(`${rg.with_test_pct}%`, 'Fix added a test', `${fmt(rg.with_test)} of ${fmt(rg.with_test + rg.without_test)} fixed escapes changed a test file.`));
+    }
+    const areaRows = cd ? Object.entries(cd.areas).filter(([, a]) => a.covered >= 500)
+      .sort((x, y) => y[1].no_check_pct - x[1].no_check_pct).slice(0, 12).map(([n, a]) =>
+      `<tr><td>${esc(n)}</td><td class="num">${fmt(a.covered)}</td><td class="num">${a.no_check_pct}%</td><td class="num">${a.one_suite_pct}%</td></tr>`).join('') : '';
+    const sole = cd ? Object.entries(cd.sole_suite).slice(0, 6).map(([s, n]) => `${esc(s)} ${fmt(n)}`).join(' · ') : '';
+    const ncFiles = cd ? cd.no_check_files.map(f => `<tr><td>${sfx(f.path)}</td><td class="num">${fmt(f.no_check)}</td><td class="num">${fmt(f.covered)}</td></tr>`).join('') : '';
+    const noTest = rg ? rg.without_list.map(b => `<tr><td><a href="https://bugzilla.mozilla.org/show_bug.cgi?id=${b.id}" target="_blank" rel="noopener">${b.id}</a></td><td>${esc(b.summary)}</td><td><small>${esc(b.found_by)}</small></td></tr>`).join('') : '';
+    const muRows = mu ? (mu.rows || []).filter(m => m.state === 'pseudo' || m.state === 'survived').map(m => `<tr><td>${sfx(m.path)}</td><td><code>${esc(m.function)}</code></td></tr>`).join('') : '';
+    document.getElementById('th-strength').innerHTML = `
+      <h2>How strong the tests are</h2>
+      <p class="th-why">Coverage says code runs. These checks ask if a test would notice a bug in it.</p>
+      <div class="th-score th-score-auto">${tiles.join('')}</div>
+      ${areaRows ? `<div class="table-wrap"><table class="th-heat"><thead><tr><th>Area</th><th class="num">Covered lines</th><th class="num">Crash tests only</th><th class="num">One suite only</th></tr></thead><tbody>${areaRows}</tbody></table></div>
+      <p class="footer-note">Lines that only one suite runs, by suite: ${sole}.</p>` : ''}
+      ${mu ? `<details class="sub-details"><summary>Functions no test caught when emptied (${fmt(mu.survived)})</summary><div class="table-wrap"><table class="th-list"><thead><tr><th>File</th><th>Function</th></tr></thead><tbody>${muRows}</tbody></table></div></details>` : ''}
+      ${ncFiles ? `<details class="sub-details"><summary>Files with most lines that only crash tests run</summary><div class="table-wrap"><table class="th-list"><thead><tr><th>File</th><th class="num">Crash tests only</th><th class="num">Covered</th></tr></thead><tbody>${ncFiles}</tbody></table></div></details>` : ''}
+      ${noTest ? `<details class="sub-details"><summary>Fixed escapes with no test change (${fmt(rg.without_test)})</summary><div class="table-wrap"><table class="th-list"><thead><tr><th>Bug</th><th>Summary</th><th>Found by</th></tr></thead><tbody>${noTest}</tbody></table></div><p class="footer-note">A security fix often lands its test later in another bug, so this list can overcount.</p></details>` : ''}
+      ${fz ? `<p class="footer-note">libFuzzer targets in tree: ${fz.targets.map(t => esc(t.name)).join(', ')}. Mozilla's DOM fuzzers also reach media, but their coverage is not public.</p>` : ''}`;
   }
 
   // Media WPT across engines, sorted by Firefox's gap to the best engine.

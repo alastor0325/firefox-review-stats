@@ -1282,6 +1282,184 @@ def summarize_coverage(trees: dict[str, dict], low_min_lines: int = 50,
     return out
 
 
+# ------------------------------------------------------- robustness
+
+# Suites that only check that nothing crashed: a line only they reach is
+# executed but its result is never checked. `build` is code run while
+# packaging, not by a test.
+NO_CHECK_SUITES = frozenset({"crashtest", "web-platform-tests-crashtest", "build", "source-test"})
+
+
+def _coverage_lines(node: dict, prefix: str):
+    for name, child in (node.get("children") or {}).items():
+        path = f"{prefix}/{name}"
+        if "children" in child:
+            yield from _coverage_lines(child, path)
+        elif "coverage" in child:
+            yield path, [i for i, v in enumerate(child["coverage"]) if v and v > 0]
+
+
+def _media_subtree(tree: dict) -> dict:
+    return (((tree.get("children") or {}).get("dom") or {}).get("children") or {}).get("media") or {}
+
+
+def coverage_depth(suite_trees, file_cap: int = 15) -> dict:
+    """How many test suites reach each covered playback line.
+
+    `suite_trees` yields (suite, decoded `all:<suite>.json` tree). A line
+    only no-check suites reach is "reached, not checked"; a line one suite
+    reaches is lost if that suite stops running.
+    """
+    by_line: dict[str, dict[int, set]] = {}
+    for suite, tree in suite_trees:
+        if suite == "all":
+            continue
+        for path, hit in _coverage_lines(_media_subtree(tree), "dom/media"):
+            if (not in_playback_scope(path) or _TEST_DIR_RE.search(path)
+                    or path.startswith(_THIRD_PARTY)):
+                continue
+            lines = by_line.setdefault(path, {})
+            for i in hit:
+                lines.setdefault(i, set()).add(suite)
+    areas: dict[str, dict] = {}
+    files, sole = [], {}
+    for path, lines in by_line.items():
+        a = areas.setdefault(coverage_area(path), {"covered": 0, "no_check": 0, "one_suite": 0})
+        nc = sum(1 for ss in lines.values() if ss <= NO_CHECK_SUITES)
+        one = [next(iter(ss)) for ss in lines.values() if len(ss) == 1]
+        a["covered"] += len(lines)
+        a["no_check"] += nc
+        a["one_suite"] += len(one)
+        for su in one:
+            sole[su] = sole.get(su, 0) + 1
+        if nc:
+            files.append({"path": path, "covered": len(lines), "no_check": nc})
+    tot = {k: sum(a[k] for a in areas.values()) for k in ("covered", "no_check", "one_suite")}
+    for a in [tot, *areas.values()]:
+        a["no_check_pct"] = _pct(a["no_check"], a["covered"])
+        a["one_suite_pct"] = _pct(a["one_suite"], a["covered"])
+    return {"total": tot,
+            "areas": dict(sorted(areas.items(), key=lambda kv: -kv[1]["no_check"])),
+            "sole_suite": dict(sorted(sole.items(), key=lambda kv: -kv[1])),
+            "no_check_files": sorted(files, key=lambda f: -f["no_check"])[:file_cap]}
+
+
+_FIX_COMMIT_RE = re.compile(r"https://github\.com/mozilla-firefox/firefox/commit/([0-9a-f]{7,40})")
+_TEST_PATH_RE = re.compile(
+    r"(^|/)(tests?|gtest|mochitest|crashtests?|reftests?|fuzztest)/|^testing/web-platform/"
+    r"|(^|/)test_[^/]*$")
+
+
+def fix_commits(comments: list[dict]) -> list[str]:
+    """GitHub commit hashes pulsebot posted for landings on the bug."""
+    out = []
+    for c in comments:
+        if (c.get("creator") or "").startswith("pulsebot"):
+            out += [h for h in _FIX_COMMIT_RE.findall(c.get("text") or "") if h not in out]
+    return out
+
+
+def is_test_path(path: str) -> bool:
+    return bool(_TEST_PATH_RE.search(path))
+
+
+def regression_found_by(bug: dict) -> str:
+    """Where a regression was found: CI, fuzzing, crash reports, or a person."""
+    kw = set(bug.get("keywords") or [])
+    summary = (bug.get("summary") or "").lower()
+    if kw & {"intermittent-failure", "perf-alert"} or summary.startswith(("intermittent", "perma")):
+        return "ci"
+    if "bugmon" in (bug.get("whiteboard") or "") or "fuzzblocker" in kw:
+        return "fuzzing"
+    if bug.get("cf_crash_signature"):
+        return "crash"
+    return "report"
+
+
+def summarize_regressions(bugs: list[dict], files_by_bug: dict[str, list[str] | None],
+                          list_cap: int = 20) -> dict:
+    """Regressions filed in media components, and whether their fix added a test.
+
+    A regression not found by CI got past the tests. `files_by_bug` maps a
+    fixed bug to the files its landings changed (None: no landing found).
+    """
+    found: dict[str, int] = {}
+    escaped = []
+    for b in bugs:
+        if b.get("resolution") not in ("FIXED", ""):
+            continue
+        how = regression_found_by(b)
+        found[how] = found.get(how, 0) + 1
+        if how != "ci":
+            escaped.append((b, how))
+    fixed = [(b, how) for b, how in escaped if b.get("resolution") == "FIXED"]
+    with_test, without, unknown = 0, [], 0
+    for b, how in fixed:
+        files = files_by_bug.get(str(b["id"]))
+        if files is None:
+            unknown += 1
+        elif any(is_test_path(f) for f in files):
+            with_test += 1
+        else:
+            without.append({"id": b["id"], "summary": b.get("summary", ""),
+                            "component": b.get("component", ""), "found_by": how})
+    checked = with_test + len(without)
+    return {"filed": sum(found.values()), "found_by": found, "escaped": len(escaped),
+            "fixed": len(fixed), "with_test": with_test, "without_test": len(without),
+            "unknown": unknown, "with_test_pct": _pct(with_test, checked),
+            "without_list": without[:list_cap]}
+
+
+_FUZZ_TARGET_RE = re.compile(r"MOZ_(?:MEDIA_FUZZER\((\w+)\)|FUZZING_INTERFACE_RAW\([^,]*,\s*\w+,\s*(\w+)\))")
+
+
+def fuzz_targets(texts: dict[str, str]) -> list[dict]:
+    """libFuzzer targets declared in the given source files."""
+    out = []
+    for path, text in texts.items():
+        for macro, raw in _FUZZ_TARGET_RE.findall(text or ""):
+            name = f"Media{macro}" if macro else raw
+            if not name.startswith(("Media_", "Media#")):
+                out.append({"name": name, "path": path})
+    return out
+
+
+def summarize_mutation(records: list[dict], reached: dict[tuple, bool | None],
+                       scope: str) -> dict:
+    """Extreme-mutation results per function (Vera-Perez et al. 2018).
+
+    A function whose every valid mutant survived is pseudo-tested if tests
+    reach it, untested if they do not. `reached` maps (path, function) to
+    whether the coverage build ran its body (None: not known).
+    """
+    by_fn: dict[tuple, list[str]] = {}
+    for r in records:
+        by_fn.setdefault((r["path"], r["function"]), []).append(r["result"])
+    rows = []
+    for (path, fn), results in by_fn.items():
+        valid = [x for x in results if x != "invalid"]
+        if not valid:
+            continue
+        if all(x == "killed" for x in valid):
+            state = "tested"
+        elif all(x == "survived" for x in valid):
+            state = {True: "pseudo", False: "untested"}.get(reached.get((path, fn)), "survived")
+        else:
+            state = "partial"
+        rows.append({"path": path, "function": fn, "state": state})
+    n = sum(1 for r in rows if r["state"] != "untested")
+    pseudo = sum(1 for r in rows if r["state"] in ("pseudo", "survived"))
+    p = pseudo / n if n else 0
+    return {"scope": scope, "functions": n, "survived": pseudo,
+            "survived_pct": _pct(pseudo, n),
+            "ci95": round(196 * (p * (1 - p) / n) ** 0.5, 1) if n else None,
+            "counts": {k: sum(1 for r in rows if r["state"] == k)
+                       for k in ("tested", "partial", "pseudo", "survived", "untested")},
+            "mutants": len(records),
+            "invalid": sum(1 for r in records if r["result"] == "invalid"),
+            "rows": sorted(rows, key=lambda r: (r["state"] != "pseudo", r["path"], r["function"]))}
+
+
 # ---------------------------------------------------------------- view
 
 # A source older than this when the page is built is flagged on the page.
@@ -1319,7 +1497,8 @@ def source_ages(sources: dict, fetched_at: str) -> dict:
             "stale": sorted(n for n, d in ages.items() if d > STALE_SOURCE_DAYS)}
 
 
-_SECTIONS = ("wpt", "reftests", "stale", "intermittents", "interop", "coverage")
+_SECTIONS = ("wpt", "reftests", "stale", "intermittents", "interop", "coverage",
+             "coverage_depth", "regressions", "fuzz")
 
 
 
@@ -1491,4 +1670,8 @@ def build_testhealth_view(raw: dict | None) -> dict | None:
         "decision_revision": raw.get("decision_revision"),
         "ci_jobs": ci_jobs(raw.get("configs") or [], _suite_tests(raw)),
         "kind_rule": raw.get("kind_rule"),
+        "coverage_depth": raw.get("coverage_depth"),
+        "regressions": raw.get("regressions"),
+        "fuzz": raw.get("fuzz"),
+        "mutation": raw.get("mutation"),
     }

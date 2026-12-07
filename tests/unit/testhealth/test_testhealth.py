@@ -881,3 +881,123 @@ class TestReview1:
         h = upsert_point([{"date": "2026-12-01", "v": 1}, {"date": "2026-11-01"}],
                          {"date": "2026-12-01", "v": 2})
         assert [x["date"] for x in h] == ["2026-11-01", "2026-12-01"] and h[1]["v"] == 2
+
+
+class TestRobustness:
+    @staticmethod
+    def _tree(path_cov):
+        root = {"children": {}}
+        for path, cov in path_cov.items():
+            node = root
+            *dirs, leaf = path.split("/")
+            for d in dirs:
+                node = node["children"].setdefault(d, {"children": {}})
+            node["children"][leaf] = {"coverage": cov}
+        return root
+
+    def test_coverage_depth_counts_crash_only_and_single_suite_lines(self):
+        from reviewstats.testhealth import coverage_depth
+        f = "dom/media/mp4/Box.cpp"
+        trees = [
+            ("all", self._tree({f: [1, 1, 1, 1]})),
+            ("crashtest", self._tree({f: [1, 1, 0, -1]})),
+            ("gtest", self._tree({f: [0, 1, 1, -1]})),
+            ("mochitest-media", self._tree({f: [0, 1, 0, -1]})),
+        ]
+        d = coverage_depth(trees)
+        # Line 0: crash test only. Line 2: gtest only. Line 1: three suites.
+        assert d["total"]["covered"] == 3
+        assert d["total"]["no_check"] == 1
+        assert d["total"]["one_suite"] == 2
+        assert d["sole_suite"] == {"crashtest": 1, "gtest": 1}
+        assert d["areas"]["mp4"]["no_check_pct"] == 33.3
+        assert d["no_check_files"] == [{"path": f, "covered": 3, "no_check": 1}]
+
+    def test_coverage_depth_skips_test_and_out_of_scope_code(self):
+        from reviewstats.testhealth import coverage_depth
+        d = coverage_depth([("gtest", self._tree({
+            "dom/media/gtest/TestX.cpp": [1], "dom/media/webrtc/X.cpp": [1]}))])
+        assert d["total"]["covered"] == 0
+
+    def test_fix_commits_reads_only_pulsebot(self):
+        from reviewstats.testhealth import fix_commits
+        url = "https://github.com/mozilla-firefox/firefox/commit/"
+        got = fix_commits([
+            {"creator": "pulsebot@bmo.tld", "text": f"Pushed by x:\n{url}48dd42a10d8e\n"},
+            {"creator": "someone@example.com", "text": f"see {url}aaaaaaaaaaaa"},
+            {"creator": "pulsebot@bmo.tld", "text": f"{url}48dd42a10d8e {url}56fabac86fa6"},
+        ])
+        assert got == ["48dd42a10d8e", "56fabac86fa6"]
+
+    @pytest.mark.parametrize("path,want", [
+        ("dom/media/test/test_seek.html", True),
+        ("dom/media/gtest/TestH264.cpp", True),
+        ("dom/media/mediasource/test/mochitest.toml", True),
+        ("testing/web-platform/tests/media-source/a.html", True),
+        ("dom/media/test/crashtests/123.html", True),
+        ("dom/media/MediaDecoder.cpp", False),
+        ("third_party/rust/foo/Cargo.toml", False),
+        ("modules/libpref/init/StaticPrefList.yaml", False),
+    ])
+    def test_is_test_path(self, path, want):
+        from reviewstats.testhealth import is_test_path
+        assert is_test_path(path) is want
+
+    @pytest.mark.parametrize("bug,want", [
+        ({"keywords": ["intermittent-failure"]}, "ci"),
+        ({"keywords": ["perf-alert"]}, "ci"),
+        ({"summary": "Perma failing test_x"}, "ci"),
+        ({"whiteboard": "[bugmon:bisected,confirmed]"}, "fuzzing"),
+        ({"cf_crash_signature": "[@ Foo]"}, "crash"),
+        ({"summary": "Video freezes"}, "report"),
+    ])
+    def test_regression_found_by(self, bug, want):
+        from reviewstats.testhealth import regression_found_by
+        assert regression_found_by(bug) == want
+
+    def test_summarize_regressions(self):
+        from reviewstats.testhealth import summarize_regressions
+        bugs = [
+            {"id": 1, "resolution": "FIXED", "keywords": ["intermittent-failure"]},
+            {"id": 2, "resolution": "FIXED", "summary": "a"},
+            {"id": 3, "resolution": "FIXED", "summary": "b", "cf_crash_signature": "[@ x]"},
+            {"id": 4, "resolution": "FIXED", "summary": "c"},
+            {"id": 5, "resolution": "", "summary": "open"},
+            {"id": 6, "resolution": "DUPLICATE", "summary": "dupe"},
+        ]
+        files = {"2": ["dom/media/A.cpp", "dom/media/test/test_a.html"],
+                 "3": ["dom/media/B.cpp"], "4": None}
+        s = summarize_regressions(bugs, files)
+        assert s["filed"] == 5 and s["escaped"] == 4 and s["fixed"] == 3
+        assert s["found_by"] == {"ci": 1, "report": 3, "crash": 1}
+        assert (s["with_test"], s["without_test"], s["unknown"]) == (1, 1, 1)
+        assert s["with_test_pct"] == 50.0
+        assert [b["id"] for b in s["without_list"]] == [3]
+
+    def test_fuzz_targets_skips_the_macro_definition(self):
+        from reviewstats.testhealth import fuzz_targets
+        text = ("#define MOZ_MEDIA_FUZZER(_name) \\\n"
+                "  MOZ_FUZZING_INTERFACE_RAW(nullptr, FuzzingRunMedia##_name, Media##_name);\n"
+                "MOZ_MEDIA_FUZZER(MP4);\n")
+        other = "MOZ_FUZZING_INTERFACE_RAW(Init, Run,\n                          StunParser);"
+        got = fuzz_targets({"a.cpp": text, "b.cpp": other, "c.cpp": None})
+        assert got == [{"name": "MediaMP4", "path": "a.cpp"}, {"name": "StunParser", "path": "b.cpp"}]
+
+
+class TestMutation:
+    def test_summarize_mutation_states(self):
+        from reviewstats.testhealth import summarize_mutation
+        r = lambda fn, res: {"path": "a.cpp", "function": fn, "mutant": "m", "result": res}
+        recs = [r("Killed", "killed"), r("Killed", "killed"),
+                r("Pseudo", "survived"), r("Pseudo", "survived"),
+                r("Partial", "killed"), r("Partial", "survived"),
+                r("Cold", "survived"), r("Broken", "invalid"),
+                r("Unknown", "survived")]
+        reached = {("a.cpp", "Pseudo"): True, ("a.cpp", "Cold"): False}
+        s = summarize_mutation(recs, reached, "x")
+        st = {row["function"]: row["state"] for row in s["rows"]}
+        assert st == {"Killed": "tested", "Pseudo": "pseudo", "Partial": "partial",
+                      "Cold": "untested", "Unknown": "survived"}
+        # Untested functions are left out of the share: no test runs them.
+        assert s["functions"] == 4 and s["survived"] == 2 and s["survived_pct"] == 50.0
+        assert s["invalid"] == 1 and s["ci95"] == 49.0

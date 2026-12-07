@@ -414,6 +414,9 @@ def _generate_for_team(
         history_path = team_dir / "data_testhealth_history.json"
         if history_path.exists():
             raw["history"] = json.loads(history_path.read_text(encoding="utf-8"))
+        mutation_path = team_dir / "data_mutation.json"
+        if mutation_path.exists():
+            raw["mutation"] = json.loads(mutation_path.read_text(encoding="utf-8"))
         testhealth_data = build_testhealth_view(raw)
         if testhealth_data:
             print(f"[{team.slug}] Test health (Gecko harness / WPT run): " + ", ".join(
