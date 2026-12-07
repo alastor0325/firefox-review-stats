@@ -321,9 +321,10 @@ def fetch_regressions(now):
         "product": "Core", "component": list(MEDIA_COMPONENTS),
         "f1": "regressed_by", "o1": "isnotempty",
         "f2": "creation_ts", "o2": "greaterthan", "v2": since,
-        "include_fields": "id,summary,component,keywords,resolution,whiteboard,cf_crash_signature",
+        "include_fields": "id,summary,component,keywords,resolution,whiteboard,cf_crash_signature,creator",
         "limit": 0})["bugs"]
-    escaped = [b for b in bugs if b["resolution"] == "FIXED" and regression_found_by(b) != "ci"]
+    escaped = [b for b in bugs if b["resolution"] == "FIXED"
+               and regression_found_by(b) not in ("ci", "build")]
     token = _get_auth_token()
     files: dict[str, list[str] | None] = {}
     ids = [str(b["id"]) for b in escaped]

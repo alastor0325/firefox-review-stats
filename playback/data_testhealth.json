@@ -22907,17 +22907,18 @@
  "regressions": {
   "filed": 201,
   "found_by": {
-   "ci": 49,
-   "fuzzing": 17,
-   "report": 106,
-   "crash": 29
+   "ci": 51,
+   "fuzzing": 37,
+   "report": 74,
+   "crash": 29,
+   "build": 10
   },
-  "escaped": 152,
-  "fixed": 126,
+  "escaped": 140,
+  "fixed": 115,
   "with_test": 48,
-  "without_test": 71,
-  "unknown": 7,
-  "with_test_pct": 40.3,
+  "without_test": 62,
+  "unknown": 5,
+  "with_test_pct": 43.6,
   "without_list": [
    {
     "id": 2067925,
@@ -22929,7 +22930,7 @@
     "id": 2052401,
     "summary": "ThreadSanitizer: data race [@ get] vs. [@ own]",
     "component": "Audio/Video: MediaStreamGraph",
-    "found_by": "report"
+    "found_by": "fuzzing"
    },
    {
     "id": 2089482,
@@ -22959,7 +22960,7 @@
     "id": 2025492,
     "summary": "Heap use-after-free in [@ ImageDecoder::CheckOutstandingDecodes] via Object.prototype.then reentrancy during ImageDecodeResult promise resolution",
     "component": "Audio/Video: Web Codecs",
-    "found_by": "report"
+    "found_by": "fuzzing"
    },
    {
     "id": 2012855,
@@ -22971,13 +22972,13 @@
     "id": 2025422,
     "summary": "Stack-buffer-overflow in [@ ADTSTrackDemuxer::Read] due to int32 truncation of >2GB stream length",
     "component": "Audio/Video",
-    "found_by": "report"
+    "found_by": "fuzzing"
    },
    {
     "id": 2025468,
     "summary": "Stack buffer overflow in [@ H265::ParseStRefPicSet] via unbounded numDeltaPocs growth in inter-predicted reference picture sets",
     "component": "Audio/Video: Playback",
-    "found_by": "report"
+    "found_by": "fuzzing"
    },
    {
     "id": 2027147,
@@ -23007,19 +23008,19 @@
     "id": 2027151,
     "summary": "Out-of-bounds read in [@ GMPVideoi420FrameImpl::MaybeResize] \u2014 memcpy copies new (larger) size from old (smaller) shmem",
     "component": "Audio/Video",
-    "found_by": "report"
+    "found_by": "fuzzing"
    },
    {
     "id": 2025505,
     "summary": "Heap-use-after-free in [@ ImageDecoder::Close] via missing kungFuDeathGrip in [@ WorkerShutdownWatcher::OnShutdown]",
     "component": "Audio/Video: Web Codecs",
-    "found_by": "report"
+    "found_by": "fuzzing"
    },
    {
     "id": 2027161,
     "summary": "Heap-use-after-free in [@ mozilla::gmp::ProcessPendingGmpEvents] \u2014 SpinPendingGmpEventsUntil exits while worker still holds live callback pointer",
     "component": "Audio/Video",
-    "found_by": "report"
+    "found_by": "fuzzing"
    },
    {
     "id": 2004696,
@@ -23031,7 +23032,7 @@
     "id": 2045756,
     "summary": "Heap use-after-free of gfx::FileHandleWrapper in [@ DMABufSurfaceYUV::CreateTexture] - VideoFramePool<LIBAV_VER>::GetVideoFrameSurface() re-imports a renderer-live DMABufSurfaceYUV on duplicate VASurfaceIDs (VP9/AV1 show_existing_frame)",
     "component": "Audio/Video",
-    "found_by": "report"
+    "found_by": "fuzzing"
    },
    {
     "id": 2023880,
@@ -23047,17 +23048,18 @@
  },
  "coverage_depth": {
   "total": {
-   "covered": 112361,
-   "no_check": 2837,
-   "one_suite": 20147,
-   "no_check_pct": 2.5,
-   "one_suite_pct": 17.9
+   "covered": 103687,
+   "no_check": 922,
+   "one_suite": 16736,
+   "no_check_pct": 0.9,
+   "one_suite_pct": 16.1
   },
   "areas": {
    "webcodecs": {
     "covered": 5057,
     "no_check": 1908,
     "one_suite": 2105,
+    "missing_suite": "web-platform-tests-webcodecs",
     "no_check_pct": 37.7,
     "one_suite_pct": 41.6
    },
@@ -23198,6 +23200,7 @@
     "covered": 3617,
     "no_check": 7,
     "one_suite": 1306,
+    "missing_suite": "web-platform-tests-eme",
     "no_check_pct": 0.2,
     "one_suite_pct": 36.1
    },
@@ -23301,86 +23304,31 @@
    }
   },
   "sole_suite": {
-   "web-platform-tests": 5541,
-   "mochitest-media": 5192,
-   "gtest": 4339,
-   "crashtest": 2782,
-   "mochitest-browser-chrome": 1408,
+   "web-platform-tests": 4970,
+   "mochitest-media": 4609,
+   "gtest": 4210,
+   "mochitest-browser-chrome": 1230,
+   "crashtest": 913,
    "mochitest-browser-media": 480,
-   "mochitest-plain": 79,
    "xpcshell": 76,
-   "web-platform-tests-reftest": 57,
-   "web-platform-tests-crashtest": 45,
+   "web-platform-tests-reftest": 56,
    "reftest": 40,
+   "mochitest-plain": 38,
    "mochitest-chrome": 37,
    "mochitest-devtools-chrome": 33,
    "web-platform-tests-print-reftest": 14,
    "web-platform-tests-wdspec": 9,
    "mochitest-plain-gpu": 8,
+   "web-platform-tests-crashtest": 6,
    "web-platform-tests-backlog": 4,
    "mochitest-chrome-gpu": 2,
    "mochitest-webgl1-core": 1
   },
   "no_check_files": [
    {
-    "path": "dom/media/webcodecs/DecoderTemplate.cpp",
-    "covered": 465,
-    "no_check": 465
-   },
-   {
-    "path": "dom/media/webcodecs/VideoDecoder.cpp",
-    "covered": 285,
-    "no_check": 285
-   },
-   {
-    "path": "dom/media/webcodecs/DecoderAgent.cpp",
-    "covered": 259,
-    "no_check": 259
-   },
-   {
-    "path": "dom/media/webcodecs/AudioDecoder.cpp",
-    "covered": 171,
-    "no_check": 171
-   },
-   {
-    "path": "dom/media/webcodecs/EncoderTemplate.cpp",
-    "covered": 526,
-    "no_check": 138
-   },
-   {
-    "path": "dom/media/webcodecs/WebCodecsUtils.cpp",
-    "covered": 177,
-    "no_check": 107
-   },
-   {
-    "path": "dom/media/webcodecs/AudioData.cpp",
-    "covered": 319,
-    "no_check": 87
-   },
-   {
-    "path": "dom/media/webcodecs/AudioEncoder.cpp",
-    "covered": 80,
-    "no_check": 80
-   },
-   {
-    "path": "dom/media/webcodecs/EncodedVideoChunk.cpp",
-    "covered": 99,
-    "no_check": 64
-   },
-   {
     "path": "dom/media/platforms/wmf/MFTEncoder.cpp",
     "covered": 669,
     "no_check": 47
-   },
-   {
-    "path": "dom/media/webcodecs/VideoEncoder.cpp",
-    "covered": 237,
-    "no_check": 43
-   },
-   {
-    "path": "dom/media/webcodecs/VideoFrame.cpp",
-    "covered": 1166,
-    "no_check": 40
    },
    {
     "path": "dom/media/mp4/SampleIterator.cpp",
@@ -23396,6 +23344,61 @@
     "path": "dom/media/platforms/ffmpeg/FFmpegDataEncoder.cpp",
     "covered": 274,
     "no_check": 34
+   },
+   {
+    "path": "dom/media/platforms/agnostic/bytestreams/H265.cpp",
+    "covered": 1026,
+    "no_check": 28
+   },
+   {
+    "path": "dom/media/mp4/MoofParser.cpp",
+    "covered": 930,
+    "no_check": 25
+   },
+   {
+    "path": "dom/media/MediaManager.cpp",
+    "covered": 2624,
+    "no_check": 20
+   },
+   {
+    "path": "dom/media/webaudio/ConvolverNode.cpp",
+    "covered": 212,
+    "no_check": 19
+   },
+   {
+    "path": "dom/media/mp4/MP4Demuxer.cpp",
+    "covered": 442,
+    "no_check": 18
+   },
+   {
+    "path": "dom/media/webaudio/AudioBufferSourceNode.cpp",
+    "covered": 489,
+    "no_check": 18
+   },
+   {
+    "path": "dom/media/utils/MediaGleanMetrics.h",
+    "covered": 62,
+    "no_check": 18
+   },
+   {
+    "path": "dom/media/ipc/RemoteMediaDataEncoder.cpp",
+    "covered": 210,
+    "no_check": 17
+   },
+   {
+    "path": "dom/media/platforms/ffmpeg/FFmpegVideoEncoder.cpp",
+    "covered": 471,
+    "no_check": 17
+   },
+   {
+    "path": "dom/media/webaudio/AudioBuffer.cpp",
+    "covered": 268,
+    "no_check": 16
+   },
+   {
+    "path": "dom/media/mediaelement/HTMLMediaElement.cpp",
+    "covered": 4950,
+    "no_check": 15
    }
   ]
  }

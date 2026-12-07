@@ -3992,19 +3992,21 @@ function renderTestHealth() {
     const tile = (big, label, why) => `<div class="th-tile"><div class="th-tile-h">${label}</div><div class="th-tile-v">${big}</div><small>${why}</small></div>`;
     const tiles = [];
     if (mu && mu.functions) tiles.push(tile(`${mu.survived_pct}%`, 'Emptied, no test failed',
-      `${fmt(mu.survived)} of ${fmt(mu.functions)} gtest-reached functions in <code>${esc(mu.scope)}</code>. Local pilot, ±${mu.ci95} points.`));
+      `${fmt(mu.survived)} of ${fmt(mu.functions)} functions that gtest runs in <code>${esc(mu.scope)}</code>. Local run, ${esc(mu.date)}.`));
     if (cd) {
-      tiles.push(tile(`${cd.total.no_check_pct}%`, 'Run, never checked', `${fmt(cd.total.no_check)} of ${fmt(cd.total.covered)} covered lines run only in crash tests.`));
+      tiles.push(tile(`${cd.total.no_check_pct}%`, 'Run, never checked', `${fmt(cd.total.no_check)} of ${fmt(cd.total.covered)} covered lines run only in crash tests or the build.`));
       tiles.push(tile(`${cd.total.one_suite_pct}%`, 'One suite only', `${fmt(cd.total.one_suite)} covered lines. If that suite stops, they lose coverage.`));
     }
     if (rg) {
       const fb = rg.found_by || {};
-      tiles.push(tile(`${fmt(rg.escaped)}`, 'Regressions past CI', `of ${fmt(rg.filed)} filed in 12 months. Found by people ${fmt(fb.report || 0)}, crash reports ${fmt(fb.crash || 0)}, fuzzing ${fmt(fb.fuzzing || 0)}.`));
-      tiles.push(tile(`${rg.with_test_pct}%`, 'Fix added a test', `${fmt(rg.with_test)} of ${fmt(rg.with_test + rg.without_test)} fixed escapes changed a test file.`));
+      tiles.push(tile(`${fmt(rg.escaped)}`, 'Regressions past CI', `of ${fmt(rg.filed - (fb.build || 0))} fixed or open, filed in 12 months. Found by people ${fmt(fb.report || 0)}, fuzzing and sanitizers ${fmt(fb.fuzzing || 0)}, crash reports ${fmt(fb.crash || 0)}.`));
+      tiles.push(tile(`${rg.with_test_pct}%`, 'Fix added a test', `${fmt(rg.with_test)} of ${fmt(rg.with_test + rg.without_test)} fixed escapes changed a test file (a crash test counts).`));
     }
-    const areaRows = cd ? Object.entries(cd.areas).filter(([, a]) => a.covered >= 500)
+    const missing = cd ? Object.entries(cd.areas).filter(([, a]) => a.missing_suite) : [];
+    const areaRows = cd ? Object.entries(cd.areas).filter(([, a]) => a.covered >= 500 && !a.missing_suite)
       .sort((x, y) => y[1].no_check_pct - x[1].no_check_pct).slice(0, 12).map(([n, a]) =>
-      `<tr><td>${esc(n)}</td><td class="num">${fmt(a.covered)}</td><td class="num">${a.no_check_pct}%</td><td class="num">${a.one_suite_pct}%</td></tr>`).join('') : '';
+      `<tr><td>${esc(n)}</td><td class="num">${fmt(a.covered)}</td><td class="num">${a.no_check_pct}%</td><td class="num">${a.one_suite_pct}%</td></tr>`).join('')
+      + missing.map(([n, a]) => `<tr><td>${esc(n)}</td><td class="num">${fmt(a.covered)}</td><td class="num th-na" colspan="2">No data: no coverage file for <code>${esc(a.missing_suite)}</code></td></tr>`).join('') : '';
     const sole = cd ? Object.entries(cd.sole_suite).slice(0, 6).map(([s, n]) => `${esc(s)} ${fmt(n)}`).join(' · ') : '';
     const ncFiles = cd ? cd.no_check_files.map(f => `<tr><td>${sfx(f.path)}</td><td class="num">${fmt(f.no_check)}</td><td class="num">${fmt(f.covered)}</td></tr>`).join('') : '';
     const noTest = rg ? rg.without_list.map(b => `<tr><td><a href="https://bugzilla.mozilla.org/show_bug.cgi?id=${b.id}" target="_blank" rel="noopener">${b.id}</a></td><td>${esc(b.summary)}</td><td><small>${esc(b.found_by)}</small></td></tr>`).join('') : '';
@@ -4018,7 +4020,7 @@ function renderTestHealth() {
       ${mu ? `<details class="sub-details"><summary>Functions no test caught when emptied (${fmt(mu.survived)})</summary><div class="table-wrap"><table class="th-list"><thead><tr><th>File</th><th>Function</th></tr></thead><tbody>${muRows}</tbody></table></div></details>` : ''}
       ${ncFiles ? `<details class="sub-details"><summary>Files with most lines that only crash tests run</summary><div class="table-wrap"><table class="th-list"><thead><tr><th>File</th><th class="num">Crash tests only</th><th class="num">Covered</th></tr></thead><tbody>${ncFiles}</tbody></table></div></details>` : ''}
       ${noTest ? `<details class="sub-details"><summary>Fixed escapes with no test change (${fmt(rg.without_test)})</summary><div class="table-wrap"><table class="th-list"><thead><tr><th>Bug</th><th>Summary</th><th>Found by</th></tr></thead><tbody>${noTest}</tbody></table></div><p class="footer-note">A security fix often lands its test later in another bug, so this list can overcount.</p></details>` : ''}
-      ${fz ? `<p class="footer-note">libFuzzer targets in tree: ${fz.targets.map(t => esc(t.name)).join(', ')}. Mozilla's DOM fuzzers also reach media, but their coverage is not public.</p>` : ''}`;
+      ${fz ? `<p class="footer-note">Known libFuzzer targets: ${fz.targets.map(t => esc(t.name)).join(', ')}. Mozilla's DOM fuzzers also reach media, but their coverage is not public.</p>` : ''}`;
   }
 
   // Media WPT across engines, sorted by Firefox's gap to the best engine.

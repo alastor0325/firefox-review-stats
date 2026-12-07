@@ -354,33 +354,47 @@ need a Firefox build is `docs/mutation-testing-plan.md`.
 a crash test fails only when Firefox crashes. Source: the per-suite files
 `all:<suite>.json.zstd` in the relman coverage bucket, the same upload as
 section 8. `build` and `source-test` coverage also count as not checked: it is
-code run while packaging. 2026-12-07: 2,837 of 112,361 covered playback lines
-(2.5%). Highest by area: mp4 3.1%, platforms/ffmpeg 2.3%.
+code run while packaging. 2026-12-07: 922 of 103,687 covered playback lines
+(0.9%). Highest by area: platforms/wrappers 4.3%, flac 3.5%, mp4 3.1%.
+
+The bucket has no file for `web-platform-tests-webcodecs` or
+`web-platform-tests-eme`, though CI runs both. So the WPT checks of WebCodecs and
+EME are invisible: before this was handled, webcodecs read as 37.7% "never
+checked" (1,908 lines, `DecoderTemplate.cpp` 465 of 465), only because crash
+tests were the one suite with a file. Such areas (`AREA_SUITES`) show "no
+data" and are left out of the totals.
 
 **One suite only.** A line one suite alone runs loses all coverage if that
-suite stops running or its test is skipped. 20,147 lines (17.9%); by suite,
-web-platform-tests 5,541, mochitest-media 5,192, gtest 4,339, crashtest
-2,782. Pitfall: the bucket has no macOS and the Linux coverage build runs no
+suite stops running or its test is skipped. 16,736 lines (16.1%); by suite,
+web-platform-tests 4,970, mochitest-media 4,609, gtest 4,210,
+mochitest-browser-chrome 1,230, crashtest 913. Pitfall: the bucket has no macOS and the Linux coverage build runs no
 mochitest-media, so "one suite" is per coverage build, not per platform.
 
 **Regressions past CI.** Bugzilla bugs in the media components with
 `regressed_by` set, filed in the last 365 days. A regression that CI found
 (keywords `intermittent-failure`, `perf-alert`, or an "Intermittent"/"Perma"
-summary) was caught; every other one got past the tests. Where it was found:
-fuzzing (`[bugmon:` whiteboard or `fuzzblocker`), crash reports (a crash
-signature), or a person. 2026-12-07: 152 of 201 got past CI (people 106, crash
-reports 29, fuzzing 17). Pitfall: `regressed_by` is set unevenly, and
+summary, or a WPT expectation change) was caught. A build break (a "fails to
+build" or compiler-error summary) is left out: the build is the check, there
+is no test to escape. Every other one got past the tests. Where it was found:
+fuzzing and sanitizers (`[bugmon:` whiteboard, `fuzzblocker`, the `bugmon`
+account, or a summary in sanitizer or assertion format), crash reports (a
+crash signature), or a person. 2026-12-07: 140 of 191 fixed or open got past
+CI (people 74, fuzzing and sanitizers 37, crash reports 29); 10 build breaks
+left out. The first version counted 106 as "people": an eval found 21
+fuzzing bugs without a bugmon tag, 8 build breaks and 2 CI finds among them. Pitfall: `regressed_by` is set unevenly, and
 security bugs are hidden from anonymous REST, so this undercounts.
 
 **Fix added a test.** For each fixed escape, the GitHub commits that pulsebot
 posted on the bug, and the files they changed (GitHub commit API, cached in
 `.commit_files_cache`). A fix that changed a file under a test directory,
-`testing/web-platform/` or a `test_*` file added or changed a test. 48 of 119
-(40.3%); 7 had no landing comment. The `in-testsuite` flag was the first
+`testing/web-platform/` (not its `meta/` expectation files) or a `test_*` file
+added or changed a test. A new crash test counts. 48 of 110 (43.6%); 5 had no
+landing comment. The `in-testsuite` flag was the first
 choice, but only 21 of 126 fixed escapes have it set (2026-12-07). Pitfall: a security fix
 often lands its test later in another bug, so "no test" overcounts.
 
-**Fuzz targets.** The libFuzzer targets declared in the tree, read at the
+**Fuzz targets.** The known libFuzzer targets (a fixed file list,
+`FUZZ_FILES`), read at the
 artifact revision: 7 demuxers in `dom/media/fuzz/FuzzMedia.cpp`, the SDP and
 STUN parsers, dav1d and libaom. Mozilla's DOM fuzzers also reach media; their
 coverage is not public, so the page lists targets and fuzz-found regressions,
@@ -393,8 +407,14 @@ and run the gtests. A function that gtest reaches but whose emptied version no
 gtest catches is "pseudo-tested". Run with `tools/mutation_pilot.py` in a
 local debug build, summarized by `tools/mutation_summary.py` into
 `playback/data_mutation.json`. Reach comes from the `all:gtest` coverage at the
-coverage revision. The share has a 95% error range of 1.96·√(p(1−p)/n). It
-runs locally because each mutant needs a libxul rebuild.
+coverage revision; a function with unknown reach is left out of the share.
+Mutants per return type: void empties the body, bool returns `false` and
+`true`, `Result<T, E>` returns `Err(NS_ERROR_FAILURE)` and `Ok`/`T{}`, others
+return `{}`. A mutant that does not build is "invalid" and shown as a count.
+A survivor runs twice, so a flaky pass is not a survivor. The baseline run
+must pass first. All functions in the four files are run, not a sample, so no
+error range is shown. It runs locally because each mutant needs a libxul
+rebuild (about 35 s with an incremental debug build).
 
 ## Proposed next signals (research, 2026-12-07)
 

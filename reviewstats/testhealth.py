@@ -1303,7 +1303,12 @@ def _media_subtree(tree: dict) -> dict:
     return (((tree.get("children") or {}).get("dom") or {}).get("children") or {}).get("media") or {}
 
 
-def coverage_depth(suite_trees, file_cap: int = 15) -> dict:
+# Areas whose main checking suite is a separate WPT suite. When the coverage
+# bucket has no file for that suite, the area's checks are invisible.
+AREA_SUITES = {"webcodecs": "web-platform-tests-webcodecs", "eme": "web-platform-tests-eme"}
+
+
+def coverage_depth(suite_trees, file_cap: int = 15, area_suites=AREA_SUITES) -> dict:
     """How many test suites reach each covered playback line.
 
     `suite_trees` yields (suite, decoded `all:<suite>.json` tree). A line
@@ -1311,7 +1316,9 @@ def coverage_depth(suite_trees, file_cap: int = 15) -> dict:
     reaches is lost if that suite stops running.
     """
     by_line: dict[str, dict[int, set]] = {}
+    seen = set()
     for suite, tree in suite_trees:
+        seen.add(suite)
         if suite == "all":
             continue
         for path, hit in _coverage_lines(_media_subtree(tree), "dom/media"):
@@ -1321,20 +1328,26 @@ def coverage_depth(suite_trees, file_cap: int = 15) -> dict:
             lines = by_line.setdefault(path, {})
             for i in hit:
                 lines.setdefault(i, set()).add(suite)
+    no_file = {a: su for a, su in area_suites.items() if su not in seen}
     areas: dict[str, dict] = {}
     files, sole = [], {}
     for path, lines in by_line.items():
-        a = areas.setdefault(coverage_area(path), {"covered": 0, "no_check": 0, "one_suite": 0})
+        area = coverage_area(path)
+        a = areas.setdefault(area, {"covered": 0, "no_check": 0, "one_suite": 0})
         nc = sum(1 for ss in lines.values() if ss <= NO_CHECK_SUITES)
         one = [next(iter(ss)) for ss in lines.values() if len(ss) == 1]
         a["covered"] += len(lines)
         a["no_check"] += nc
         a["one_suite"] += len(one)
+        if area in no_file:
+            a["missing_suite"] = no_file[area]
+            continue
         for su in one:
             sole[su] = sole.get(su, 0) + 1
         if nc:
             files.append({"path": path, "covered": len(lines), "no_check": nc})
-    tot = {k: sum(a[k] for a in areas.values()) for k in ("covered", "no_check", "one_suite")}
+    tot = {k: sum(a[k] for a in areas.values() if "missing_suite" not in a)
+           for k in ("covered", "no_check", "one_suite")}
     for a in [tot, *areas.values()]:
         a["no_check_pct"] = _pct(a["no_check"], a["covered"])
         a["one_suite_pct"] = _pct(a["one_suite"], a["covered"])
@@ -1346,7 +1359,7 @@ def coverage_depth(suite_trees, file_cap: int = 15) -> dict:
 
 _FIX_COMMIT_RE = re.compile(r"https://github\.com/mozilla-firefox/firefox/commit/([0-9a-f]{7,40})")
 _TEST_PATH_RE = re.compile(
-    r"(^|/)(tests?|gtest|mochitest|crashtests?|reftests?|fuzztest)/|^testing/web-platform/"
+    r"(^|/)(tests?|gtest|mochitest|crashtests?|reftests?|fuzztest)/|^testing/web-platform/(?!meta/)"
     r"|(^|/)test_[^/]*$")
 
 
@@ -1363,13 +1376,30 @@ def is_test_path(path: str) -> bool:
     return bool(_TEST_PATH_RE.search(path))
 
 
+_CI_SUMMARY = re.compile(r"intermittent|perma\b|perma |wpt expectation", re.I)
+_BUILD_SUMMARY = re.compile(
+    r"build (fail|error)|fails? to (build|compile)|\berror: |undefined (reference|symbol)"
+    r"|non-unified build", re.I)
+# Summaries in the format sanitizers and debug assertions print: a fuzzer
+# or a sanitizer build found the bug, not a person using Firefox.
+_TOOL_SUMMARY = re.compile(
+    r"^(assertion failure|threadsanitizer|addresssanitizer|undefinedbehaviorsanitizer"
+    r"|memorysanitizer|heap[- ]use[- ]after[- ]free|(stack|heap)[- ]buffer[- ]overflow"
+    r"|use[- ]after[- ]free|hit moz_crash)", re.I)
+FUZZING_ACCOUNTS = frozenset({"bugmon@mozilla.tld"})
+
+
 def regression_found_by(bug: dict) -> str:
-    """Where a regression was found: CI, fuzzing, crash reports, or a person."""
+    """Where a regression was found: CI, a build, fuzzing or sanitizers,
+    crash reports, or a person."""
     kw = set(bug.get("keywords") or [])
-    summary = (bug.get("summary") or "").lower()
-    if kw & {"intermittent-failure", "perf-alert"} or summary.startswith(("intermittent", "perma")):
+    summary = bug.get("summary") or ""
+    if kw & {"intermittent-failure", "perf-alert"} or _CI_SUMMARY.search(summary):
         return "ci"
-    if "bugmon" in (bug.get("whiteboard") or "") or "fuzzblocker" in kw:
+    if _BUILD_SUMMARY.search(summary):
+        return "build"
+    if ("bugmon" in (bug.get("whiteboard") or "") or "fuzzblocker" in kw
+            or bug.get("creator") in FUZZING_ACCOUNTS or _TOOL_SUMMARY.search(summary)):
         return "fuzzing"
     if bug.get("cf_crash_signature"):
         return "crash"
@@ -1390,7 +1420,8 @@ def summarize_regressions(bugs: list[dict], files_by_bug: dict[str, list[str] | 
             continue
         how = regression_found_by(b)
         found[how] = found.get(how, 0) + 1
-        if how != "ci":
+        # A build break has no test to escape: the build itself is the check.
+        if how not in ("ci", "build"):
             escaped.append((b, how))
     fixed = [(b, how) for b, how in escaped if b.get("resolution") == "FIXED"]
     with_test, without, unknown = 0, [], 0
@@ -1429,35 +1460,35 @@ def summarize_mutation(records: list[dict], reached: dict[tuple, bool | None],
     """Extreme-mutation results per function (Vera-Perez et al. 2018).
 
     A function whose every valid mutant survived is pseudo-tested if tests
-    reach it, untested if they do not. `reached` maps (path, function) to
-    whether the coverage build ran its body (None: not known).
+    reach it, untested if they do not. `reached` maps (path, line) of the
+    function's signature to whether the coverage build ran its body (None:
+    not known). Only reached functions count in the share.
     """
-    by_fn: dict[tuple, list[str]] = {}
+    by_fn: dict[tuple, dict] = {}
     for r in records:
-        by_fn.setdefault((r["path"], r["function"]), []).append(r["result"])
+        e = by_fn.setdefault((r["path"], r["line"]), {"function": r["function"], "results": []})
+        e["results"].append(r["result"])
     rows = []
-    for (path, fn), results in by_fn.items():
-        valid = [x for x in results if x != "invalid"]
+    for (path, line), e in by_fn.items():
+        valid = [x for x in e["results"] if x not in ("invalid", "flaky")]
         if not valid:
-            continue
-        if all(x == "killed" for x in valid):
-            state = "tested"
+            state = "invalid"
         elif all(x == "survived" for x in valid):
-            state = {True: "pseudo", False: "untested"}.get(reached.get((path, fn)), "survived")
-        else:
+            state = {True: "pseudo", False: "untested"}.get(reached.get((path, line)), "unknown")
+        elif any(x == "survived" for x in valid):
             state = "partial"
-        rows.append({"path": path, "function": fn, "state": state})
-    n = sum(1 for r in rows if r["state"] != "untested")
-    pseudo = sum(1 for r in rows if r["state"] in ("pseudo", "survived"))
-    p = pseudo / n if n else 0
-    return {"scope": scope, "functions": n, "survived": pseudo,
-            "survived_pct": _pct(pseudo, n),
-            "ci95": round(196 * (p * (1 - p) / n) ** 0.5, 1) if n else None,
-            "counts": {k: sum(1 for r in rows if r["state"] == k)
-                       for k in ("tested", "partial", "pseudo", "survived", "untested")},
+        else:
+            state = "tested"
+        rows.append({"path": path, "line": line, "function": e["function"], "state": state})
+    counts = {k: sum(1 for r in rows if r["state"] == k)
+              for k in ("tested", "partial", "pseudo", "untested", "unknown", "invalid")}
+    n = counts["tested"] + counts["partial"] + counts["pseudo"]
+    return {"scope": scope, "functions": n, "survived": counts["pseudo"],
+            "survived_pct": _pct(counts["pseudo"], n), "counts": counts,
             "mutants": len(records),
             "invalid": sum(1 for r in records if r["result"] == "invalid"),
-            "rows": sorted(rows, key=lambda r: (r["state"] != "pseudo", r["path"], r["function"]))}
+            "flaky": sum(1 for r in records if r["result"] == "flaky"),
+            "rows": sorted(rows, key=lambda r: (r["state"] != "pseudo", r["path"], r["line"]))}
 
 
 # ---------------------------------------------------------------- view

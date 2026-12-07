@@ -48,6 +48,7 @@ def main(argv=None) -> int:
     ap.add_argument("--results", type=Path, required=True)
     ap.add_argument("--scope", required=True)
     ap.add_argument("--coverage-rev", required=True)
+    ap.add_argument("--tree", type=Path, required=True, help="The Firefox tree the mutants used.")
     ap.add_argument("--tree-rev", required=True, help="Firefox git revision the mutants used.")
     ap.add_argument("--filter-suites", type=int, help="How many gtest suites ran.")
     ap.add_argument("--out", type=Path, required=True)
@@ -59,17 +60,19 @@ def main(argv=None) -> int:
     reached = {}
     for path in sorted({r["path"] for r in records}):
         cov = file_coverage(tree, path)
-        text = _get(RAW.format(rev=git_rev, path=path)).decode()
-        spans = {}
-        for fn in functions(text):
-            spans.setdefault(fn["name"], []).append(fn["body"])
-        for name in {r["function"] for r in records if r["path"] == path}:
-            if cov is None or name not in spans:
-                reached[(path, name)] = None
+        then = functions(_get(RAW.format(rev=git_rev, path=path)).decode())
+        now = functions((a.tree / path).read_text())
+        # Match a function to its copy at the coverage revision by name and
+        # by its position among functions of that name (overloads).
+        for fn in now:
+            same = [f for f in now if f["name"] == fn["name"]]
+            old = [f for f in then if f["name"] == fn["name"]]
+            key = (path, fn["sig_line"])
+            if cov is None or len(old) != len(same):
+                reached[key] = None
                 continue
-            reached[(path, name)] = any(
-                (cov[i] if i < len(cov) else -1) > 0
-                for b0, b1 in spans[name] for i in range(b0, b1))
+            b0, b1 = old[same.index(fn)]["body"]
+            reached[key] = any((cov[i] if i < len(cov) else -1) > 0 for i in range(b0, b1))
     out = summarize_mutation(records, reached, a.scope)
     out.update({"date": date.today().isoformat(), "tree_rev": a.tree_rev,
                 "coverage_rev": a.coverage_rev, "gtest_suites": a.filter_suites,

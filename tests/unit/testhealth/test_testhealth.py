@@ -913,6 +913,16 @@ class TestRobustness:
         assert d["areas"]["mp4"]["no_check_pct"] == 33.3
         assert d["no_check_files"] == [{"path": f, "covered": 3, "no_check": 1}]
 
+    def test_area_without_its_suite_file_is_flagged_and_left_out(self):
+        from reviewstats.testhealth import coverage_depth
+        f = "dom/media/webcodecs/VideoDecoder.cpp"
+        d = coverage_depth([("crashtest", self._tree({f: [1, 1]}))])
+        assert d["areas"]["webcodecs"]["missing_suite"] == "web-platform-tests-webcodecs"
+        assert d["total"]["covered"] == 0 and d["no_check_files"] == []
+        d = coverage_depth([("crashtest", self._tree({f: [1, 1]})),
+                            ("web-platform-tests-webcodecs", self._tree({f: [0, 1]}))])
+        assert "missing_suite" not in d["areas"]["webcodecs"] and d["total"]["no_check"] == 1
+
     def test_coverage_depth_skips_test_and_out_of_scope_code(self):
         from reviewstats.testhealth import coverage_depth
         d = coverage_depth([("gtest", self._tree({
@@ -937,6 +947,7 @@ class TestRobustness:
         ("dom/media/test/crashtests/123.html", True),
         ("dom/media/MediaDecoder.cpp", False),
         ("third_party/rust/foo/Cargo.toml", False),
+        ("testing/web-platform/meta/webcodecs/a.html.ini", False),
         ("modules/libpref/init/StaticPrefList.yaml", False),
     ])
     def test_is_test_path(self, path, want):
@@ -947,6 +958,13 @@ class TestRobustness:
         ({"keywords": ["intermittent-failure"]}, "ci"),
         ({"keywords": ["perf-alert"]}, "ci"),
         ({"summary": "Perma failing test_x"}, "ci"),
+        ({"summary": "[Late Beta] Perma win reftest x"}, "ci"),
+        ({"summary": "Adjust WPT expectation of a.html"}, "ci"),
+        ({"summary": "Firefox fails to build with x"}, "build"),
+        ({"summary": "undefined reference to 'RGBToUVMatrixRow_NEON'"}, "build"),
+        ({"summary": "Stack buffer overflow in [@ H265::Parse]", "creator": "bugmon@mozilla.tld"}, "fuzzing"),
+        ({"summary": "ThreadSanitizer: data race [@ get]"}, "fuzzing"),
+        ({"summary": "Assertion failure: x, at y"}, "fuzzing"),
         ({"whiteboard": "[bugmon:bisected,confirmed]"}, "fuzzing"),
         ({"cf_crash_signature": "[@ Foo]"}, "crash"),
         ({"summary": "Video freezes"}, "report"),
@@ -964,12 +982,13 @@ class TestRobustness:
             {"id": 4, "resolution": "FIXED", "summary": "c"},
             {"id": 5, "resolution": "", "summary": "open"},
             {"id": 6, "resolution": "DUPLICATE", "summary": "dupe"},
+            {"id": 7, "resolution": "FIXED", "summary": "fails to build on BSD"},
         ]
         files = {"2": ["dom/media/A.cpp", "dom/media/test/test_a.html"],
                  "3": ["dom/media/B.cpp"], "4": None}
         s = summarize_regressions(bugs, files)
-        assert s["filed"] == 5 and s["escaped"] == 4 and s["fixed"] == 3
-        assert s["found_by"] == {"ci": 1, "report": 3, "crash": 1}
+        assert s["filed"] == 6 and s["escaped"] == 4 and s["fixed"] == 3
+        assert s["found_by"] == {"ci": 1, "report": 3, "crash": 1, "build": 1}
         assert (s["with_test"], s["without_test"], s["unknown"]) == (1, 1, 1)
         assert s["with_test_pct"] == 50.0
         assert [b["id"] for b in s["without_list"]] == [3]
@@ -987,17 +1006,51 @@ class TestRobustness:
 class TestMutation:
     def test_summarize_mutation_states(self):
         from reviewstats.testhealth import summarize_mutation
-        r = lambda fn, res: {"path": "a.cpp", "function": fn, "mutant": "m", "result": res}
-        recs = [r("Killed", "killed"), r("Killed", "killed"),
-                r("Pseudo", "survived"), r("Pseudo", "survived"),
-                r("Partial", "killed"), r("Partial", "survived"),
-                r("Cold", "survived"), r("Broken", "invalid"),
-                r("Unknown", "survived")]
-        reached = {("a.cpp", "Pseudo"): True, ("a.cpp", "Cold"): False}
+        r = lambda line, res: {"path": "a.cpp", "function": f"F{line}", "line": line,
+                               "mutant": "m", "result": res}
+        recs = [r(1, "killed"), r(1, "timeout"),
+                r(2, "survived"), r(2, "survived"),
+                r(3, "killed"), r(3, "survived"),
+                r(4, "survived"), r(5, "invalid"),
+                r(6, "survived"), r(7, "flaky"), r(7, "survived")]
+        reached = {("a.cpp", 2): True, ("a.cpp", 4): False, ("a.cpp", 7): True}
         s = summarize_mutation(recs, reached, "x")
-        st = {row["function"]: row["state"] for row in s["rows"]}
-        assert st == {"Killed": "tested", "Pseudo": "pseudo", "Partial": "partial",
-                      "Cold": "untested", "Unknown": "survived"}
-        # Untested functions are left out of the share: no test runs them.
+        st = {row["line"]: row["state"] for row in s["rows"]}
+        assert st == {1: "tested", 2: "pseudo", 3: "partial", 4: "untested",
+                      5: "invalid", 6: "unknown", 7: "pseudo"}
+        # Only reached functions with a valid mutant count in the share.
         assert s["functions"] == 4 and s["survived"] == 2 and s["survived_pct"] == 50.0
-        assert s["invalid"] == 1 and s["ci95"] == 49.0
+        assert s["invalid"] == 1 and s["flaky"] == 1
+
+    def test_overloads_are_separate_functions(self):
+        from reviewstats.testhealth import summarize_mutation
+        recs = [{"path": "a.cpp", "function": "Parse", "line": 10, "mutant": "m", "result": "killed"},
+                {"path": "a.cpp", "function": "Parse", "line": 30, "mutant": "m", "result": "survived"}]
+        s = summarize_mutation(recs, {("a.cpp", 10): True, ("a.cpp", 30): True}, "x")
+        assert s["counts"]["tested"] == 1 and s["counts"]["pseudo"] == 1
+
+
+class TestMutationPilot:
+    def _mod(self):
+        import importlib.util
+        spec = importlib.util.spec_from_file_location("mp", "tools/mutation_pilot.py")
+        m = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(m)
+        return m
+
+    def test_functions_and_mutants(self):
+        m = self._mod()
+        text = ("namespace mozilla {\n"
+                "/* static */ Result<uint8_t, nsresult> H264::Read(\n"
+                "    BitReader& aBr) {\n  return 1;\n}\n\n"
+                "bool H264::Has(int a) {\n  return a;\n}\n"
+                "H264::H264() {\n  x = 1;\n}\n"
+                "void Do() {\n  y();\n}\n")
+        fns = m.functions(text)
+        assert [(f["name"], f["ret"]) for f in fns] == [
+            ("H264::Read", "Result<uint8_t, nsresult>"), ("H264::Has", "bool"), ("Do", "void")]
+        assert [x[0] for x in m.mutants(fns[0])] == ["return Err", "return Ok"]
+        assert m.mutants(fns[0])[1][1] == "  return uint8_t{};"
+        assert m.mutants({"ret": "Result<Ok, MediaResult>"})[1][1] == "  return Ok();"
+        assert m.classify(None, "TEST_START") == "timeout"
+        assert m.classify(1, "error: no build") == "invalid"
