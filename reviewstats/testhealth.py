@@ -49,6 +49,29 @@ WPT_DIRS = (
 )
 
 
+# Bugzilla components whose WPT directories are media tests. The map is
+# testing/web-platform/moz.build, Firefox's own ownership record.
+MEDIA_WPT_COMPONENTS = ("Audio/Video: Playback", "Audio/Video: Web Codecs",
+                        "Audio/Video: Recording", "Web Audio")
+# Media specs whose WPT directory moz.build files under another component.
+MEDIA_WPT_EXTRA = {"media-capabilities": "WebRTC: Audio/Video",
+                   "html/semantics/embedded-content/media-elements": "DOM: Core & HTML"}
+
+
+def media_wpt_dirs(moz_build: str) -> dict[str, str]:
+    """{WPT directory: Bugzilla component} for media, from moz.build."""
+    out, current = {}, None
+    for line in moz_build.splitlines():
+        if m := re.match(r'\s*with Files\("tests/([^"*]+)/\*\*"\)', line):
+            current = m.group(1)
+        elif current and (m := re.search(r'BUG_COMPONENT\s*=\s*\("Core",\s*"([^"]+)"\)', line)):
+            if m.group(1) in MEDIA_WPT_COMPONENTS:
+                out[current] = m.group(1)
+            current = None
+    out.update({d: c for d, c in MEDIA_WPT_EXTRA.items() if d not in out})
+    return dict(sorted(out.items()))
+
+
 def in_playback_scope(path: str) -> bool:
     return path.startswith("dom/media/") and not path.startswith(_EXCLUDED)
 
@@ -1341,6 +1364,22 @@ def disabled_blocks(listed: list[dict], min_size: int = 3, cap: int = 8) -> list
     return [{**g, "bugs": sorted(g["bugs"])} for g in big]
 
 
+def gecko_point(date: str, rev: str, manifest: dict, reftests: dict | None) -> dict:
+    """One trend point: the Gecko-harness shares per platform on one day."""
+    plats = {}
+    for p in PLATFORMS:
+        c = _merge(manifest["by_platform"][p], (reftests or {}).get("by_platform", {}).get(p, {}))
+        plats[p] = {"share": run_share(c), "default_share": default_share(c),
+                    "disabled": c["disabled"], "counted": counted_total(c)}
+    return {"date": date, "rev": rev, "platforms": plats}
+
+
+def upsert_point(history: list[dict], point: dict) -> list[dict]:
+    """Add or replace the point for its date; keep the list sorted by date."""
+    out = [h for h in history if h["date"] != point["date"]] + [point]
+    return sorted(out, key=lambda h: h["date"])
+
+
 def build_testhealth_view(raw: dict | None) -> dict | None:
     """Shape the stored payload for the page.
 
@@ -1393,4 +1432,6 @@ def build_testhealth_view(raw: dict | None) -> dict | None:
         "intermittents": raw.get("intermittents"),
         "interop": raw.get("interop"),
         "coverage": raw.get("coverage"),
+        "history": raw.get("history") or [],
+        "wpt_dirs": raw.get("wpt_dirs") or {},
     }

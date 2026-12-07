@@ -1238,65 +1238,37 @@
     { display: none !important; }
 
   /* ---- Media Health / Tests ------------------------------------------- */
-  .th-score {
-    display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 14px; margin: 6px 0 22px;
-  }
-  .th-tile {
-    background: var(--card); border: 1px solid var(--rule);
-    border-radius: 6px; padding: 12px 14px;
-  }
-  .th-tile.worst { border-color: var(--pm-behind); }
-  .th-tile-h {
-    font-family: var(--mono); font-size: 10px; text-transform: uppercase;
-    letter-spacing: 0.09em; color: var(--ink-soft);
-  }
-  .th-tile-v {
-    font-family: var(--serif); font-size: 30px; line-height: 1.1;
-    font-variation-settings: "opsz" 72, "wght" 500, "SOFT" 20;
-    font-variant-numeric: tabular-nums; margin: 4px 0 6px;
-  }
+  .th-score { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin: 6px 0 18px; }
+  .th-tile { background: var(--card); border: 1px solid var(--rule); border-radius: 6px; padding: 12px 14px; }
+  .th-tile-h { font-family: var(--mono); font-size: 10px; text-transform: uppercase; letter-spacing: 0.09em; color: var(--ink-soft); }
+  .th-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; vertical-align: 0; }
+  .th-tile-v { font-family: var(--serif); font-size: 32px; line-height: 1.1; font-variation-settings: "opsz" 72, "wght" 500, "SOFT" 20;
+    font-variant-numeric: tabular-nums; margin: 4px 0 6px; }
   .th-track { height: 6px; background: var(--rule-soft); border-radius: 3px; }
   .th-fill { height: 6px; background: var(--ink-soft); border-radius: 3px; }
-  .th-tile-n { font-size: 11.5px; color: var(--ink-soft); margin-top: 8px; line-height: 1.45; }
-  .th-tile-n b { color: var(--ink); font-variant-numeric: tabular-nums; }
+  .th-kv { display: grid; grid-template-columns: auto 1fr; gap: 2px 10px; margin: 10px 0 0; font-size: 12px; }
+  .th-kv dt { color: var(--ink-soft); }
+  .th-kv dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; }
+  .th-kv dd.th-bad { color: var(--red-deep); }
+  .th-chart { position: relative; height: 260px; }
   table.th-heat { table-layout: auto; }
   table.th-heat td.num { min-width: 70px; }
   table.th-heat td.th-zero, table.th-heat td.th-na { color: var(--muted); }
-  table.th-heat tr.th-group td { font-family: var(--mono); font-size: 9.5px;
-    text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted);
-    border-bottom: 1px solid var(--rule); padding-top: 14px; }
-  .th-stats { display: flex; gap: 26px; flex-wrap: wrap; margin: 4px 0 14px; }
-  .th-stat-v { font-family: var(--serif); font-size: 22px; line-height: 1;
-    font-variant-numeric: tabular-nums; }
-  .th-stat-l { font-family: var(--mono); font-size: 9px; text-transform: uppercase;
-    letter-spacing: 0.09em; color: var(--ink-soft); margin-top: 4px; max-width: 150px; }
-  .th-bars { display: grid; grid-template-columns: 90px minmax(0, 1fr) 60px;
-    gap: 6px 10px; align-items: center; margin: 6px 0 16px; max-width: 640px; }
-  .th-bar { height: 12px; background: var(--pm-them); border-radius: 0 4px 4px 0; }
-  .th-bars .num { font-family: var(--mono); font-size: 11px; text-align: right;
-    font-variant-numeric: tabular-nums; }
+  table.th-heat tr.th-group td { font-family: var(--mono); font-size: 9.5px; text-transform: uppercase; letter-spacing: 0.08em;
+    color: var(--muted); border-bottom: 1px solid var(--rule); padding-top: 14px; }
   table.th-list { table-layout: auto; }
   table.th-list td { overflow-wrap: anywhere; }
-  td.th-low b { color: var(--red-deep); }
-
-  .th-scroll { max-height: 560px; overflow: auto; }
   .th-why { font-size: 12.5px; color: var(--ink-soft); margin: 0 0 12px; max-width: 900px; line-height: 1.5; }
   .th-banner { border: 1px solid var(--pm-behind); background: color-mix(in srgb, var(--pm-behind) 14%, transparent);
     border-radius: 6px; padding: 10px 14px; margin: 0 0 14px; font-size: 12.5px; }
-  .th-two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 4px; }
-  .th-two .th-tile-v { font-size: 26px; }
-  .th-two .th-sub { font-family: var(--mono); font-size: 9px; text-transform: uppercase;
-    letter-spacing: 0.08em; color: var(--muted); }
   .th-pick { display: flex; gap: 6px; margin: 0 0 10px; }
   .th-pick button { font: inherit; font-size: 12px; padding: 4px 10px; border-radius: 12px;
     border: 1px solid var(--rule); background: var(--pill); cursor: pointer; }
   .th-pick button[aria-selected="true"] { background: var(--pill-active); color: var(--pill-active-fg); }
-  #th-disabled td:nth-child(2), #th-disabled td:nth-child(5) { white-space: nowrap; }
-  #th-flaky h3 { font-family: var(--serif); font-size: 15px; font-weight: 500; margin: 16px 0 6px; }
-  td.th-flag { background: color-mix(in srgb, var(--pm-behind) 18%, transparent); }
-  table.th-runs td { font-size: 11.5px; }
-  .th-state { font-family: var(--mono); font-size: 10px; text-transform: uppercase; letter-spacing: 0.06em; }
+  .th-ibar { position: relative; height: 10px; min-width: 160px; background: var(--rule-soft); border-radius: 0 4px 4px 0; }
+  .th-ibar-ff { height: 10px; background: #257de0; border-radius: 0 4px 4px 0; }
+  .th-ibar-best { position: absolute; top: -3px; width: 2px; height: 16px; background: var(--ink); }
+  table.th-interop details summary { cursor: pointer; }
   /* Media Health's own axis: data-health ∈ {metrics, tests, roadmap}. */
   body:not([data-health="roadmap"]) .roadmap-only,
   body:not([data-health="metrics"]) .metrics-only,
@@ -1813,25 +1785,19 @@ __GH_CORNER__
   <div id="th-banner"></div>
   <section>
     <h2>Tests that run, per platform</h2>
-    <p class="th-why"><b>Why this is here:</b> a disabled test stops guarding the code on that platform, and CI stays green, so nobody sees the loss. Gecko-harness tests (mochitest, browser-chrome, xpcshell, reftest, crashtest under dom/media) and media web platform tests are shown apart: they differ in size and in what a disabled test means.</p>
+    <p class="th-why">Share of dom/media tests that CI runs. <b>Default</b>: runs without a variant.</p>
     <div class="th-score" id="th-score"></div>
-    <details class="sub-details"><summary>How a test is counted</summary><div id="th-method"></div></details>
+    <div id="th-trend-wrap">
+      <div class="th-pick" id="th-trend-pick" role="tablist" aria-label="Trend measure"></div>
+      <div class="th-chart"><canvas id="th-trend" aria-label="Weekly share of Gecko-harness tests that run, per platform"></canvas></div>
+      <p class="footer-note" id="th-trend-note"></p>
+    </div>
   </section>
   <section>
     <h2>Where the disabled tests are</h2>
-    <p class="th-why"><b>Why this is here:</b> a platform total does not say who can act. This splits it by suite and by spec area, so the owner of the area with the loss can see it.</p>
+    <p class="th-why">Disabled tests per suite or WPT area. <b>0</b>: none disabled. <b>n/a</b>: the suite does not run on that platform.</p>
     <div class="table-wrap"><table class="th-heat" id="th-heat"></table></div>
   </section>
-  <section id="th-runs"></section>
-  <section id="th-blocks"></section>
-  <section>
-    <h2>Disabled tests, by platform</h2>
-    <p class="th-why"><b>Why this is here:</b> a count gives no next step. Each row names the test, the condition that turns it off and the bug it cites.</p>
-    <div class="th-pick" id="th-pick" role="tablist" aria-label="Platform"></div>
-    <div class="table-wrap th-scroll"><table class="th-list" id="th-disabled"></table></div>
-  </section>
-  <section id="th-stale"></section>
-  <section id="th-flaky"></section>
   <section id="th-gap"></section>
   <section id="th-interop"></section>
   <p class="footer-note" id="th-sources"></p>
@@ -3858,190 +3824,100 @@ function renderTestHealth() {
   const escA = s => escAttr(s == null ? '' : String(s));
   const PLATS = T.scorecard.map(s => s.platform);
   const LABEL = Object.fromEntries(T.scorecard.map(s => [s.platform, s.label]));
+  // Validated categorical order (blue, orange, aqua, violet); identity is
+  // also carried by the legend and the end-of-line labels.
+  const PCOL = {linux: '#257de0', win: '#f47230', mac: '#00b894', android: '#6a4ce2'};
   const fmt = n => n == null ? '—' : Number(n).toLocaleString('en-US');
-  const bug = id => `<a href="https://bugzilla.mozilla.org/show_bug.cgi?id=${encodeURIComponent(id)}" target="_blank" rel="noopener">bug ${esc(id)}</a>`;
   const rev = T.revision || 'main';
-  const sfx = (path, line) => `<a href="https://searchfox.org/firefox-main/rev/${escA(rev)}/${escA(path)}${line ? '#' + line : ''}" target="_blank" rel="noopener">${esc(path.replace(/^testing\/web-platform\/meta\//, 'wpt meta: '))}${line ? ':' + line : ''}</a>`;
-  const years = d => d == null ? '—' : (d >= 365 ? (d / 365).toFixed(1) + ' y' : d + ' d');
-  const stat = (v, l) => `<div><div class="th-stat-v">${v}</div><div class="th-stat-l">${l}</div></div>`;
-  const why = t => `<p class="th-why"><b>Why this is here:</b> ${t}</p>`;
+  const sfx = path => `<a href="https://searchfox.org/firefox-main/rev/${escA(rev)}/${escA(path)}" target="_blank" rel="noopener">${esc(path)}</a>`;
   const short = d => d.replace('html/semantics/embedded-content/', '');
 
-  // Missing or stale sources, and a stale page.
   const notes = [];
-  const SEC = {wpt: 'WPT metadata', reftests: 'reftest lists', stale: 'skip staleness',
-               intermittents: 'intermittent failures', interop: 'wpt.fyi results', coverage: 'line coverage'};
-  if ((T.missing || []).length) notes.push(`This refresh could not fetch: ${T.missing.map(m => esc(SEC[m] || m)).join(', ')}. Those sections are left out, and the shares below cover only what was fetched.`);
-  if (T.freshness && T.freshness.stale.length) notes.push(`Older than 8 days at fetch: ${T.freshness.stale.map(esc).join(', ')}.`);
+  const shownMissing = (T.missing || []).filter(m => ['wpt', 'reftests', 'interop', 'coverage'].includes(m));
+  if (shownMissing.length) notes.push(`Not fetched this time: ${shownMissing.map(esc).join(', ')}.`);
+  if (T.freshness && T.freshness.stale.length) notes.push(`Older than 8 days: ${T.freshness.stale.map(esc).join(', ')}.`);
   const pageAge = T.fetched_at ? Math.floor((Date.now() - Date.parse(T.fetched_at)) / 86400000) : 0;
-  if (pageAge > 8) notes.push(`These numbers were fetched ${pageAge} days ago.`);
-  if ((T.warnings || []).length) notes.push('Fetch warnings: ' + T.warnings.map(esc).join(' · '));
+  if (pageAge > 8) notes.push(`Fetched ${pageAge} days ago.`);
+  if ((T.warnings || []).length) notes.push('Warnings: ' + T.warnings.map(esc).join(' · '));
   document.getElementById('th-banner').innerHTML = notes.length ? `<div class="th-banner">${notes.join('<br>')}</div>` : '';
 
-  // Score tiles: two shares per platform, never pooled.
-  const share = (row, label) => row ? `<div><div class="th-sub">${label}</div>
-      <div class="th-tile-v">${row.share == null ? '—' : row.share + '%'}</div>
-      <div class="th-track" role="img" aria-label="${row.share}% of ${label} tests run"><div class="th-fill" style="width:${row.share || 0}%"></div></div>
-      <div class="th-tile-n"><b>${fmt(row.disabled)}</b> of ${fmt(row.counted)} disabled</div></div>` : '';
+  // Cards: the number, its default-config share, the WPT share.
   document.getElementById('th-score').innerHTML = T.scorecard.map(s => {
-    const g = s.gecko, more = [];
-    const vo = g.variant_only + (s.wpt ? s.wpt.variant_only : 0);
-    const noDef = (T.media_runs?.[s.platform] || []).filter(e => e.suite === 'mochitest-media').every(e => e.variant != null);
-    if (vo) more.push(`<b>${fmt(vo)}</b> run only in a variant${noDef ? ': no default mochitest-media run, see "What CI runs for media" below' : ''}`);
-    const mm = (T.media_runs?.[s.platform] || []).filter(e => e.suite === 'mochitest-media');
-    const mmDef = mm.find(e => e.variant == null), mmAll = new Set(mm.flatMap(e => e.configs).filter(c => !c.includes("hw-ref")));
-    if (mmDef && mmDef.configs.length < mmAll.size) more.push(`default mochitest-media run only on <b>${mmDef.configs.map(esc).join(', ')}</b>`);
-    if (g.partial) more.push(`<b>${fmt(g.partial)}</b> skipped in some configs`);
-    if (g.not_applicable) more.push(`${fmt(g.not_applicable)} scoped to other platforms`);
-    if (g.not_scheduled) more.push(`${fmt(g.not_scheduled)} in suites not run here`);
-    if (g.unknown) more.push(`<b>${fmt(g.unknown)}</b> with an unreadable condition`);
-    if (g.default_share != null) more.unshift(`<b>${g.default_share}%</b> run in a default config (no variant)`);
-    more.push(s.line_coverage == null ? 'no coverage build' : `<b>${s.line_coverage}%</b> line coverage`);
-    return `<div class="th-tile"><div class="th-tile-h">${esc(s.label)}</div>
-      <div class="th-two">${share(g, 'Gecko harness')}${share(s.wpt, 'WPT')}</div>
-      <div class="th-tile-n">${more.join('<br>')}</div></div>`;
+    const g = s.gecko, w = s.wpt;
+    const lowDefault = g.default_share != null && g.share - g.default_share > 10;
+    return `<div class="th-tile">
+      <div class="th-tile-h"><span class="th-dot" style="background:${PCOL[s.platform]}"></span>${esc(s.label)}</div>
+      <div class="th-tile-v">${g.share == null ? '—' : g.share + '%'}</div>
+      <div class="th-track"><div class="th-fill" style="width:${g.share || 0}%"></div></div>
+      <dl class="th-kv">
+        <dt>Default</dt><dd class="${lowDefault ? 'th-bad' : ''}">${g.default_share == null ? '—' : g.default_share + '%'}</dd>
+        <dt>WPT</dt><dd>${w && w.share != null ? w.share + '%' : '—'}</dd>
+        <dt>Disabled</dt><dd>${fmt(g.disabled)}</dd>
+      </dl></div>`;
   }).join('');
-  document.getElementById('th-method').innerHTML = `<p class="footer-note">Each test's skip-if and run-if conditions are evaluated against every CI configuration that mozilla-central's task graph schedules for its suite (target-tasks.json of the latest decision task), debug and opt, with and without variants. A variant that runs only tagged tests (wmfme: media-engine-compatible, mda-gpu: media-gpu) counts only for tests with that tag. A test is <b>disabled</b> on a platform when a skip keeps it from running in every configuration; <b>run only in a variant</b> when no default configuration runs it but a variant does; <b>scoped to other platforms</b> when only a run-if excludes it, which is by design and not counted. In reftest lists a skip-if made only of negations (<code>skip-if(!winWidget)</code>) is read as scoping, because the lists have no run-if. Sanitizer, coverage and nightly-as-release builds are left out, so a skip on those alone is not a loss. A WPT file is disabled when every variant of it is, through its own metadata or a parent __dir__.ini. Out of scope: WebRTC and capture (dom/media/webrtc, dom/media/systemservices, dom/media/tests) and gtest, whose skips live in the code (DISABLED_, GTEST_SKIP).</p>`;
 
-  // Heat table. Shade = share of the row's counted tests that are disabled.
+  // Weekly trend, same rules as today's numbers.
+  const H = (T.history || []).filter(h => h.platforms);
+  const wrap = document.getElementById('th-trend-wrap');
+  if (H.length < 2) { wrap.hidden = true; } else {
+    const MEAS = {share: 'All runs', default_share: 'Default config'};
+    let measure = 'share', chart = null;
+    const draw = () => {
+      document.querySelectorAll('#th-trend-pick button').forEach(b => b.setAttribute('aria-selected', String(b.dataset.m === measure)));
+      const labels = H.map(h => h.date);
+      const sets = PLATS.map(p => ({label: LABEL[p], platform: p, data: H.map(h => h.platforms[p]?.[measure] ?? null),
+        borderColor: PCOL[p], backgroundColor: PCOL[p], borderWidth: 2, tension: 0, pointRadius: 0,
+        pointHoverRadius: 5, pointHoverBorderColor: '#FFFFFF', pointHoverBorderWidth: 2, spanGaps: true}));
+      const vals = sets.flatMap(d => d.data).filter(v => v != null);
+      const endLabels = {id: 'thEnd', afterDatasetsDraw(c) {
+        const ctx = c.ctx; ctx.save(); ctx.font = '11px system-ui, sans-serif'; ctx.fillStyle = '#3B342D'; ctx.textBaseline = 'middle';
+        const placed = [];
+        c.data.datasets.forEach((d, i) => {
+          const pts = c.getDatasetMeta(i).data; const last = pts[pts.length - 1];
+          if (!last || d.data[d.data.length - 1] == null) return;
+          let y = last.y; while (placed.some(q => Math.abs(q - y) < 12)) y += 12; placed.push(y);
+          ctx.fillText(d.label, last.x + 6, y);
+        });
+        ctx.restore();
+      }};
+      if (chart) chart.destroy();
+      chart = new Chart(document.getElementById('th-trend'), {
+        type: 'line', data: {labels, datasets: sets}, plugins: [endLabels],
+        options: {maintainAspectRatio: false, layout: {padding: {right: 64, top: 6}},
+          interaction: {mode: 'index', intersect: false},
+          plugins: {legend: {display: true, position: 'top', align: 'start',
+                             labels: {boxWidth: 14, boxHeight: 3, color: '#3B342D'}},
+                    tooltip: {callbacks: {label: ctx => `${ctx.dataset.label}: ${ctx.parsed.y}%`}}},
+          scales: {x: {grid: {display: false}, ticks: {maxTicksLimit: 8, color: '#6B635A'}},
+                   y: {min: Math.max(0, Math.floor(Math.min(...vals) / 5) * 5), max: 100,
+                       grid: {color: 'rgba(0,0,0,0.06)'}, border: {display: false},
+                       ticks: {callback: v => v + '%', color: '#6B635A', maxTicksLimit: 5}}}},
+      });
+    };
+    document.getElementById('th-trend-pick').innerHTML = Object.entries(MEAS).map(([m, l]) =>
+      `<button type="button" role="tab" data-m="${m}">${l}</button>`).join('');
+    document.querySelectorAll('#th-trend-pick button').forEach(b => b.addEventListener('click', () => { measure = b.dataset.m; draw(); }));
+    draw();
+    document.getElementById('th-trend-note').textContent = `Gecko-harness tests, one point a week, ${H[0].date} to ${H[H.length - 1].date}.`;
+  }
+
+  // Heat table: disabled count per suite or area; shade = share disabled.
   const cell = r => {
     if (!r || !r.counted) return '<td class="num th-na">n/a</td>';
-    if (!r.disabled) return `<td class="num th-zero">·</td>`;
+    if (!r.disabled) return `<td class="num th-zero">0</td>`;
     const pct = 100 * r.disabled / r.counted;
     const a = Math.round(15 + Math.min(1, pct / 50) * 70);
     return `<td class="num" style="background:color-mix(in srgb, var(--pm-behind) ${a}%, transparent)" title="${r.disabled} of ${r.counted} disabled (${pct.toFixed(1)}%)">${r.disabled} <small>${pct < 1 ? '<1' : Math.round(pct)}%</small></td>`;
   };
-  let heat = `<thead><tr><th>Suite or directory</th><th class="num">Tests</th>${PLATS.map(p => `<th class="num">${esc(LABEL[p])}</th>`).join('')}</tr></thead><tbody>`;
+  let heat = `<thead><tr><th>Suite or area</th><th class="num">Tests</th>${PLATS.map(p => `<th class="num">${esc(LABEL[p])}</th>`).join('')}</tr></thead><tbody>`;
   let fam = null;
-  for (const r of T.rows) {
+  for (const r of T.rows.filter(r => r.tests)) {
     if (r.family !== fam) { fam = r.family; heat += `<tr class="th-group"><td colspan="${PLATS.length + 2}">${esc(fam)}</td></tr>`; }
     heat += `<tr><td>${esc(short(r.name))}</td><td class="num">${fmt(r.tests)}</td>${PLATS.map(p => cell(r.by_platform[p])).join('')}</tr>`;
   }
   document.getElementById('th-heat').innerHTML = heat + `</tbody>`;
 
-  // What CI runs for media suites, per platform.
-  const runs = T.media_runs || {};
-  const SUITE_L = {'mochitest-media': 'mochitest-media', 'mochitest-browser-media': 'browser-media',
-                   'web-platform-tests-eme': 'WPT eme', 'web-platform-tests-webcodecs': 'WPT webcodecs',
-                   reftest: 'reftest', crashtest: 'crashtest'};
-  const suites = Object.keys(SUITE_L).filter(su => PLATS.some(p => (runs[p] || []).some(e => e.suite === su)));
-  if (suites.length) {
-    const rcell = (p, su) => {
-      const es = (runs[p] || []).filter(e => e.suite === su);
-      if (!es.length) return '<td class="th-na">not run</td>';
-      const noDefault = !es.some(e => e.variant == null);
-      const machines = new Set(es.flatMap(e => e.configs));
-      const items = es.map(e => {
-        const only = e.variant == null && e.configs.length < machines.size ? ` <small>only on ${e.configs.map(esc).join(', ')}</small>` : '';
-        return `<span title="${escA(e.configs.join(', '))}">${e.variant == null ? '<b>default</b>' : esc(e.variant)} <small>${esc(e.builds.map(b => b[0]).join('+'))}</small></span>${only}`;
-      });
-      return `<td${noDefault ? ' class="th-flag" title="No default (Fission on, hardware WebRender) run: every test of this suite runs only in a variant here"' : ''}>${noDefault ? '<b>no default run</b><br>' : ''}${items.join(' · ')}</td>`;
-    };
-    const hw = p => (runs[p] || []).some(e => e.variant && e.variant.split('+').includes('mda-gpu'));
-    document.getElementById('th-runs').innerHTML = `
-      <h2>What CI runs for media, per platform</h2>
-      ${why(`a test counts as running if any CI job runs it, but which job matters. The default job (Fission on, hardware WebRender) is closest to what users ship; a variant turns one thing off or on. This table shows, from mozilla-central's task graph, which variants run each media suite. A cell marked "no default run" means every test in it runs only with something changed from the shipping setup. ${PLATS.filter(p => !hw(p)).map(p => esc(LABEL[p])).join(', ') || 'No platform'} has no <code>mda-gpu</code> run, the variant that runs media-gpu tests on a GPU worker, so hardware decoding is not tested there. "Only on" names the machines a default run is limited to: a test that is skipped there runs nowhere else by default on that platform. Hover an entry for its machines.`)}
-      <div class="table-wrap"><table class="th-list th-runs"><thead><tr><th>Suite</th>${PLATS.map(p => `<th>${esc(LABEL[p])}</th>`).join('')}</tr></thead>
-      <tbody>${suites.map(su => `<tr><td>${esc(SUITE_L[su])}</td>${PLATS.map(p => rcell(p, su)).join('')}</tr>`).join('')}</tbody></table></div>
-      <p class="footer-note">d = debug, o = opt. Variants: nofis = Fission off, swr = software WebRender, nogpu = no GPU process, wmfme = Media Foundation media engine, mda-gpu = GPU worker, emewmf / emesigned = PlayReady / signed CDM, isolated / java-media = GeckoView isolated process / Java decoder, repeat = every test run twice, standalone = browser restarted between tests. The schedule comes from the <code>mochitest-media</code> entry in <code>taskcluster/kinds/mochitest/kind.yml</code> and <code>taskcluster/test_configs/variants.yml</code>.</p>`;
-  }
-
-  // One condition that turns off many tests at once.
-  const blocks = T.blocks || [];
-  if (blocks.length) {
-    const blockTests = blocks.reduce((n, b) => n + b.tests, 0);
-    document.getElementById('th-blocks').innerHTML = `
-      <h2>Same condition, many tests</h2>
-      ${why(`a few conditions, copied onto many tests of one manifest, explain most of a platform's loss. These ${blocks.length} groups disable ${fmt(blockTests)} tests between them. Each group is one try push to check: remove the condition from the whole group, run the suite on the platform, and keep the tests that pass. Each test has its own annotation, so the edit touches every line.`)}
-      <div class="table-wrap"><table class="th-list"><thead><tr><th>Manifest or directory</th><th>Condition</th><th>Platforms</th><th class="num">Tests</th><th>Cited bugs</th></tr></thead><tbody>
-      ${blocks.map(b => `<tr><td>${sfx(b.manifest)}</td>
-        <td>${b.skip_if.map(c => `<code>${esc(c)}</code>`).join('<br>')}</td>
-        <td>${b.platforms.map(p => esc(LABEL[p])).join(', ')}</td><td class="num">${fmt(b.tests)}</td>
-        <td>${b.bugs.length ? b.bugs.slice(0, 6).map(bug).join(', ') + (b.bugs.length > 6 ? ` <small>+${b.bugs.length - 6}</small>` : '') : '<span class="th-zero">none</span>'}</td></tr>`).join('')}
-      </tbody></table></div>`;
-  }
-
-  // Disabled list for one platform at a time.
-  const STATE = {disabled: 'disabled', variant_only: 'variant only', unknown: 'unknown'};
-  const showPlatform = p => {
-    document.querySelectorAll('#th-pick button').forEach(b => b.setAttribute('aria-selected', String(b.dataset.p === p)));
-    const rows = T.listed.filter(t => ['disabled', 'unknown'].includes(t.states[p]))
-      .sort((x, y) => (x.kind + x.test).localeCompare(y.kind + y.test));
-    document.getElementById('th-disabled').innerHTML = `<thead><tr><th>Test</th><th>Kind</th><th>Condition</th><th>Cited bugs</th><th>State</th></tr></thead><tbody>`
-      + rows.map(t => `<tr><td>${t.kind === 'wpt' ? `<a href="https://wpt.fyi/results/${escA(t.test)}?label=master&label=experimental" target="_blank" rel="noopener">${esc(t.test)}</a>` : sfx(t.test)}</td>
-        <td>${esc(t.kind)}</td><td>${t.kind === 'wpt' ? '<small>disabled in its WPT metadata</small>' : (t.skip_if || []).concat((t.run_if || []).map(c => 'run-if: ' + c)).map(c => `<code>${esc(c)}</code>`).join('<br>')}</td>
-        <td>${(t.bugs || []).map(bug).join(', ') || '<span class="th-zero">none</span>'}</td>
-        <td class="th-state">${esc(STATE[t.states[p]] || t.states[p])}</td></tr>`).join('') + '</tbody>';
-  };
-  document.getElementById('th-pick').innerHTML = T.scorecard.map(s =>
-    `<button type="button" role="tab" data-p="${escA(s.platform)}">${esc(s.label)} (${fmt(s.gecko.disabled + (s.wpt ? s.wpt.disabled : 0))})</button>`).join('');
-  document.querySelectorAll('#th-pick button').forEach(b => b.addEventListener('click', () => showPlatform(b.dataset.p)));
-  const worstP = T.scorecard.slice().sort((a, b) => (b.gecko.disabled + (b.wpt ? b.wpt.disabled : 0)) - (a.gecko.disabled + (a.wpt ? a.wpt.disabled : 0)))[0];
-  showPlatform(worstP.platform);
-
-  // Stale skips.
-  const st = T.stale;
-  if (st) {
-    const groups = (kind, proc) => (st.candidate_bugs || []).filter(g => g.kind === kind && !!g.process_bug === proc);
-    const list = gs => gs.map(g =>
-      `<tr><td>${bug(g.bug)}<br><small>${esc(g.summary)}</small></td>
-        <td>${g.skips.map(c => `${sfx(c.file, c.line)}${c.section && g.kind === 'manifest' ? ` <small>${esc(c.section)}</small>` : ''} <code>${esc(c.cond)}</code>`).join('<br>')}</td>
-        <td class="num">${g.skips.length}</td><td class="num">${years(g.closed_days)}</td></tr>${g.weak_reason ? `<tr class="th-note"><td colspan="4"><small>Weak because ${esc(g.weak_reason)}.</small></td></tr>` : ''}`).join('');
-    const head = '<thead><tr><th>Cited bug (RESOLVED FIXED)</th><th>Skips citing it</th><th class="num">Skips</th><th class="num">Fixed ago</th></tr></thead>';
-    const k = st.candidates_by_kind || {};
-    const tbl = (title, gs, open) => gs.length ? `<details class="sub-details"${open ? ' open' : ''}><summary>${title} (${gs.reduce((n, g) => n + g.skips.length, 0)} skips, ${gs.length} bugs)</summary>
-        <div class="table-wrap"><table class="th-list">${head}<tbody>${list(gs)}</tbody></table></div></details>` : '';
-    document.getElementById('th-stale').innerHTML = `
-      <h2>Skips that may have outlived their reason</h2>
-      ${why('a skip is added to make CI green while a bug is open. When the bug is fixed, nothing removes the skip, so the test stays off. Each row below is a skip whose cited bugs are all closed, one of them RESOLVED FIXED: a lead to re-enable the test, not proof, since a fix can be partial. A skip that also cites an open bug is left out. A bug that was closed by the skip itself (a [stockwell disabled] whiteboard, a landing that disables a test, an intermittent-failure bug) is a weaker lead, with the reason shown. Only skips count here: fail-if and fails-if tests still run, and CI reports an unexpected pass once the bug is fixed.')}
-      <div class="th-stats">
-        ${stat(fmt(st.total), 'skip annotations')}
-        ${stat(fmt(st.no_bug), 'cite no bug')}
-        ${stat(fmt(k.manifest), 'manifest skips citing a fixed bug')}
-        ${stat(fmt(k.wpt), 'WPT disables citing a fixed bug')}
-        ${stat(years(st.median_bug_age_days), 'median age of a cited bug')}
-      </div>
-      ${tbl('Manifest skips citing a fixed bug', groups('manifest', false), true)}
-      ${tbl('WPT tests disabled for a fixed bug', groups('wpt', false), false)}
-      ${tbl('Weaker leads: the bug may not be the reason for the skip', groups('manifest', true).concat(groups('wpt', true)), false)}
-      ${(st.dormant_bugs || []).length ? `<details class="sub-details"><summary>Skips citing only open bugs untouched for 5+ years (${fmt(st.dormant_skips)} skips, ${st.dormant_bugs.length} bugs)</summary>
-        <p class="footer-note">Nobody is working towards these re-enables. The bug is open, so the skip is not stale by the rule above, but the bug is dead: re-run the test, or close the bug and keep the skip on purpose.</p>
-        <div class="table-wrap"><table class="th-list"><thead><tr><th>Cited bug (open)</th><th>Skips citing it</th><th class="num">Skips</th><th class="num">Idle for</th></tr></thead><tbody>
-        ${st.dormant_bugs.map(g => `<tr><td>${bug(g.bug)}<br><small>${esc(g.summary)}</small></td><td>${g.skips.slice(0, 8).map(c => `${sfx(c.file, c.line)}${c.section ? ` <small>${esc(c.section)}</small>` : ''}`).join('<br>')}${g.skips.length > 8 ? `<br><small>+${g.skips.length - 8} more</small>` : ''}</td><td class="num">${g.skips.length}</td><td class="num">${years(g.idle_days)}</td></tr>`).join('')}
-        </tbody></table></div></details>` : ''}`;
-  }
-
-  // Intermittents.
-  const it = T.intermittents;
-  if (it) {
-    const max = Math.max(1, ...Object.values(it.by_platform));
-    const famL = {windows: 'Windows', linux: 'Linux', mac: 'macOS', android: 'Android'};
-    const bars = Object.entries(it.by_platform).sort((a, b) => b[1] - a[1]).map(([f, n]) =>
-      `<div>${esc(famL[f] || f)}</div><div title="${n} failures"><div class="th-bar" style="width:${100 * n / max}%"></div></div><div class="num">${fmt(n)}</div>`).join('');
-    const bugRows = arr => arr.map(b => `<tr><td>${bug(b.id)}<br><small>${esc(b.component)}</small></td><td>${esc(b.summary)}</td><td class="num">${fmt(b.failures)}</td><td class="num">${years(b.age_days)}</td></tr>`).join('');
-    const bh = '<thead><tr><th>Bug</th><th>Summary</th><th class="num">Failures</th><th class="num">Open for</th></tr></thead>';
-    const over = it.over_stockwell;
-    const overTbl = (title, arr) => arr.length ? `<h3>${title} (${arr.length})</h3><div class="table-wrap"><table class="th-list">${bh}<tbody>${bugRows(arr)}</tbody></table></div>` : '';
-    document.getElementById('th-flaky').innerHTML = `
-      <h2>Intermittent failures, ${esc(it.window[0])} to ${esc(it.window[1])}</h2>
-      ${why('intermittent failures are how tests get disabled. Sheriffs (Stockwell) recommend disabling a test at 150 classified failures in 21 days. A bug about one test over that bar is the next test the stack is likely to lose. An assertion, crash or sanitizer bug over the bar fires across many tests, so disabling one test does not stop it: it needs a code fix. Bugs open over a year and still firing are failures the team has learned to ignore.')}
-      <div class="th-stats">
-        ${stat(fmt(it.open), 'open intermittent bugs')}
-        ${stat(fmt(it.firing), 'fired in the window')}
-        ${stat(fmt(it.failures), 'classified failures')}
-        ${stat(fmt(it.over_stockwell.length), 'over the Stockwell bar')}
-        ${stat(fmt(it.old_firing.length), 'open over a year, still firing')}
-      </div>
-      ${overTbl('Over the bar: one test, likely to be disabled', over.filter(b => b.kind !== 'crash'))}
-      ${overTbl('Over the bar: assertion, crash or sanitizer failure, needs a code fix', over.filter(b => b.kind === 'crash'))}
-      <details class="sub-details"><summary>Open over a year and still firing (${it.old_firing.length})</summary>
-        <div class="table-wrap"><table class="th-list">${bh}<tbody>${bugRows(it.old_firing)}</tbody></table></div></details>
-      <details class="sub-details"><summary>Raw failure counts by platform (top ${it.platform_sample} bugs)</summary>
-        <p class="footer-note">Raw counts, not a rate: a platform with more CI jobs fails more often for the same flakiness. Use them to see where a bug fires, not to rank platforms. Bugs are picked by Bugzilla component (Audio/Video, Web Audio), not by test path, so a bug filed there about a test outside dom/media (for example toolkit/content) is included, and a media test whose bug is filed elsewhere is missed.</p>
-        <div class="th-bars">${bars}</div></details>`;
-  }
-
-  // Line coverage.
+  // Line coverage by area.
   const cv = T.coverage;
   if (cv) {
     const CP = ['all', 'linux', 'win', 'android'];
@@ -4052,42 +3928,42 @@ function renderTestHealth() {
       `<tr><td>${esc(n)}</td><td class="num">${fmt(a.lines)}</td>${CP.map(k => pc(a[k])).join('')}</tr>`).join('');
     const lowRows = cv.low_coverage.map(f =>
       `<tr><td>${sfx(f.path)}</td><td class="num">${fmt(f.covered)} / ${fmt(f.total)}</td><td class="num">${f.pct}%</td></tr>`).join('');
+    const noMda = ['linux', 'win', 'android'].filter(p => cv.suites && !(cv.suites[p] || {})['mochitest-media']).map(p => CL[p]);
+    const caveats = ['No macOS build.'];
+    if (noMda.length) caveats.push(`${noMda.join(', ')} coverage runs no mochitest-media.`);
+    if ((cv.never_run_areas || []).length) caveats.push(`Not built: ${cv.never_run_areas.map(esc).join(', ')}.`);
     document.getElementById('th-gap').innerHTML = `
-      <h2>Code the tests do not reach</h2>
-      ${why('the sections above count tests; this one checks what the coverage builds reach. Low coverage has three causes, and each has a different fix: no test exists (add one), the coverage build does not run the suite that has the test (schedule it, see the list below), or the code runs in a process whose coverage is not collected. Areas are sorted lowest first, and a dash means the platform has no build of that code.')}
-      ${cv.suites ? `<p class="footer-note">Media suites each coverage build runs: ${['linux', 'win', 'android'].map(p => `${esc(LABEL[p] || p)}: ${Object.keys(cv.suites[p] || {}).length ? Object.entries(cv.suites[p]).map(([su, vs]) => `${esc(su)} <small>(${vs.map(esc).join(', ')})</small>`).join(', ') : '<b>none</b>'}`).join(' · ')}.${['linux', 'win', 'android'].filter(p => !(cv.suites[p] || {})['mochitest-media']).map(p => ` <b>${esc(LABEL[p] || p)} coverage does not run mochitest-media</b>, so media code those tests reach reads low there.`).join('')} Code that runs only in the utility, GPU or RDD process (the Media Foundation engine, remote CDMs) can read 0% even when tests run it, if that process's coverage is not collected.</p>` : ''}
-      <p class="footer-note">Line coverage of playback source (tests and vendored code left out), revision <code>${esc((cv.rev || '').slice(0, 12))}</code>, uploaded ${esc((cv.uploaded || '').slice(0, 10))}: ${CP.map(k => cv.platforms[k] ? `${CL[k]} <b>${cv.platforms[k].pct}%</b>` : '').filter(Boolean).join(' · ')}. No macOS coverage build exists, so platforms/apple is never measured. Uploads vary by a few points; read the trend, not one week.</p>
-      ${(cv.never_run_areas || []).length ? `<p class="footer-note">Not ranked: ${cv.never_run_areas.map(n => `<code>${esc(n)}</code>`).join(', ')} shows 0% on every coverage build. That code is most likely not built in any tested configuration, so this says no CI build compiles it, not that its tests are missing.</p>` : ''}
+      <h2>Line coverage by area</h2>
+      <p class="th-why">Share of lines that CI coverage builds run. ${esc(cv.uploaded.slice(0, 10))}: ${CP.map(k => cv.platforms[k] ? `${CL[k]} <b>${cv.platforms[k].pct}%</b>` : '').filter(Boolean).join(' · ')}. ${caveats.join(' ')}</p>
       <div class="table-wrap"><table class="th-heat"><thead><tr><th>Area</th><th class="num">Lines</th>${CP.map(k => `<th class="num">${CL[k]}</th>`).join('')}</tr></thead><tbody>${areaRows}</tbody></table></div>
-      <details class="sub-details"><summary>Largest files under 20% coverage (${fmt(cv.low_coverage_count)} files with 50+ lines)</summary>
-        <div class="table-wrap"><table class="th-list"><thead><tr><th>File</th><th class="num">Lines covered</th><th class="num">%</th></tr></thead><tbody>${lowRows}</tbody></table></div></details>`;
+      <details class="sub-details"><summary>Largest files under 20% (${fmt(cv.low_coverage_count)})</summary>
+        <div class="table-wrap"><table class="th-list"><thead><tr><th>File</th><th class="num">Lines run</th><th class="num">%</th></tr></thead><tbody>${lowRows}</tbody></table></div></details>`;
   }
 
-  // Cross-browser WPT.
+  // Media WPT across engines, sorted by Firefox's gap to the best engine.
   const io = T.interop;
   if (io) {
-    const B = ['firefox', 'chrome', 'safari'];
     const runs = io.runs || {};
-    const rowsI = Object.entries(io.dirs).map(([d, r]) => {
-      const vals = B.map(b => r[b]).filter(v => v != null);
-      const low = vals.length === 3 && r.tests >= 20 && r.firefox === Math.min(...vals);
-      return `<tr><td>${esc(short(d))}</td><td class="num">${fmt(r.tests)}</td>
-        ${B.map(b => `<td class="num${b === 'firefox' && low ? ' th-low' : ''}">${r[b] == null ? '—' : (b === 'firefox' && low ? '<b>' + r[b] + '%</b> <small>lowest</small>' : r[b] + '%')}</td>`).join('')}
-        <td class="num">${r.firefox_only ? `<a href="https://wpt.fyi/results/${escA(d)}?label=experimental&label=master&aligned" target="_blank" rel="noopener">${r.firefox_only}</a>` : '·'}</td></tr>`
-        + ((r.firefox_only_tests || []).length ? `<tr class="th-note"><td colspan="6"><details><summary><small>Fail only in Firefox (${r.firefox_only_tests.length})</small></summary><small>${r.firefox_only_tests.slice(0, 40).map(t => `<a href="https://wpt.fyi/results${escA(t)}?label=experimental&label=master&aligned" target="_blank" rel="noopener">${esc(t)}</a>`).join('<br>')}${r.firefox_only_tests.length > 40 ? `<br>+${r.firefox_only_tests.length - 40} more` : ''}</small></details></td></tr>` : '');
-    }).join('');
+    const owner = T.wpt_dirs || {};
+    const rows = Object.entries(io.dirs).filter(([, r]) => r.firefox != null && r.tests).map(([d, r]) => {
+      const best = Math.max(r.chrome ?? -1, r.safari ?? -1);
+      return {d, r, best, gap: best >= 0 ? +(best - r.firefox).toFixed(1) : null};
+    }).sort((x, y) => (y.gap ?? -999) - (x.gap ?? -999));
+    const bar = (ff, best) => `<div class="th-ibar" title="Firefox ${ff}%, higher other engine ${best}%"><div class="th-ibar-ff" style="width:${ff}%"></div>${best >= 0 ? `<div class="th-ibar-best" style="left:${best}%"></div>` : ''}</div>`;
+    const ffOnly = ({d, r}) => r.firefox_only ? `<details><summary>${r.firefox_only}</summary><small>${(r.firefox_only_tests || []).slice(0, 30).map(t => `<a href="https://wpt.fyi/results${escA(t)}?label=experimental&label=master&aligned" target="_blank" rel="noopener">${esc(t.replace('/' + d + '/', ''))}</a>`).join('<br>')}</small></details>` : '0';
     document.getElementById('th-interop').innerHTML = `
-      <h2>Media WPT across browsers</h2>
-      ${why('a test that passes in Chrome and Safari but fails in Firefox points at a Firefox bug, not a test bug, so these are the spec gaps a web developer meets. The action is the list of Firefox-only failures: each one needs a bug, or a known reason. A pass rate over fewer than 20 tests is not ranked. This is the one section that is not per platform: wpt.fyi runs Firefox and Chrome on Linux and Safari on macOS.')}
-      <p class="footer-note">${B.filter(b => runs[b]).map(b => `${esc(b[0].toUpperCase() + b.slice(1))} ${esc(runs[b].version)} (${esc(runs[b].os)}, ${esc(runs[b].date)})`).join(' · ')}. Subtest pass rate over test variants all three ran (a .any.js file is several variants, so counts differ from the tables above).</p>
-      <div class="table-wrap"><table class="th-list"><thead><tr><th>Directory</th><th class="num">Test variants</th><th class="num">Firefox</th><th class="num">Chrome</th><th class="num">Safari</th><th class="num">Fail only in Firefox</th></tr></thead><tbody>${rowsI}</tbody></table></div>`;
+      <h2>Media WPT: Firefox and other engines</h2>
+      <p class="th-why">Subtest pass rate on wpt.fyi. Bar: Firefox. Tick: the higher of Chrome and Safari. <b>Only Firefox fails</b>: tests that pass in both other engines. Areas: every WPT directory that <code>testing/web-platform/moz.build</code> files under a media component.</p>
+      <div class="table-wrap"><table class="th-list th-interop"><thead><tr><th>Area</th><th>Component</th><th class="num">Tests</th><th>Firefox vs other engines</th><th class="num">Firefox</th><th class="num">Gap</th><th class="num">Only Firefox fails</th></tr></thead><tbody>
+      ${rows.map(x => `<tr><td>${esc(short(x.d))}</td><td><small>${esc(owner[x.d] || '')}</small></td><td class="num">${fmt(x.r.tests)}</td>
+        <td>${bar(x.r.firefox, x.best)}</td><td class="num">${x.r.firefox}%</td>
+        <td class="num">${x.gap == null ? '—' : x.gap > 0 ? '−' + x.gap : '+' + Math.abs(x.gap)}</td><td class="num">${ffOnly(x)}</td></tr>`).join('')}
+      </tbody></table></div>
+      <p class="footer-note">${['firefox', 'chrome', 'safari'].filter(b => runs[b]).map(b => `${esc(b[0].toUpperCase() + b.slice(1))} ${esc(runs[b].version)} (${esc(runs[b].os)}, ${esc(runs[b].date)})`).join(' · ')}. Only tests that all three ran.</p>`;
   }
 
   const src = T.sources || {};
-  document.getElementById('th-sources').innerHTML = `Fetched ${esc((T.fetched_at || '').slice(0, 10))} at revision <code>${esc((T.revision || '').slice(0, 12))}</code>. Sources: `
-    + [['test-info-all-tests.json', src.test_info], ['WPT metadata summary', src.wpt_summary]]
-      .filter(x => x[1] && x[1].url).map(([n, u]) => `<a href="${escA(u.url)}" target="_blank" rel="noopener">${esc(n)}</a> (${esc((u.date || '').slice(0, 10))})`).join(', ')
-    + ', Bugzilla, Treeherder, wpt.fyi and the relman code-coverage bucket. Refreshed by <code>fetch_test_health.py</code>. Why each section is here: <code>docs/test-health-rationale.md</code>.';
+  document.getElementById('th-sources').innerHTML = `Fetched ${esc((T.fetched_at || '').slice(0, 10))} at <code>${esc((T.revision || '').slice(0, 12))}</code>. Sources: test-info, the CI task graph, WPT metadata, wpt.fyi and the code-coverage bucket. Method: <code>docs/test-health-rationale.md</code>.`;
 }
 renderTestHealth();
 

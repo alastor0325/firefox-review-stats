@@ -2200,6 +2200,6 @@ class TestTestsSubview:
 
     def test_panel_markup_present(self):
         html = _render(_ROADMAP)
-        for el in ("th-score", "th-heat", "th-stale", "th-flaky",
+        for el in ("th-score", "th-heat", "th-trend",
                    "th-interop", "th-gap"):
             assert f'id="{el}"' in html

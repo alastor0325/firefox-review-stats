@@ -11,6 +11,12 @@ prior art it borrows from, and its limits.
 A section that cannot name an action was left out. The list of what was left
 out, and why, is at the end.
 
+**What the first version of the page shows.** After the team lead's review on
+2026-12-07, the page keeps sections 1, 2, 8 and 9, with short text and a weekly
+trend for section 1. Sections 3 to 7 are kept below as a record of what was
+measured and found. The fetcher still computes them, so they can come back. The
+review said they did not help enough yet.
+
 ---
 
 ## 1. Tests that run, per platform
@@ -32,6 +38,19 @@ Gecko-harness tests as any desktop platform. That is the main finding, and the
 team did not have it in one place before. The second finding is on Linux: 683
 of its 1,067 Gecko-harness tests run only in a variant, so only 35.1% run in a
 default configuration (section 3).
+
+**Trend.** Each card's Gecko-harness share has a weekly trend over the last
+year. Each point reruns today's rules on that week's `test-info-all` artifact
+(Taskcluster index `gecko.v2.mozilla-central.pushdate.<date>`) and that
+revision's task graph. Artifacts expire after about a year. Revisions before
+the move to git are mapped with Lando's `hg2git` API. There is no dated WPT
+metadata summary, so WPT has no trend.
+
+**What the trend shows (2025-12-08 to 2026-11-30, 52 weeks).** Desktop is
+flat. On Android, disabled Gecko-harness tests rose from 117 to 143 over the
+year, without a week of recovery: tests are disabled and not re-enabled. Android's
+default-config share jumped from 62% to 86% on 2026-10-05, which is a CI
+schedule change, not a test change.
 
 **Why a second share.** The third eval showed that counting a variant-only
 test as running made Linux look level with the other platforms, which hid the
@@ -62,7 +81,10 @@ platforms, not scheduled, disabled, and unknown. Only "disabled" is a loss.
 "Scoped to other platforms" (a run-if, such as the Android-only HLS tests)
 is by design, so it is left out of the total.
 
-**Prior art.** The `test-info` report that `mach test-info` produces, published
+**Prior art.** Taskcluster also publishes `test-info-disabled-by-os`
+(`test-info-disabled-on-<os>.json`). It matches platform words in skip
+conditions as text, so it counts `skip-if = os != 'android'` as disabled on
+Android. This page evaluates the conditions instead. The `test-info` report that `mach test-info` produces, published
 daily as `test-info-all-tests.json`. The per-platform "% of expected tests that
 ran" in the desktop QA release dashboard (`dte-quality-observability` on Quick).
 
@@ -98,7 +120,7 @@ skip-if. Before, `test_hw_video_decoding.html` (`skip-if = !mda_gpu`,
 `run-if = os == 'win'`) and the HEVC tests read as disabled on Linux, the
 tests the team would chase first. Linux went from 15 disabled to 10.
 
-## 3. What CI runs for media, per platform
+## 3. What CI runs for media, per platform (not on the page in v1)
 
 **Question.** When a test "runs" on a platform, in which configuration?
 
@@ -128,7 +150,7 @@ purpose. If not, it is a one-line fix in the kind file.
 
 **Limits.** This is mozilla-central's graph. Autoland and try schedule less.
 
-## 4. Same condition, many tests
+## 4. Same condition, many tests (not on the page in v1)
 
 **Question.** Which conditions, copied onto many tests of one manifest, turn
 off the most tests?
@@ -148,7 +170,7 @@ skips" and "one edit to undo", which was false: they are per-test lines. It
 also grouped WPT files with no shared condition (webvtt: 25 files, 4 unrelated
 bugs) into one row. WPT files are now left out of this table.
 
-## 5. Disabled tests, by platform
+## 5. Disabled tests, by platform (not on the page in v1)
 
 **Question.** Which tests exactly, and why are they off?
 
@@ -160,7 +182,7 @@ can say why they are off.
 **Action.** Pick a row, read the condition and the cited bug, and re-run the
 test on try.
 
-## 6. Skips that may have outlived their reason
+## 6. Skips that may have outlived their reason (not on the page in v1)
 
 **Question.** Which skips cite a bug that is already fixed?
 
@@ -209,7 +231,7 @@ stopped updating in 2020.
 **Limits.** A FIXED bug is a lead, not proof: the fix can be partial, and a
 manifest can say a skip is on purpose (for example `test_audioDocumentTitle`).
 
-## 7. Intermittent failures
+## 7. Intermittent failures (not on the page in v1)
 
 **Question.** Which flaky tests are about to be disabled, and which have we
 stopped looking at?
@@ -294,6 +316,16 @@ developer meets. Firefox has the lowest pass rate of the three in
 media-source (69.9%), webcodecs (74.7%), webaudio (89.3%) and webvtt (96.4%).
 mediasession (70.0%) is lowest too, but over only 9 tests. 67 webaudio tests and 11 media-source tests fail only in Firefox.
 
+**Which directories.** The first versions used a hand-picked list of 9
+directories. The page now takes every WPT directory that
+`testing/web-platform/moz.build` files under a media component (Audio/Video:
+Playback, Web Codecs, Recording, and Web Audio), plus `media-capabilities`
+(filed under WebRTC: Audio/Video) and HTML's `media-elements` (filed under DOM).
+This adds `media-playback-quality`, `remote-playback`, `video-rvfc`,
+`mediacapture-record`, `mediacapture-fromelement`, `mediacapture-image` and
+`media`. WebRTC and capture directories (`mediacapture-streams`,
+`screen-capture`) stay out, as in section 1.
+
 **Action.** Each Firefox-only failure needs a bug or a known reason; the page
 lists them per directory. A pass rate over fewer than 20 tests (mediasession, 9
 tests) is not ranked.
@@ -310,6 +342,32 @@ Interop project uses.
 Firefox and Chrome on Linux and Safari on macOS.
 
 ---
+
+## Proposed next signals (research, 2026-12-07)
+
+Line coverage alone says which lines ran, not whether a test checked them, and
+not whether the code matters. Research on test quality since 2018 points to
+signals that add to it. Each one below has a public Mozilla source that was
+checked on 2026-12-07, and fits the weekly GitHub Action.
+
+| Signal | Question | Evidence | Source | Main pitfall |
+|---|---|---|---|---|
+| Patch coverage | Do new media patches come with tests that run the new lines? | Ivanković et al., "Code Coverage at Google", ESEC/FSE 2019: coverage helps per change, not as a project total | `commit_coverage.json.zst` in the relman bucket (hg changeset → added, covered lines), media commits from the GitHub API, hashes mapped with Lando `git2hg` | No per-platform split; line coverage only |
+| Escaped regressions vs. backouts | Do our tests catch regressions before landing, or do users find them? | Defect detection effectiveness; DORA change-failure rate | Bugzilla `regressed_by` on Audio/Video bugs (206 of 1,184 fixed in a year); `Revert "Bug N …"` commits under dom/media (26 of 388 in Nov 2026) | `regressed_by` is set unevenly; security bugs are hidden from anonymous REST |
+| Crashes per platform (trend) | Is a platform's shipped media code getting less stable? | Rahman and Rigby, ESEC/FSE 2018 use Firefox crash reports as the outcome of test quality | crash-stats SuperSearch, media signatures, facet by platform and process (RDD) | Volume follows user count; compare a platform with itself over time, not platforms with each other |
+| Hotspots | Which files change often, are complex and are not covered? | Tornhill and Borg, "Code Red", TechDebt 2022; Nagappan and Ball, ICSE 2005 (churn predicts defects) | GitHub commit history (churn), the coverage bucket, `lizard` or `rust-code-analysis` on a sparse checkout | A risk ranking, not a score |
+| Fuzzing inventory and fuzz-found bugs | Which media inputs are fuzzed, and what do fuzzers find? | Böhme et al., ICSE 2022: fuzz coverage and bugs found do not rank the same | `dom/media/fuzz/FuzzMedia.cpp` (7 demuxer targets: ADTS, FLAC, MP3, MP4, Ogg, WAV, WebM); Bugzilla `[bugmon:` / fuzzing-team reporters (74 and 98 bugs in a year) | No in-tree fuzz target for MSE, WebCodecs, EME, platform decoders or Web Audio; Firefox fuzz coverage is not public |
+| Sanitizer matrix | Which media suites run under ASan and TSan, per platform? | Song et al., "SoK: Sanitizing for Security", S&P 2019 | The task graph the page already reads | Says what runs, not what it finds |
+
+Left out after research: **mutation score**, which has the strongest evidence
+(Petrović et al., ICSE 2021 and IEEE TSE 2021) but needs libxul builds that do
+not fit a GitHub runner; **branch coverage**, which the bucket does not hold;
+**CRAP**, which has no empirical validation; **Firefox fuzz coverage**, which is
+not public.
+
+The same research confirmed two coverage caveats the page now states: the
+bucket has no macOS platform, and the Linux coverage build runs no
+`mochitest-media`.
 
 ## Considered and left out
 

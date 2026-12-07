@@ -21,6 +21,9 @@ from reviewstats.testhealth import (
     interop_by_dir,
     is_process_bug,
     configs_from_tasks,
+    gecko_point,
+    media_wpt_dirs,
+    upsert_point,
     coverage_suites,
     default_share,
     landed_a_disable,
@@ -845,3 +848,36 @@ class TestEval3Fixes:
     def test_wpt_conditions(self):
         assert wpt_conditions(_WPT_SUMMARY, ["encrypted-media"]) == [
             "verify", '(os == "mac") and not vmpSigned', '(os == "linux")']
+
+
+class TestReview1:
+    """The first review of the page by the team lead."""
+
+    def test_media_wpt_dirs_come_from_moz_build(self):
+        text = ('with Files("tests/media-source/**"):\n'
+                '    BUG_COMPONENT = ("Core", "Audio/Video: Playback")\n'
+                'with Files("tests/webaudio/**"):\n'
+                '    BUG_COMPONENT = ("Core", "Web Audio")\n'
+                'with Files("tests/fetch/**"):\n'
+                '    BUG_COMPONENT = ("Core", "DOM: Networking")\n'
+                'with Files("tests/mediacapture-record/**"):\n'
+                '    BUG_COMPONENT = ("Core", "Audio/Video: Recording")\n')
+        dirs = media_wpt_dirs(text)
+        assert dirs["media-source"] == "Audio/Video: Playback"
+        assert dirs["mediacapture-record"] == "Audio/Video: Recording"
+        assert "fetch" not in dirs
+        assert "html/semantics/embedded-content/media-elements" in dirs  # filed under DOM
+
+    def test_trend_point(self):
+        c = lambda **kw: {"running": 0, "partial": 0, "variant_only": 0, "disabled": 0,
+                          "not_applicable": 0, "not_scheduled": 0, "unknown": 0, **kw}
+        manifest = {"by_platform": {p: c(running=8, variant_only=1, disabled=1) for p in PLATFORMS}}
+        reftests = {"by_platform": {p: c(running=10) for p in PLATFORMS}}
+        pt = gecko_point("2026-12-01", "abc", manifest, reftests)
+        assert pt["platforms"]["linux"] == {"share": 95.0, "default_share": 90.0,
+                                            "disabled": 1, "counted": 20}
+
+    def test_upsert_point(self):
+        h = upsert_point([{"date": "2026-12-01", "v": 1}, {"date": "2026-11-01"}],
+                         {"date": "2026-12-01", "v": 2})
+        assert [x["date"] for x in h] == ["2026-11-01", "2026-12-01"] and h[1]["v"] == 2

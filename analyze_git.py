@@ -410,8 +410,11 @@ def _generate_for_team(
     testhealth_path = team_dir / "data_testhealth.json"
     testhealth_data = None
     if roadmap_data and testhealth_path.exists():
-        testhealth_data = build_testhealth_view(
-            json.loads(testhealth_path.read_text(encoding="utf-8")))
+        raw = json.loads(testhealth_path.read_text(encoding="utf-8"))
+        history_path = team_dir / "data_testhealth_history.json"
+        if history_path.exists():
+            raw["history"] = json.loads(history_path.read_text(encoding="utf-8"))
+        testhealth_data = build_testhealth_view(raw)
         if testhealth_data:
             print(f"[{team.slug}] Test health (Gecko harness / WPT run): " + ", ".join(
                 f"{s['label']} {s['gecko']['share']}% / "

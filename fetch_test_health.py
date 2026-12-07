@@ -45,7 +45,7 @@ from reviewstats.testhealth import (
     configs_from_tasks,
     manifest_meta,
     parse_variants_yml,
-    WPT_DIRS,
+    media_wpt_dirs,
     attach_skip_reasons,
     known_identifiers,
     parse_reftest_lists,
@@ -53,6 +53,8 @@ from reviewstats.testhealth import (
     summarize_reftests,
     unknown_identifiers,
     landed_a_disable,
+    gecko_point,
+    upsert_point,
     coverage_suites,
     wpt_conditions,
     STOCKWELL_WINDOW_DAYS,
@@ -232,7 +234,7 @@ def fetch_intermittents(now):
     return s
 
 
-def fetch_interop():
+def fetch_interop(dirs):
     runs = _json(WPT_FYI, {"label": ["master", "experimental"],
                            "product": ["firefox", "chrome", "safari"],
                            "aligned": "true", "max-count": 1})
@@ -241,7 +243,7 @@ def fetch_interop():
         summary = _json(r["results_url"], timeout=300)
         results[r["browser_name"]] = {k: v["c"] for k, v in summary.items()
                                       if isinstance(v, dict) and "c" in v}
-    view = interop_by_dir(results, WPT_DIRS)
+    view = interop_by_dir(results, list(dirs))
     return {"dirs": view,
             "runs": {r["browser_name"]: {"version": r["browser_version"],
                                          "os": r["os_name"],
@@ -285,6 +287,30 @@ def fetch_coverage():
     s = summarize_coverage(trees)
     s["rev"], s["uploaded"] = rev, uploaded
     return s
+
+
+def gecko_snapshot(tests, rev, labels, src=None):
+    """(manifest texts, manifest summary, reftest summary) at one revision."""
+    variants = parse_variants_yml(_get(RAW_MANIFEST.format(
+        rev=rev, path="taskcluster/test_configs/variants.yml"), timeout=60).decode())
+    configs = configs_from_tasks(labels, variants)
+    texts = fetch_manifest_texts(tests, src, rev)
+    metas = {k: manifest_meta(v) for k, v in texts.items() if k.endswith(".toml")}
+    manifest = summarize_manifest_tests(tests, configs, metas)
+    reftests = _section("reftests", lambda: summarize_reftests(
+        parse_reftest_lists({k: v for k, v in texts.items() if k.endswith(".list")}),
+        configs))
+    return texts, manifest, reftests
+
+
+HISTORY = Path("playback/data_testhealth_history.json")
+
+
+def update_history(date, rev, manifest, reftests, path=HISTORY):
+    history = json.loads(path.read_text(encoding="utf-8")) if path.exists() else []
+    history = upsert_point(history, gecko_point(date, rev, manifest, reftests))
+    path.write_text(json.dumps(history, indent=1) + "\n", encoding="utf-8")
+    return history
 
 
 def _section(name, fn, *args):
@@ -332,9 +358,7 @@ def main(argv: list[str] | None = None) -> int:
     configs = configs_from_tasks(labels, variants)
     print(f"{len(configs)} CI configurations from the task graph", file=sys.stderr)
 
-    texts = fetch_manifest_texts(tests, a.src, rev)
-    metas = {k: manifest_meta(v) for k, v in texts.items() if k.endswith(".toml")}
-    manifest = summarize_manifest_tests(tests, configs, metas)
+    texts, manifest, reftests_snapshot = gecko_snapshot(tests, rev, labels, a.src)
     print(f"manifest tests in scope: {manifest['total']} at {rev[:12]}", file=sys.stderr)
     for c in manifest["unparsed"]:
         warnings.append(f"unparsed condition counted as unknown: {c!r}")
@@ -346,9 +370,7 @@ def main(argv: list[str] | None = None) -> int:
     for name in sorted(unknown_identifiers(conds, known)):
         warnings.append(f"condition identifier {name!r} is not modeled; it reads as false")
 
-    reftests = _section("reftests", lambda: summarize_reftests(
-        parse_reftest_lists({k: v for k, v in texts.items() if k.endswith(".list")}),
-        configs))
+    reftests = reftests_snapshot
     if reftests:
         expected = sum(1 for t in tests if in_playback_scope(t.get("test", ""))
                        and (t.get("manifest") or [""])[0].endswith(".list"))
@@ -356,15 +378,17 @@ def main(argv: list[str] | None = None) -> int:
             warnings.append(f"reftest lists parsed to {reftests['total']} tests; "
                             f"test-info lists {expected}")
 
+    wpt_dirs = media_wpt_dirs(_get(RAW_MANIFEST.format(
+        rev=rev, path="testing/web-platform/moz.build"), timeout=60).decode())
     wpt_files = {d: sorted({t["test"][len(WPT_ROOT):] for t in tests
-                            if t["test"].startswith(f"{WPT_ROOT}{d}/")}) for d in WPT_DIRS}
+                            if t["test"].startswith(f"{WPT_ROOT}{d}/")}) for d in wpt_dirs}
     wpt_task = _section("wpt task", _task, WPT_SUMMARY_NS)
     wpt_summary = _section("wpt summary", _cached_json, WPT_SUMMARY, "wpt-summary.json",
                            a.refresh)
     wpt = _section("wpt metadata", lambda: summarize_wpt_metadata(
         wpt_summary, wpt_files, configs)) if wpt_summary else None
     if wpt_summary:
-        for name in sorted(unknown_identifiers(wpt_conditions(wpt_summary, WPT_DIRS), known)):
+        for name in sorted(unknown_identifiers(wpt_conditions(wpt_summary, wpt_dirs), known)):
             warnings.append(f"WPT metadata identifier {name!r} is not modeled; it reads as false")
 
     stale_and_anns = _section("staleness", fetch_staleness, texts, wpt or {}, now)
@@ -372,7 +396,7 @@ def main(argv: list[str] | None = None) -> int:
     attach_skip_reasons(manifest["listed"], anns)
 
     intermittents = _section("intermittents", fetch_intermittents, now)
-    interop = _section("interop", fetch_interop)
+    interop = _section("interop", fetch_interop, wpt_dirs)
     coverage = _section("coverage", fetch_coverage)
     if coverage:
         coverage["suites"] = coverage_suites(labels, variants)
@@ -390,6 +414,7 @@ def main(argv: list[str] | None = None) -> int:
         "fetched_at": now.isoformat(timespec="seconds"),
         "revision": rev,
         "decision_revision": decision_rev,
+        "wpt_dirs": wpt_dirs,
         "configs": configs,
         "sources": sources,
         "warnings": warnings,
@@ -410,6 +435,9 @@ def main(argv: list[str] | None = None) -> int:
         return 1
     path.write_text(json.dumps(data, indent=1), encoding="utf-8")
     print(f"wrote {path}", file=sys.stderr)
+    date = sources["test_info"]["date"][:10]
+    update_history(date, rev, manifest, reftests, Path(a.team) / HISTORY.name)
+    print(f"trend point {date} written", file=sys.stderr)
     return 0
 
 

@@ -116,6 +116,15 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
+      # Same contract: a slow Taskcluster, Bugzilla, wpt.fyi or coverage
+      # download costs the Tests subview one week of freshness, never the
+      # build. Every source is public, so no secret is needed; zstd is
+      # preinstalled on ubuntu-latest. Each run also adds one trend point.
+      - name: Fetch media test health
+        continue-on-error: true
+        timeout-minutes: 30
+        run: python fetch_test_health.py
+
       - name: Generate landing report (GitHub commits)
         # Recent Changes overviews are generated via the GitHub Copilot CLI,
         # which authenticates with the workflow's own token — no third-party
