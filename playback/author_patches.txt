@@ -1,8 +1,8 @@
 ==============================================================================
 MEDIA-PLAYBACK-REVIEWERS AUTHOR-PATCH LISTING (raw author %an, no aliasing)
-Source: github.com/mozilla-firefox/firefox   Paths: dom/media   Since: 2026-06-06T18:37:48Z
+Source: github.com/mozilla-firefox/firefox   Paths: dom/media   Since: 2026-06-10T18:42:51Z
 Excluded paths: dom/media/webrtc, dom/media/systemservices
-Authors: 107    Patches: 1146    (Lando-format / Lando-author / merge / Revert commits already excluded)
+Authors: 107    Patches: 1164    (Lando-format / Lando-author / merge / Revert commits already excluded)
 ==============================================================================
 
 Known aliases (applied in HTML report, NOT below):
@@ -11,8 +11,10 @@ Known aliases (applied in HTML report, NOT below):
 
 ==============================================================================
 
-[ 1] Chun-Min Chang  —  180 patch(es)
+[ 1] Chun-Min Chang  —  179 patch(es)
     ----------------------------------------------------------------------
+      2026-12-04  dfdf6609c2da  Bug 2097784 - Split interleaved chroma before converting NV12 and NV21 images to RGB. r=media-playback-reviewers,alwu
+      2026-12-04  fa2e0223edff  Bug 2097784 - Test that NV12 and NV21 images convert to RGB like I420. r=media-playback-reviewers,alwu
       2026-12-01  ff1ed8a51aa7  Bug 2048327 - Add tests for VideoFrame copies converted to RGB r=media-playback-reviewers,azebrowski
       2026-12-01  60e9c02eddff  Bug 2048327 - Update how VideoFrame copies convert to RGB r=media-playback-reviewers,azebrowski
       2026-11-30  6c2fe2706259  Bug 2091507 - Test converting a sub-region of an image to RGBA r=media-playback-reviewers,azebrowski
@@ -190,9 +192,6 @@ Known aliases (applied in HTML report, NOT below):
       2026-06-17  3cc8442ce766  Bug 2040522 - Add MSE mochitest for an H.264 init segment with an oversized SPS picture width r=media-playback-reviewers,alwu
       2026-06-17  75b8df63683b  Bug 2040522 - Add gtests for H.264 SPS dimension validation r=media-playback-reviewers,alwu
       2026-06-17  f33376dc6c26  Bug 2040522 - Move H264 SPS gtest from TestBitWriter into TestByteStreams r=media-playback-reviewers,alwu
-      2026-06-09  e986181a5b3a  Bug 2039853 - Add MSE HEVC SPS-less CMAF test r=media-playback-reviewers,padenot
-      2026-06-09  cf312a88e9bf  Bug 2039853 - Add generator script for HEVC test fixtures under dom/media/mediasource/test/ r=media-playback-reviewers,padenot
-      2026-06-09  e82e0b12529e  Bug 2039853 - Add gtest for H265::CompareExtraData equality of SPS-less configs r=media-playback-reviewers,aosmond
 
 [ 2] Alastor Wu  —  168 patch(es)
     ----------------------------------------------------------------------
@@ -493,8 +492,21 @@ Known aliases (applied in HTML report, NOT below):
       2026-07-02  4ce4e2bb9f3b  Bug 2045057 - Validate readback surface size in VideoFrame::Resource::CopyTo. r=media-playback-reviewers,jolin
       2026-06-25  b681fc320a1d  Bug 2049615 - Fix HEVC seeking on macOS when open-GOP CRA frames are present. r=media-playback-reviewers,jolin
 
-[ 4] Andrew Osmond  —  104 patch(es)
+[ 4] Andrew Osmond  —  111 patch(es)
     ----------------------------------------------------------------------
+      2026-12-05  68239ae6534b  Bug 2101687 - Only build the InputClosedWhileAudioCallbackDriverStarting gtest with WebRTC. r=media-playback-reviewers,azebrowski
+      2026-12-04  13b144b658dd  Bug 2101140 - Part 8. Add a test for data running out before an accurate seek target. r=media-playback-reviewers,azebrowski
+      2026-12-04  611a91569469  Bug 2101140 - Part 7. Treat data sent to a drained FFmpegVideoDecoder as a decode error. r=media-playback-reviewers,azebrowski
+      2026-12-04  76f54b43f7ee  Bug 2101140 - Part 6. Report frames WMFVideoMFTManager drops before the seek threshold as NullData. r=media-playback-reviewers,azebrowski
+      2026-12-04  85d54c1b538d  Bug 2101140 - Part 5. Report frames AppleVTDecoder decodes for reference only before the seek threshold as NullData. r=media-playback-reviewers,azebrowski
+      2026-12-04  c0817ecd2a7b  Bug 2101140 - Part 4. Report frames the Android RemoteDataDecoder drops before the seek threshold as NullData. r=media-playback-reviewers,azebrowski
+      2026-12-04  321bd2dbd21a  Bug 2101140 - Part 3. Report frames FFmpegVideoDecoder drops before the seek threshold as NullData. r=media-playback-reviewers,azebrowski
+      2026-12-04  2eb927e57f05  Bug 2101140 - Part 2. Resume from the last NullData after draining on WaitingForData. r=media-playback-reviewers,azebrowski
+      2026-12-04  629c06d997b7  Bug 2101140 - Part 1. Load the video decode properties from the first output of any type. r=media-playback-reviewers,azebrowski
+      2026-12-04  2de7a2f91083  Bug 2016037 - Switch away from an AudioCallbackDriver that is no longer needed even if it has not started. r=media-playback-reviewers,karlt
+      2026-12-04  84642cd6b003  Bug 2098225 - Part 3. Recycle MediaCodec NDK decoders configured for adaptive playback. r=media-playback-reviewers,alwu
+      2026-12-04  919c20f50bbf  Bug 2098225 - Part 2. Apply the display size of each sample to recycled remote video decoders. r=media-playback-reviewers,alwu
+      2026-12-04  78a5b591bb5a  Bug 2098225 - Part 1. Report whether remote decoders support recycling. r=media-playback-reviewers,alwu
       2026-11-25  9da31c8e4fee  Bug 2097830 - Part 2. Configure the NDK MediaCodec decoders with a maximum size for adaptive playback. r=media-playback-reviewers,azebrowski
       2026-11-25  378a827b74fb  Bug 2097830 - Part 1. Report which MediaCodec decoders support adaptive playback. r=media-playback-reviewers,azebrowski
       2026-11-23  2266c7935691  Bug 2095935 - Unwatch the previous secondary video output when re-beginning visual cloning. r=media-playback-reviewers,azebrowski
@@ -593,12 +605,6 @@ Known aliases (applied in HTML report, NOT below):
       2026-06-16  7db43238ad47  Bug 2047978 - Only allow HW video encoding with WMF in the GPU process. r=media-playback-reviewers,padenot
       2026-06-10  de82f9eaba84  Bug 2046551 - Prevent using WMF HW encoders when the frame size is less than 128x128. r=media-playback-reviewers,alwu
       2026-06-10  f6b043739367  Bug 2046550 - Only allow H264 for non-HW encoders with WMF. r=media-playback-reviewers,alwu
-      2026-06-09  6552d1aa4d23  Bug 2042269. r=media-playback-reviewers,alwu
-      2026-06-09  7e7af37e4f62  Bug 2045187. r=media-playback-reviewers,alwu
-      2026-06-09  a639de0f8f5a  Bug 2045730. r=media-playback-reviewers,alwu
-      2026-06-09  fd4cc8239da6  Bug 2042269. r=media-playback-reviewers,alwu
-      2026-06-09  c02c2e14aa7d  Bug 1829467 - Fix shutdown crash in media shutdown gtests. r=webrtc-reviewers,pehrsons
-      2026-06-08  65bdd20935e6  Bug 2045010 - Filter hardware/software support from RemoteEncoderModule::Supports based on EncoderConfig::mHardwarePreference. r=media-playback-reviewers,padenot
 
 [ 5] Andreas Pehrson  —  90 patch(es)
     ----------------------------------------------------------------------
@@ -693,7 +699,57 @@ Known aliases (applied in HTML report, NOT below):
       2026-06-17  020897141ba1  Bug 2027148 - Add unittest. r=jib
       2026-06-17  083165464c23  Bug 2025463 - Add gtests. r=aosmond
 
-[ 6] alastor0325  —  46 patch(es)
+[ 6] az  —  47 patch(es)
+    ----------------------------------------------------------------------
+      2026-12-04  99c8805fd234  Bug 2090661 - Part 4: Adopt WebCodecs transferred data only when it is the first transferable. r=media-playback-reviewers,alwu
+      2026-12-04  0b4aa8afdc49  Bug 2090661 - Part 3: Propagate description cloning failures from WebCodecs isConfigSupported. r=media-playback-reviewers,alwu
+      2026-12-04  9c6847be3df7  Bug 2090661 - Part 2: Unwrap cross-compartment description buffers in WebCodecs CloneBuffer. r=media-playback-reviewers,alwu
+      2026-12-04  1b8862eaf85e  Bug 2090661 - Part 1: Propagate ArrayBuffer transfer failures from WebCodecs constructors. r=media-playback-reviewers,alwu
+      2026-12-04  09f3788adff6  Bug 2072129 - Test how AudioSink fills gaps between audio packets. r=media-playback-reviewers,alwu
+      2026-12-04  09fe90f688f8  Bug 2072129 - Fill short audio gaps with the next packet's first frame. r=media-playback-reviewers,alwu
+      2026-12-03  b9115f9aa4b0  Bug 2091590 - Part 2: Restrict media decoder cloning. r=media-playback-reviewers,alwu
+      2026-12-03  2aad3f660ee1  Bug 2091590 - Part 1: Update test_bug2079058 for same-document decoder cloning. r=alwu,media-playback-reviewers
+      2026-11-30  91a4f5a90b67  Bug 2084078 - Close the file in ReadFromFile when it exceeds the length limit. r=aosmond,media-playback-reviewers?
+      2026-11-17  cd18b112cdfa  Bug 2091590 - Part 1: Restrict media decoder cloning. r=media-playback-reviewers,alwu
+      2026-11-17  3355e8e3ef57  Bug 2069379 - Part 2: Test that SpeechRecognition.start() fails, then recovers, after an abandoned HWInference launch. r=padenot,ai-platform-reviewers,media-webspeech-reviewers,valentinp
+      2026-11-13  a63cf7d5e22d  Bug 2088644 - Recheck ChannelMediaDecoder state after notifying the owner of download progress. r=media-playback-reviewers,alwu
+      2026-11-12  762c656d7b52  Bug 2090592 - Adjust ImageDecoder cleanup during cycle collection. r=media-playback-reviewers,aosmond
+      2026-11-05  8f552385876f  Bug 2089166 - Add crashtest. r=media-playback-reviewers,alwu
+      2026-11-05  140f6d21a7e2  Bug 2089166 - Release the config when CreateDecoderAgent fails. r=media-playback-reviewers,alwu
+      2026-11-04  602d4b9b8e64  Bug 2083628 - Part 2: Use strong references in MediaChangeMonitor getters. r=media-playback-reviewers,alwu
+      2026-11-04  7e62383444ef  Bug 2083628 - Part 1: Make EMEDecryptor's decoder const. r=media-playback-reviewers,alwu
+      2026-10-29  ebbb7328f589  Bug 2084078 - Clean up GMP origin matching. r=aosmond,media-playback-reviewers
+      2026-10-20  2d21b817158c  Bug 2046813 - Part 3: Assert that a MediaCapabilities probe really instantiates a decoder. r=pehrsons,media-playback-reviewers,alwu
+      2026-10-20  da0b9692c590  Bug 2046813 - Part 2: Report accurate powerEfficient for profile-less and HEVC video codecs in Media Capabilities. r=pehrsons,media-playback-reviewers,alwu
+      2026-10-20  2085f14beb90  Bug 2046813 - Part 1: Add H265::CreateExtraData to build an hvcC from an HEVC codec string. r=alwu
+      2026-10-20  f6a3cfc2011e  Bug 2074194 - Tidy up MediaDecoder metadata event handling. r=alwu
+      2026-10-19  30a92bd3d774  Bug 2076414 - Clean up DOMMediaStream listener handling. r=media-playback-reviewers,padenot
+      2026-10-16  9bc9e77ab055  Bug 2082265 - Part 1: Don't wait on the media engine CDM process for support queries without a media engine id. r=aosmond,media-playback-reviewers
+      2026-10-16  e2cdb982c7e1  Bug 2082265 - Reject pending codec support waits when a remote media manager actor is destroyed. r=aosmond,media-playback-reviewers
+      2026-10-13  f5a6549e5ce0  Bug 2079781 - Clean up handling of HTMLMediaElement::mPendingPlayPromisesRunners r=media-playback-reviewers,padenot
+      2026-10-08  4c90edeaf366  Bug 2079171 - Update PlaybackEnded handling. r=media-playback-reviewers,aosmond
+      2026-10-01  2ac695e9e8a5  Bug 2074213 - r=media-playback-reviewers,aosmond
+      2026-09-17  9ac380022db9  Bug 2070255 - Part 2: Avoid routing record MediaCapabilities queries through WebRTC encoder factories. r=pehrsons
+      2026-09-17  4d566de9a17c  Bug 2070255 - Part 1: Split the smooth heuristic out of IsWebRTCSWEncodeSmooth so the record type can reuse it. r=pehrsons
+      2026-09-04  c955ed29d4bd  Bug 2067730 - Don't register a ClearOnShutdown for a phase MCSInfo is already in or past. r=alwu
+      2026-08-27  6738d6d18e49  Bug 2065262 - Part 2: Add tests for the WebM init segment boundary across back to back init segments. r=kinetik,media-playback-reviewers
+      2026-08-27  2359f15d090b  Bug 2065262 - Part 1: Stop the WebM init segment boundary running into a following init segment. r=kinetik,media-playback-reviewers
+      2026-08-24  ff56538148fb  Bug 2057114 - Improve GMP plugin task handling r=aosmond,media-playback-reviewers
+      2026-08-21  4abd4a22c56c  Bug 2063064: Restructure ImageDecoderReadRequest teardown to remove its CAN_RUN_SCRIPT_BOUNDARY r=media-playback-reviewers,aosmond,jolin
+      2026-08-21  976bbc9aef17  Bug 2056051: Don't cancel the ImageDecoder read request from cycle-collection unlink r=dom-core-reviewers,media-playback-reviewers,smaug,aosmond
+      2026-08-20  4cf3f8e4c72d  Bug 2061287 - Improve MFMediaEngineParent lifetime handling r=alwu
+      2026-08-12  1cc37850074d  Bug 2061242 - Improve accessing MFMediaEngineStream's parent source. r=alwu
+      2026-08-12  09ffb76bc70d  Bug 2061242 - Improve handling MFMediaEngineStream's stream descriptor. r=alwu
+      2026-08-09  e2f157dd07f1  Bug 2058911 - Consolidate remote media codec setup checks r=jolin
+      2026-08-06  eb95c87b3e29  Bug 2057114 - Simplify GMP library unload by letting process exit handle it r=aosmond,media-playback-reviewers
+      2026-08-05  865645f91907  Bug 2060653 - Remove unused RemoteMediaDataEncoderParent::mManagerThread member r=aosmond,media-playback-reviewers
+      2026-07-06  432ed478a6e9  Bug 2052237 - Test H.264 AUD stripping in the WebRTC GMP decoder r=dbaker
+      2026-06-29  c6ecf300c134  Bug 2050110 - Avoid holding PDMFactorySupport mutex while registering invalidation listeners r=alwu
+      2026-06-16  b116faac7201  Bug 2045742 - r=kinetik,media-playback-reviewers
+      2026-06-16  786db9d38f73  Bug 2023699 - Part 2: Rework MediaDrm origin ID generation r=aosmond,media-playback-reviewers,jib
+      2026-06-16  281940ef7add  Bug 2023699 - Part 1: Use the storage principal for MediaDrm origin IDs r=aosmond,media-playback-reviewers,jib
+
+[ 7] alastor0325  —  46 patch(es)
     ----------------------------------------------------------------------
       2026-12-02  3dd5cbdbcbc7  Bug 1889169 - Part 7: Remove leftover MediaFoundation CDM stores at startup. r=aosmond,media-playback-reviewers,sandbox-reviewers,bobowen
       2026-12-02  50937c0d854d  Bug 1889169 - Part 6: Do not follow links when clearing GMP storage. r=aosmond,media-playback-reviewers
@@ -742,49 +798,6 @@ Known aliases (applied in HTML report, NOT below):
       2026-06-18  c8de720f7f03  Bug 2047749 - Part 2: Record GPU adapter context on the mfcdm error event. r=media-playback-reviewers,TravisLong,gfx-reviewers,padenot,ahale
       2026-06-18  153163e0b0b1  Bug 2047749 - Part 1: Renew expiry of mfcdm telemetry events. r=media-playback-reviewers,padenot
 
-[ 7] az  —  40 patch(es)
-    ----------------------------------------------------------------------
-      2026-11-30  91a4f5a90b67  Bug 2084078 - Close the file in ReadFromFile when it exceeds the length limit. r=aosmond,media-playback-reviewers?
-      2026-11-17  cd18b112cdfa  Bug 2091590 - Part 1: Restrict media decoder cloning. r=media-playback-reviewers,alwu
-      2026-11-17  3355e8e3ef57  Bug 2069379 - Part 2: Test that SpeechRecognition.start() fails, then recovers, after an abandoned HWInference launch. r=padenot,ai-platform-reviewers,media-webspeech-reviewers,valentinp
-      2026-11-13  a63cf7d5e22d  Bug 2088644 - Recheck ChannelMediaDecoder state after notifying the owner of download progress. r=media-playback-reviewers,alwu
-      2026-11-12  762c656d7b52  Bug 2090592 - Adjust ImageDecoder cleanup during cycle collection. r=media-playback-reviewers,aosmond
-      2026-11-05  8f552385876f  Bug 2089166 - Add crashtest. r=media-playback-reviewers,alwu
-      2026-11-05  140f6d21a7e2  Bug 2089166 - Release the config when CreateDecoderAgent fails. r=media-playback-reviewers,alwu
-      2026-11-04  602d4b9b8e64  Bug 2083628 - Part 2: Use strong references in MediaChangeMonitor getters. r=media-playback-reviewers,alwu
-      2026-11-04  7e62383444ef  Bug 2083628 - Part 1: Make EMEDecryptor's decoder const. r=media-playback-reviewers,alwu
-      2026-10-29  ebbb7328f589  Bug 2084078 - Clean up GMP origin matching. r=aosmond,media-playback-reviewers
-      2026-10-20  2d21b817158c  Bug 2046813 - Part 3: Assert that a MediaCapabilities probe really instantiates a decoder. r=pehrsons,media-playback-reviewers,alwu
-      2026-10-20  da0b9692c590  Bug 2046813 - Part 2: Report accurate powerEfficient for profile-less and HEVC video codecs in Media Capabilities. r=pehrsons,media-playback-reviewers,alwu
-      2026-10-20  2085f14beb90  Bug 2046813 - Part 1: Add H265::CreateExtraData to build an hvcC from an HEVC codec string. r=alwu
-      2026-10-20  f6a3cfc2011e  Bug 2074194 - Tidy up MediaDecoder metadata event handling. r=alwu
-      2026-10-19  30a92bd3d774  Bug 2076414 - Clean up DOMMediaStream listener handling. r=media-playback-reviewers,padenot
-      2026-10-16  9bc9e77ab055  Bug 2082265 - Part 1: Don't wait on the media engine CDM process for support queries without a media engine id. r=aosmond,media-playback-reviewers
-      2026-10-16  e2cdb982c7e1  Bug 2082265 - Reject pending codec support waits when a remote media manager actor is destroyed. r=aosmond,media-playback-reviewers
-      2026-10-13  f5a6549e5ce0  Bug 2079781 - Clean up handling of HTMLMediaElement::mPendingPlayPromisesRunners r=media-playback-reviewers,padenot
-      2026-10-08  4c90edeaf366  Bug 2079171 - Update PlaybackEnded handling. r=media-playback-reviewers,aosmond
-      2026-10-01  2ac695e9e8a5  Bug 2074213 - r=media-playback-reviewers,aosmond
-      2026-09-17  9ac380022db9  Bug 2070255 - Part 2: Avoid routing record MediaCapabilities queries through WebRTC encoder factories. r=pehrsons
-      2026-09-17  4d566de9a17c  Bug 2070255 - Part 1: Split the smooth heuristic out of IsWebRTCSWEncodeSmooth so the record type can reuse it. r=pehrsons
-      2026-09-04  c955ed29d4bd  Bug 2067730 - Don't register a ClearOnShutdown for a phase MCSInfo is already in or past. r=alwu
-      2026-08-27  6738d6d18e49  Bug 2065262 - Part 2: Add tests for the WebM init segment boundary across back to back init segments. r=kinetik,media-playback-reviewers
-      2026-08-27  2359f15d090b  Bug 2065262 - Part 1: Stop the WebM init segment boundary running into a following init segment. r=kinetik,media-playback-reviewers
-      2026-08-24  ff56538148fb  Bug 2057114 - Improve GMP plugin task handling r=aosmond,media-playback-reviewers
-      2026-08-21  4abd4a22c56c  Bug 2063064: Restructure ImageDecoderReadRequest teardown to remove its CAN_RUN_SCRIPT_BOUNDARY r=media-playback-reviewers,aosmond,jolin
-      2026-08-21  976bbc9aef17  Bug 2056051: Don't cancel the ImageDecoder read request from cycle-collection unlink r=dom-core-reviewers,media-playback-reviewers,smaug,aosmond
-      2026-08-20  4cf3f8e4c72d  Bug 2061287 - Improve MFMediaEngineParent lifetime handling r=alwu
-      2026-08-12  1cc37850074d  Bug 2061242 - Improve accessing MFMediaEngineStream's parent source. r=alwu
-      2026-08-12  09ffb76bc70d  Bug 2061242 - Improve handling MFMediaEngineStream's stream descriptor. r=alwu
-      2026-08-09  e2f157dd07f1  Bug 2058911 - Consolidate remote media codec setup checks r=jolin
-      2026-08-06  eb95c87b3e29  Bug 2057114 - Simplify GMP library unload by letting process exit handle it r=aosmond,media-playback-reviewers
-      2026-08-05  865645f91907  Bug 2060653 - Remove unused RemoteMediaDataEncoderParent::mManagerThread member r=aosmond,media-playback-reviewers
-      2026-07-06  432ed478a6e9  Bug 2052237 - Test H.264 AUD stripping in the WebRTC GMP decoder r=dbaker
-      2026-06-29  c6ecf300c134  Bug 2050110 - Avoid holding PDMFactorySupport mutex while registering invalidation listeners r=alwu
-      2026-06-16  b116faac7201  Bug 2045742 - r=kinetik,media-playback-reviewers
-      2026-06-16  786db9d38f73  Bug 2023699 - Part 2: Rework MediaDrm origin ID generation r=aosmond,media-playback-reviewers,jib
-      2026-06-16  281940ef7add  Bug 2023699 - Part 1: Use the storage principal for MediaDrm origin IDs r=aosmond,media-playback-reviewers,jib
-      2026-06-08  665d608ad800  Bug 2028543 - GTest for bug 2025511 r=padenot
-
 [ 8] Tymur Boiko  —  36 patch(es)
     ----------------------------------------------------------------------
       2026-11-30  2fb33750f1a2  Bug 2098369 - Simplify the NVIDIA DRM modeset query. r=stransky,media-playback-reviewers
@@ -824,7 +837,7 @@ Known aliases (applied in HTML report, NOT below):
       2026-06-12  8ae09d669eda  Bug 2046425 - DOM Media - Fix null deref in FFmpegDescToVA for V4L2 frames. r=alwu
       2026-06-11  983886da304f  Bug 2046660 - DOM Media - Fix Vulkan decoder shutdown ordering. r=stransky
 
-[ 9] Florian Quèze  —  26 patch(es)
+[ 9] Florian Quèze  —  25 patch(es)
     ----------------------------------------------------------------------
       2026-11-30  c82e6da8f964  Bug 2099323 - Skip HEVC when it fails to load with MEDIA_ERR_SRC_NOT_SUPPORTED in test_seek_nokeyframes.html, r=media-playback-reviewers,azebrowski.
       2026-11-30  73f6f0db403d  Bug 1677880 - Set the video source only once the element is visible in test_background_video_resume_looping_video_without_audio.html, r=media-playback-reviewers,azebrowski.
@@ -851,7 +864,6 @@ Known aliases (applied in HTML report, NOT below):
       2026-09-17  9f08115dea27  Bug 2072388 - Use run-if for single-condition manifest-wide scope conditions. r=ci-and-tooling,accessibility-platform-reviewers,dom-core-reviewers,webgpu-reviewers,saschanaz,extension-reviewers,media-playback-reviewers,search-reviewers,devtools-reviewers,dom-storage-reviewers,dom-worker-reviewers,crashreporting-reviewers,padenot,scunnane,nical,robwu,edenchuang,smaug,Jamie,aryx,jdescottes
       2026-09-05  4ec29ad67988  Bug 2069345 - Remove test.wait300msAfterTabSwitch from remaining tests that already pass without it. r=firefox-desktop-core-reviewers ,necko-reviewers,media-playback-reviewers,layout-reviewers,padenot,valentin,dshin,Gijs
       2026-07-08  5ce3a483953a  Bug 1883976 - Disable browser_glean_first_frame_loaded_time.js on Windows asan for frequent failures. r=intermittent-reviewers,media-playback-reviewers,padenot,aryx
-      2026-06-09  89d722f8face  Bug 2046034 - Remove incorrect HasVideo() assertion when reporting the video resize profiler marker, r=media-playback-reviewers,aosmond.
 
 [10] Karl Tomlinson  —  23 patch(es)
     ----------------------------------------------------------------------
@@ -904,7 +916,32 @@ Known aliases (applied in HTML report, NOT below):
       2026-07-03  ff01a9ab9dda  Bug 2050477 - r=media-playback-reviewers,alwu
       2026-06-17  d00bfaddba2a  Bug 2045200 - Don't query the hardware max channel count when creating offline MediaTrackGraphs. r=media-playback-reviewers,padenot
 
-[12] stransky  —  20 patch(es)
+[12] Sotaro Ikeda  —  22 patch(es)
+    ----------------------------------------------------------------------
+      2026-12-04  b901ce0d6129  Bug 2093160 Part 2 Render the Selected Android Video Frame Before a Decoder Flush. r=jnicol,gfx-reviewers
+      2026-12-04  03307f9a5046  Bug 2093160 Part 1 Keep the Cached Android Video Frame Available to Display Users After Decoder Shutdown. r=gfx-reviewers,jnicol
+      2026-12-03  c145c985cef6  Bug 2100243 - Part 1: Carry the frame ID in the AndroidImageReader buffer timestamp. r=media-playback-reviewers,jnicol,alwu
+      2026-12-03  d7b6a3a2ec02  Bug 2090005 - Retry mismatched paused-frame comparisons in the visual clone resource-change test r=media-playback-reviewers,alwu
+      2026-12-03  1faeda2d1036  Bug 2100165 - Part 1: Break the reference cycle between AndroidImageReader and its cached AndroidImageWrapper. r=jnicol,gfx-reviewers
+      2026-11-25  27440fa8947a  Bug 2097662 - Keep Android ImageReader alive until FFmpeg closes the MediaCodec decoder r=media-playback-reviewers,padenot
+      2026-11-20  05ce847bd963  Bug 2079569 - Part 2: Support RDD-process MediaCodec decoding with a compositor-owned AImageReader r=jnicol,gfx-reviewers
+      2026-11-20  2cd4520196de  Bug 2079569 - Part 1: Introduce AndroidImageReaderClient for GPU-process MediaCodec decodingPart 1: Introduce AndroidImageReaderClient for GPU-process MediaCodec decoding r=jnicol,gfx-reviewers
+      2026-11-19  d4a1ae39ef9d  Bug 2079569 - Part 2: Support RDD-process MediaCodec decoding with a compositor-owned AImageReader r=jnicol,gfx-reviewers
+      2026-11-19  73e0671409db  Bug 2079569 - Part 1: Introduce AndroidImageReaderClient for GPU-process MediaCodec decodingPart 1: Introduce AndroidImageReaderClient for GPU-process MediaCodec decoding r=jnicol,gfx-reviewers
+      2026-11-13  a61c09a72400  Bug 2091900 - Break the AndroidImageReader reference cycle on decoder shutdown r=gfx-reviewers,lsalzman
+      2026-10-27  1b2ff3341729  Bug 2084018 - Propagate MediaCodec output buffer release failures r=media-playback-reviewers,gfx-reviewers,bradwerth,aosmond
+      2026-10-15  cce290816ae6  Bug 2081578 - Rename gfxVars::UseAImageReaderVideoGpuProcessAndroid() to gfxVars::ForceAImageReaderAndroid() r=gfx-reviewers,bradwerth
+      2026-10-14  94b1e2b1c62a  Bug 2081638 - Remove unused Android SurfaceTexture usage of canvas r=gfx-reviewers,jnicol
+      2026-09-29  bcba5dc8a8eb  Bug 2075088 - Disable video overlay whlie video position is moving on Windows r=gfx-reviewers,lsalzman
+      2026-09-29  b60cd63b7f03  Bug 2075088 - Disable video overlay whlie video position is moving on Windows r=gfx-reviewers,lsalzman
+      2026-09-09  56b20259e551  Bug 2068804 - Change CompositeProcessFencesHolderMap to platform independent r=gfx-reviewers,bradwerth
+      2026-06-28  39e28f168ed3  Bug 2049927 - Add a capability to use AndroidImageReader with FFmpegVideoDecoder in GPU process r=media-playback-reviewers,gfx-reviewers,jnicol,alwu
+      2026-06-23  bcadf71087cf  Bug 1996503 - Add a capability of allocating MediaCodec video decoder in GPU process if GPU process exists on Android r=media-playback-reviewers,padenot
+      2026-06-18  fdd922107f11  Bug 2046254 - Add AImageReader support on Android r=media-playback-reviewers,gfx-reviewers,alwu,jnicol
+      2026-06-18  5641ea933052  Bug 2046254 - Add AImageReader support on Android r=media-playback-reviewers,gfx-reviewers,alwu,jnicol
+      2026-06-16  f5f4081f307f  Bug 2047847 - Make RemoteMediaManagerParent::OnManagerThread() static r=media-playback-reviewers,padenot
+
+[13] stransky  —  20 patch(es)
     ----------------------------------------------------------------------
       2026-10-16  62215963133c  Bug 2073887 Don't crash on FFVPXRuntimeLinker::GetFFTFuncs() r=padenot,media-playback-reviewers
       2026-10-13  16d575fa6055  Bug 2068021 [Linux] Remove direct dmabuf frames upload for HDR frames but use standard shm image path r=padenot,media-playback-reviewers
@@ -927,7 +964,7 @@ Known aliases (applied in HTML report, NOT below):
       2026-08-13  64a3caf21350  Bug 2045970 [Linux] Enable Vulkan decode on Nightly and recent NVIDIA devices r=tboiko,media-playback-reviewers,alwu
       2026-08-11  72995df8d97c  Bug 2062276 [Linux] Set SetWPChromaLocation() for HW decoded frames r=alwu
 
-[13] John Lin  —  17 patch(es)
+[14] John Lin  —  17 patch(es)
     ----------------------------------------------------------------------
       2026-11-03  1078ad0cec45  Bug 2082232 - extend Matroska metrics expiry to version 168. r=media-playback-reviewers,alwu
       2026-11-03  8d20299a7960  Bug 2082232 - extend HLS metrics expiry to version 168. r=media-playback-reviewers,alwu
@@ -946,26 +983,6 @@ Known aliases (applied in HTML report, NOT below):
       2026-06-17  56a99fdb4e80  Bug 2046897 - update HLSResourceCallbacksSupport for MOZ_LOG_FMT(). r=media-playback-reviewers,alwu
       2026-06-17  f14bbcd903be  Bug 2046897 - reroute HLS principal change and resource type callbacks. r=geckoview-reviewers,media-playback-reviewers,alwu,m_kato
       2026-06-17  2ad690566b2f  Bug 2047221 - validate crypto info before decoding. r=media-playback-reviewers,alwu
-
-[14] Sotaro Ikeda  —  17 patch(es)
-    ----------------------------------------------------------------------
-      2026-11-25  27440fa8947a  Bug 2097662 - Keep Android ImageReader alive until FFmpeg closes the MediaCodec decoder r=media-playback-reviewers,padenot
-      2026-11-20  05ce847bd963  Bug 2079569 - Part 2: Support RDD-process MediaCodec decoding with a compositor-owned AImageReader r=jnicol,gfx-reviewers
-      2026-11-20  2cd4520196de  Bug 2079569 - Part 1: Introduce AndroidImageReaderClient for GPU-process MediaCodec decodingPart 1: Introduce AndroidImageReaderClient for GPU-process MediaCodec decoding r=jnicol,gfx-reviewers
-      2026-11-19  d4a1ae39ef9d  Bug 2079569 - Part 2: Support RDD-process MediaCodec decoding with a compositor-owned AImageReader r=jnicol,gfx-reviewers
-      2026-11-19  73e0671409db  Bug 2079569 - Part 1: Introduce AndroidImageReaderClient for GPU-process MediaCodec decodingPart 1: Introduce AndroidImageReaderClient for GPU-process MediaCodec decoding r=jnicol,gfx-reviewers
-      2026-11-13  a61c09a72400  Bug 2091900 - Break the AndroidImageReader reference cycle on decoder shutdown r=gfx-reviewers,lsalzman
-      2026-10-27  1b2ff3341729  Bug 2084018 - Propagate MediaCodec output buffer release failures r=media-playback-reviewers,gfx-reviewers,bradwerth,aosmond
-      2026-10-15  cce290816ae6  Bug 2081578 - Rename gfxVars::UseAImageReaderVideoGpuProcessAndroid() to gfxVars::ForceAImageReaderAndroid() r=gfx-reviewers,bradwerth
-      2026-10-14  94b1e2b1c62a  Bug 2081638 - Remove unused Android SurfaceTexture usage of canvas r=gfx-reviewers,jnicol
-      2026-09-29  bcba5dc8a8eb  Bug 2075088 - Disable video overlay whlie video position is moving on Windows r=gfx-reviewers,lsalzman
-      2026-09-29  b60cd63b7f03  Bug 2075088 - Disable video overlay whlie video position is moving on Windows r=gfx-reviewers,lsalzman
-      2026-09-09  56b20259e551  Bug 2068804 - Change CompositeProcessFencesHolderMap to platform independent r=gfx-reviewers,bradwerth
-      2026-06-28  39e28f168ed3  Bug 2049927 - Add a capability to use AndroidImageReader with FFmpegVideoDecoder in GPU process r=media-playback-reviewers,gfx-reviewers,jnicol,alwu
-      2026-06-23  bcadf71087cf  Bug 1996503 - Add a capability of allocating MediaCodec video decoder in GPU process if GPU process exists on Android r=media-playback-reviewers,padenot
-      2026-06-18  fdd922107f11  Bug 2046254 - Add AImageReader support on Android r=media-playback-reviewers,gfx-reviewers,alwu,jnicol
-      2026-06-18  5641ea933052  Bug 2046254 - Add AImageReader support on Android r=media-playback-reviewers,gfx-reviewers,alwu,jnicol
-      2026-06-16  f5f4081f307f  Bug 2047847 - Make RemoteMediaManagerParent::OnManagerThread() static r=media-playback-reviewers,padenot
 
 [15] Sylvestre Ledru  —  16 patch(es)
     ----------------------------------------------------------------------
@@ -1057,7 +1074,16 @@ Known aliases (applied in HTML report, NOT below):
       2026-07-15  0ab82811e1cd  Bug 2039373 Part 4: Make AppleVTDecoder::OutputFrame rebuild the colorspace. r=media-playback-reviewers,mstange,padenot
       2026-07-15  6f42647214e8  Bug 2039373 Part 3: Make MP4 decoder provide default HDR metadata. r=media-playback-reviewers,mstange,padenot
 
-[22] Randell Jesup  —  6 patch(es)
+[22] Emilio Cobos Álvarez  —  6 patch(es)
+    ----------------------------------------------------------------------
+      2026-12-05  60940450f326  Bug 2101641 - Remove in-tree cairo / pixman. r=lsalzman,win-reviewers,gfx-webrender-reviewers,gfx-webgl-reviewers,gfx-cairo-reviewers,gfx-canvas2d-reviewers,gfx-skia-reviewers,gfx-text-reviewers,gfx-reviewers,gstoll
+      2026-11-06  7a3ccd1d36bf  Bug 2076000 - Always handle video visibility notifications async. r=alwu,media-playback-reviewers
+      2026-09-01  1a47f03236ed  Bug 2068139 - Rename IsAttributeMapped to IsNoNamespaceAttrMapped. r=dom-core-reviewers,media-playback-reviewers,padenot,smaug
+      2026-06-17  bb460ea2086f  Bug 2046953 - Use HashBytes for hashing thin strings. r=sergesanspaille,arai,necko-reviewers,media-playback-reviewers,profiler-reviewers,alwu,canova,jesup,places-reviewers,Standard8
+      2026-06-16  37803dfd0e8b  Bug 2046953 - Use HashBytes for hashing thin strings. r=sergesanspaille,arai,necko-reviewers,media-playback-reviewers,profiler-reviewers,alwu,canova,jesup
+      2026-06-11  02ed7a6b7873  Bug 2046364 - Remove shortcut key restriction for user activation. r=edgar,media-playback-reviewers,aosmond
+
+[23] Randell Jesup  —  6 patch(es)
     ----------------------------------------------------------------------
       2026-11-02  6887b3096925  Bug 2076423 - Enforce module script MIME type checks for worklets. r=arai,necko-reviewers,media-playback-reviewers,devtools-reviewers,jdescottes,valentin,padenot
       2026-10-20  62d54a625386  Bug 2076423 - Enforce module script MIME type checks for worklets. r=arai,necko-reviewers,media-playback-reviewers,devtools-reviewers,jdescottes,valentin,padenot
@@ -1066,7 +1092,7 @@ Known aliases (applied in HTML report, NOT below):
       2026-08-19  324adfbd3024  Bug 2063064: Restructure ImageDecoderReadRequest teardown to remove its CAN_RUN_SCRIPT_BOUNDARY r=media-playback-reviewers,aosmond
       2026-08-19  e8ff0efe95ed  Bug 2056051: Don't cancel the ImageDecoder read request from cycle-collection unlink r=dom-core-reviewers,media-playback-reviewers,smaug,aosmond
 
-[23] Brad Frost  —  5 patch(es)
+[24] Brad Frost  —  5 patch(es)
     ----------------------------------------------------------------------
       2026-10-15  23845b380086  Bug 2005072 - Implement proposed loading attribute for video and audio elements. r=dom-core-reviewers,media-playback-reviewers,webidl,layout-reviewers,smaug,emilio,pehrsons,alwu,jjaschke
       2026-10-15  146655b7da2d  Bug 2005072 - Implement proposed loading attribute for video and audio elements. r=dom-core-reviewers,media-playback-reviewers,webidl,layout-reviewers,smaug,emilio,pehrsons,alwu,jjaschke
@@ -1074,21 +1100,13 @@ Known aliases (applied in HTML report, NOT below):
       2026-06-29  b87ecd50c3a9  Bug 2005072 - Implement proposed loading attribute for video and audio elements. r=dom-core-reviewers,media-playback-reviewers,webidl,layout-reviewers,smaug,emilio,pehrsons,alwu,keithamus
       2026-06-24  ef3838d71d92  Bug 2005072 - Implement proposed loading attribute for video and audio elements. r=dom-core-reviewers,media-playback-reviewers,webidl,layout-reviewers,smaug,emilio,pehrsons,alwu
 
-[24] David Parks  —  5 patch(es)
+[25] David Parks  —  5 patch(es)
     ----------------------------------------------------------------------
       2026-10-05  80b0d6fe5830  Bug 2057112: Part 2 - Pass child process's module list by file handle r=win-reviewers,gstoll
       2026-10-05  719e3ed6024b  Bug 2057112: Part 1 - Rename ModulePaths to ModuleIdentifiers r=win-reviewers,necko-reviewers,gstoll
       2026-10-05  a80e787cc241  Bug 2057112: Backed out 4 changesets for causing crashes r=win-reviewers,necko-reviewers,chutten,gstoll
       2026-09-11  476da53d95d8  Bug 2057112: Part 2 - Pass child process's module list by section handle r=win-reviewers,gstoll
       2026-09-11  75b4e31ffc30  Bug 2057112: Part 1 - Rename ModulePaths to ModuleIdentifiers r=win-reviewers,necko-reviewers,media-playback-reviewers,padenot,gstoll
-
-[25] Emilio Cobos Álvarez  —  5 patch(es)
-    ----------------------------------------------------------------------
-      2026-11-06  7a3ccd1d36bf  Bug 2076000 - Always handle video visibility notifications async. r=alwu,media-playback-reviewers
-      2026-09-01  1a47f03236ed  Bug 2068139 - Rename IsAttributeMapped to IsNoNamespaceAttrMapped. r=dom-core-reviewers,media-playback-reviewers,padenot,smaug
-      2026-06-17  bb460ea2086f  Bug 2046953 - Use HashBytes for hashing thin strings. r=sergesanspaille,arai,necko-reviewers,media-playback-reviewers,profiler-reviewers,alwu,canova,jesup,places-reviewers,Standard8
-      2026-06-16  37803dfd0e8b  Bug 2046953 - Use HashBytes for hashing thin strings. r=sergesanspaille,arai,necko-reviewers,media-playback-reviewers,profiler-reviewers,alwu,canova,jesup
-      2026-06-11  02ed7a6b7873  Bug 2046364 - Remove shortcut key restriction for user activation. r=edgar,media-playback-reviewers,aosmond
 
 [26] Timothy Nikkel  —  5 patch(es)
     ----------------------------------------------------------------------
@@ -1132,81 +1150,80 @@ Known aliases (applied in HTML report, NOT below):
       2026-07-09  466561564f73  Bug 2049329 - Part 3: Make sure HLS is treated as a media source. r=dom-core-reviewers,necko-reviewers,media-playback-reviewers,jolin,smaug,kershaw
       2026-07-03  53e0aeeec065  Bug 2049329 - Part 3: Make sure HLS is treated as a media source. r=dom-core-reviewers,necko-reviewers,media-playback-reviewers,jolin,smaug,kershaw
 
-[32] Bob Owen  —  3 patch(es)
-    ----------------------------------------------------------------------
-      2026-12-01  302ba525dbeb  Bug 2095097 - Allow the GMP to load from a network drive on Windows. r=aosmond,handyman,ipc-reviewers,media-playback-reviewers,sandbox-reviewers
-      2026-11-16  550121921116  Bug 2088719 - Stop initializing graphics devices for media in content and parent processes. r=aosmond,media-playback-reviewers
-      2026-06-09  dacc55c54220  Bug 1972278 - Serialize between MFShutdown and MFTEnumEx to prevent deadlocks. r=aosmond,media-playback-reviewers
-
-[33] Dale Harvey  —  3 patch(es)
+[32] Dale Harvey  —  3 patch(es)
     ----------------------------------------------------------------------
       2026-10-17  768c2fd060b3  Bug 2081711 - Use moz-src for dom/media/webspeech/recognition r=settings-reviewers,media-webspeech-reviewers,akulyk,pehrsons
       2026-10-17  bf2e60bd041b  Bug 2081713 - Use moz-src for dom/media/webvtt r=media-playback-reviewers,alwu
       2026-10-13  50e0c3659c03  Bug 2080631 - Use moz-src for dom/media/eme/mediadrm r=media-playback-reviewers,padenot
 
-[34] Edgar Chen  —  3 patch(es)
+[33] Edgar Chen  —  3 patch(es)
     ----------------------------------------------------------------------
       2026-10-14  3c17cb7aeb97  Bug 2078631 - Add tests for compartment mismatch; r=media-playback-reviewers,aosmond
       2026-10-05  25decc525a7b  Bug 2073647; r=media-playback-reviewers,aosmond
       2026-06-10  0ec94e834992  Bug 2043435 - Make touch input generate user activation if it is not canceled; r=smaug,media-playback-reviewers,alwu
 
-[35] Francesco Lodolo  —  3 patch(es)
+[34] Francesco Lodolo  —  3 patch(es)
     ----------------------------------------------------------------------
       2026-11-23  6c432a81a74f  Bug 2095034 - Use the Localization::FormatValueSync overload without arguments instead of passing {}. r=eemeli,media-playback-reviewers,win-reviewers,application-update-reviewers,gstoll,padenot,spohl
       2026-10-19  4c2760a18ce1  Bug 2082294 - Migrate media notification bar strings from browser.properties to Fluent. r=media-playback-reviewers,fluent-reviewers,bolsson,padenot
       2026-10-13  45b93537507d  Bug 2080565 - Remove unused .properties strings, r=firefox-desktop-core-reviewers ,media-playback-reviewers,padenot,mossop
 
-[36] Gabriele Svelto  —  3 patch(es)
+[35] Gabriele Svelto  —  3 patch(es)
     ----------------------------------------------------------------------
       2026-09-17  77575f2c9645  Bug 1949178 - Remove some needless includes of CrashReporterHost.h r=afranchuk,ipc-reviewers,media-playback-reviewers,padenot,nika,crashreporting-reviewers
       2026-09-16  4645d8f8ea77  Bug 1949178 - Remove some needless includes of CrashReporterHost.h r=afranchuk,ipc-reviewers,media-playback-reviewers,padenot,nika,crashreporting-reviewers
       2026-08-27  881de96cacc2  Bug 2066464 - Remove the thread id hack when initializing the crash reporter on macOS r=jld,necko-reviewers,ipc-reviewers,media-playback-reviewers,padenot
 
-[37] Jamie Nicol  —  3 patch(es)
+[36] Jamie Nicol  —  3 patch(es)
     ----------------------------------------------------------------------
       2026-10-30  f3c4a9e505db  Bug 2087464 - Stop skipping remaining reftests for Android isolated process. r=media-playback-reviewers,aosmond
       2026-10-27  f014387a434d  Bug 1998594 - Connect PProcInfo to Android GMP processes r=media-playback-reviewers,aosmond
       2026-10-12  1d3843d9948d  Bug 2009308 - Stop hardcoding cubeb's preferred sample rate and min latency for isolated content processes. r=geckoview-reviewers,cubeb-reviewers,padenot,ohall
 
-[38] Louis-Philippe  —  3 patch(es)
+[37] Louis-Philippe  —  3 patch(es)
     ----------------------------------------------------------------------
       2026-08-21  3bc03ddb0c39  Bug 2062972 - [Wayland][HDR] SDR videos show flashy/oversaturated colors after restoring a HDR youtube session. r=stransky
       2026-08-12  569d6495ebfd  Bug 2057751 - Hardware decoded videos HDR metadata aren’t passed to compositor causing lack of luminance/washed colors. r=stransky,gtk-reviewers
       2026-08-12  fe77f218df48  Bug 2057751 - Hardware decoded videos HDR metadata aren’t passed to compositor causing lack of luminance/washed colors. r=stransky,gtk-reviewers
 
-[39] Osmond Arnesto  —  3 patch(es)
+[38] Osmond Arnesto  —  3 patch(es)
     ----------------------------------------------------------------------
       2026-11-11  1bfdbefcee4b  Bug 2005078 - Replace button.footer with moz-button in toolkit/content/widgets/ r=reusable-components-reviewers,omc-reviewers,akulyk,emcminn,media-playback-reviewers,urlbar-reviewers,nimbus-reviewers,jteow,padenot,sachung,webdriver-reviewers,whimboo
       2026-11-10  27ff3068f606  Bug 2005078 - Replace button.footer with moz-button in toolkit/content/widgets/ r=reusable-components-reviewers,omc-reviewers,akulyk,emcminn,media-playback-reviewers,urlbar-reviewers,nimbus-reviewers,jteow,padenot,sachung
       2026-11-05  f112fd560d25  Bug 2005078 - Replace button.footer with moz-button in toolkit/content/widgets/ r=reusable-components-reviewers,omc-reviewers,akulyk,emcminn,media-playback-reviewers,urlbar-reviewers,nimbus-reviewers,jteow,padenot,sachung
 
-[40] Resonance  —  3 patch(es)
+[39] Resonance  —  3 patch(es)
     ----------------------------------------------------------------------
       2026-11-09  977a8c0db2d2  Bug 2083466 - Only use an AudioCallbackDriver when the graph has an audio device to drive. r=webrtc-reviewers,karlt,bwc
       2026-11-09  454876765e35  Bug 2083466 - Request a SystemClockDriver graph for HTMLMediaElement.captureStream(). r=karlt,media-playback-reviewers
       2026-10-29  1e9ecaf1361e  Bug 2042877 - Start the graph of an autoplay-blocked AudioContext with a SystemClockDriver. r=media-playback-reviewers,karlt
 
-[41] Ryan Hunt  —  3 patch(es)
+[40] Ryan Hunt  —  3 patch(es)
     ----------------------------------------------------------------------
       2026-10-13  d85db1b52e5f  Bug 2079820 - Skip disabling denormals when not on an audio worklet. r=padenot
       2026-10-13  77c61f636874  Bug 2079820 - Use js/utils/Denormals.h impl in webaudio. r=padenot,media-playback-reviewers
       2026-10-05  b8886bc210da  Bug 2063100 - Set wasmDisablesDenormals for audio worklets and scope to DSP. r=padenot,media-playback-reviewers,aosmond
 
-[42] Tom Schuster  —  3 patch(es)
+[41] Tom Schuster  —  3 patch(es)
     ----------------------------------------------------------------------
       2026-06-17  6767ecd66f51  Bug 2047708 - Use setHTML instead of innerHTML in WebVTT. r=alwu
       2026-06-17  9caa2653eb43  Bug 2047320 - Set ReferrerInfo for MediaSession image requests. r=alwu
       2026-06-12  8d38890bd08a  Bug 2044625 - Use document for MediaSession artwork requests. r=media-playback-reviewers,alwu
 
-[43] Alex Franchuk  —  2 patch(es)
+[42] Alex Franchuk  —  2 patch(es)
     ----------------------------------------------------------------------
       2026-06-23  92be69532e14  Bug 2037623 p3 - Use macros for trivial ParamTraits implementations r=ipc-reviewers,necko-reviewers,media-playback-reviewers,profiler-reviewers,dom-storage-reviewers,permissions-reviewers,layout-reviewers,dom-worker-reviewers,chutten,farre,timhuang,jari,valentin,aosmond,asuth,nika,dcarver
       2026-06-17  e57ee5b2b265  Bug 2042458 - Move TiedFields to mfbt and add to IPC serializers r=ipc-reviewers,sergesanspaille,media-playback-reviewers,ahale,chunmin,nika
 
-[44] Andrew McCreight  —  2 patch(es)
+[43] Andrew McCreight  —  2 patch(es)
     ----------------------------------------------------------------------
       2026-08-21  26a008e61a3b  Bug 2063717, part 1 - Replace uses of services::GetIOService(), ::GetChromeRegistry() and ::GetPermissionManager(). r=xpcom-reviewers,media-playback-reviewers,emilio,padenot
       2026-08-18  87135e278c89  Bug 2063717, part 1 - Replace uses of services::GetIOService(), ::GetChromeRegistry() and ::GetPermissionManager(). r=xpcom-reviewers,media-playback-reviewers,emilio,padenot
+
+[44] Bob Owen  —  2 patch(es)
+    ----------------------------------------------------------------------
+      2026-12-01  302ba525dbeb  Bug 2095097 - Allow the GMP to load from a network drive on Windows. r=aosmond,handyman,ipc-reviewers,media-playback-reviewers,sandbox-reviewers
+      2026-11-16  550121921116  Bug 2088719 - Stop initializing graphics devices for media in content and parent processes. r=aosmond,media-playback-reviewers
 
 [45] Can Kömüşdoğan  —  2 patch(es)
     ----------------------------------------------------------------------
@@ -1293,154 +1310,155 @@ Known aliases (applied in HTML report, NOT below):
       2026-11-10  3d467268ed5a  Bug 2071042 - disable test_gfx_sanity_gpu.html for causing frequent failures. r=intermittent-reviewers,aryx DONTBUILD
       2026-09-08  ef00335a4a30  Bug 2060247 - fix build bustages.
 
-[62] virsworld  —  2 patch(es)
+[62] marcusds  —  2 patch(es)
+    ----------------------------------------------------------------------
+      2026-12-04  abc43674743c  Bug 2065822 - Treat HEVC CRA as a random access point in MatroskaDemuxer on macOS. r=media-playback-reviewers,alwu
+      2026-12-04  584df3ac3f99  Bug 2065822 - Treat HEVC CRA as a random access point and skip undecodable RASL pictures in AppleVTDecoder. r=media-playback-reviewers,alwu
+
+[63] virsworld  —  2 patch(es)
     ----------------------------------------------------------------------
       2026-11-12  e92c662118e6  Bug 2069010 - Use bounded spans for preference callback lists. r=gstoll,firefox-style-system-reviewers,necko-reviewers,tschuster,media-playback-reviewers,layout-reviewers,padenot,dshin,valentin
       2026-11-08  b42f9826fdd6  Bug 2069010 - Use bounded spans for preference callback lists. r=gstoll,firefox-style-system-reviewers,necko-reviewers,media-playback-reviewers,layout-reviewers,padenot,dshin
 
-[63] Adriaan  —  1 patch(es)
+[64] Adriaan  —  1 patch(es)
     ----------------------------------------------------------------------
       2026-11-18  0b12b2b29175  Bug 2081651 - Update the ffmpeg58 version.h headers to FFmpeg 4.4.1. r=media-playback-reviewers,azebrowski
 
-[64] Andrew Tu  —  1 patch(es)
+[65] Andrew Tu  —  1 patch(es)
     ----------------------------------------------------------------------
       2026-11-17  be29768a0fd7  Bug 2089979 - Give DecoderDoctorDiagnostics::mEvent a default initializer. r=media-playback-reviewers,alwu
 
-[65] Andrey Zinovyev  —  1 patch(es)
+[66] Andrey Zinovyev  —  1 patch(es)
     ----------------------------------------------------------------------
       2026-08-27  da1dd39761b5  Bug 2066141 - Add an Android probe for background media playback usage r=media-playback-reviewers,alwu
 
-[66] Arnaud Bienner  —  1 patch(es)
+[67] Arnaud Bienner  —  1 patch(es)
     ----------------------------------------------------------------------
       2026-11-24  f205a649dc5d  Bug 2095944 - Use new Atomic::load method in dom/media. r=media-playback-reviewers,padenot
 
-[67] Ashley Hale  —  1 patch(es)
+[68] Ashley Hale  —  1 patch(es)
     ----------------------------------------------------------------------
       2026-09-01  5f06427ddffb  Bug 2008887 - Handle HDR BT2100PQ full range NV12 video in ShaderBlt which has no corresponding DXGI color space enum r=gfx-reviewers,nical,media-playback-reviewers,padenot
 
-[68] Byron Campen  —  1 patch(es)
+[69] Ben Hearsum  —  1 patch(es)
+    ----------------------------------------------------------------------
+      2026-12-04  950e75a8b406  Bug 2099216 - add SCHEDULES.exclusive rule for gtest r=firefox-build-system-reviewers,ahal,sylvestre,media-playback-reviewers,devtools-reviewers,win-reviewers,sandbox-reviewers,leo,bobowen,gstoll,alwu
+
+[70] Byron Campen  —  1 patch(es)
     ----------------------------------------------------------------------
       2026-07-09  3a5deddf41a3  Bug 2019346: Remove RTCPeerConnectionStatic. r=jib,webidl,frontend-codestyle-reviewers,smaug
 
-[69] Calvin Lei-Cramer  —  1 patch(es)
+[71] Calvin Lei-Cramer  —  1 patch(es)
     ----------------------------------------------------------------------
       2026-09-15  87ce44a6bbe6  Bug 1975584 - fix typo. r=media-playback-reviewers,smaug,padenot
 
-[70] Damien Carver  —  1 patch(es)
+[72] Damien Carver  —  1 patch(es)
     ----------------------------------------------------------------------
       2026-09-15  6d61bd55731a  Bug 2036091 - Migrate markers in dom/ to the new marker API r=canova,media-playback-reviewers,padenot
 
-[71] Dan Masquelier  —  1 patch(es)
+[73] Dan Masquelier  —  1 patch(es)
     ----------------------------------------------------------------------
       2026-07-31  ef74c0e5d876  Bug 1735300 - Do not present MP4 edit-list preroll before media start. r=alwu
 
-[72] Daniel Baker  —  1 patch(es)
+[74] Daniel Baker  —  1 patch(es)
     ----------------------------------------------------------------------
       2026-09-08  f98f486214f5  Bug 1340372 - Propagate rotation through VideoFrameConverter. r=pehrsons
 
-[73] Daniel Holbert  —  1 patch(es)
+[75] Daniel Holbert  —  1 patch(es)
     ----------------------------------------------------------------------
       2026-08-24  f7370d6aae9c  Bug 2066169: Update fuzzy ranges for some already-very-fuzzy color-quads tests whose rendering changed on macOS recently. r=media-playback-reviewers,padenot
 
-[74] David Torcivia  —  1 patch(es)
+[76] David Torcivia  —  1 patch(es)
     ----------------------------------------------------------------------
       2026-08-31  acf940dcc072  Bug 2057758 - Signal the input color space to the codec in FFmpegVideoEncoder. r=media-playback-reviewers,chunmin
 
-[75] David Turner  —  1 patch(es)
+[77] David Turner  —  1 patch(es)
     ----------------------------------------------------------------------
       2026-09-24  0703d99400af  Bug 2071471 - Remove mAcceleratedFormats from V4L2 code r=stransky,media-playback-reviewers
 
-[76] Dominik Bay  —  1 patch(es)
+[78] Dominik Bay  —  1 patch(es)
     ----------------------------------------------------------------------
       2026-09-10  4fd5a695e81e  Bug 2067245 - Validate destination strides in ConvertToI420. r=media-playback-reviewers,chunmin
 
-[77] Eitan Isaacson  —  1 patch(es)
+[79] Eitan Isaacson  —  1 patch(es)
     ----------------------------------------------------------------------
       2026-08-05  58f4b6a9c129  Bug 2058219 - Port OSX speech synth to AVSpeechSynthesizer. r=media-playback-reviewers,padenot
 
-[78] Exploding Joysticks  —  1 patch(es)
+[80] Exploding Joysticks  —  1 patch(es)
     ----------------------------------------------------------------------
       2026-08-24  9942249b9330  Bug 1728637 - Remove unused GetDebugInfo code in ChannelMediaDecoder r=media-playback-reviewers,padenot
 
-[79] Exploding-Joysticks  —  1 patch(es)
+[81] Exploding-Joysticks  —  1 patch(es)
     ----------------------------------------------------------------------
       2026-08-30  0b88bd09cfb9  Bug 1610671 - Remove the media.eme.encrypted-media-encryption-scheme.enabled pref r=webidl,smaug
 
-[80] Gregory Pappas  —  1 patch(es)
+[82] Gregory Pappas  —  1 patch(es)
     ----------------------------------------------------------------------
       2026-09-14  c006f31e97e3  Bug 2052994 - Persist stream name in PlaybackParams r=media-playback-reviewers,padenot
 
-[81] Henrik Skupin  —  1 patch(es)
+[83] Henrik Skupin  —  1 patch(es)
     ----------------------------------------------------------------------
       2026-07-21  4365acaaa15b  Bug 2056176 - Cache GMP event target in GMPParent to fix deadlock during startup. r=media-playback-reviewers,alwu
 
-[82] Jack Boykin  —  1 patch(es)
+[84] Jack Boykin  —  1 patch(es)
     ----------------------------------------------------------------------
       2026-10-20  96a340e0056d  Bug 2083549 - Don't reuse an audio stream that a pause stopped before the seek. r=media-playback-reviewers,alwu
 
-[83] Julian Descottes  —  1 patch(es)
+[85] Julian Descottes  —  1 patch(es)
     ----------------------------------------------------------------------
       2026-07-10  0ad6988caed8  Bug 2051594 - Remove LOAD_DOCUMENT_URI from load flags when re-adding channel as foreground r=necko-reviewers,kershaw
 
-[84] Kartikaya Gupta  —  1 patch(es)
+[86] Kartikaya Gupta  —  1 patch(es)
     ----------------------------------------------------------------------
       2026-11-16  cb06cf4cee8f  Bug 2089739 - Use faster exponentiation function. r=padenot,media-playback-reviewers
 
-[85] Keith Cirkel  —  1 patch(es)
+[87] Keith Cirkel  —  1 patch(es)
     ----------------------------------------------------------------------
       2026-08-15  0d07e742b4e1  Bug 2045043 - Part 66 - Fixup final classes using _FINAL cycle collecting isupports macro in dom/media r=dom-core-reviewers,media-playback-reviewers,smaug,chunmin
 
-[86] Lars Eggert  —  1 patch(es)
+[88] Lars Eggert  —  1 patch(es)
     ----------------------------------------------------------------------
       2026-08-14  6cb06427f41e  Bug 2063535: Fix spelling: porcess -> process r=valentin,necko-reviewers
 
-[87] Logan Rosen  —  1 patch(es)
+[89] Logan Rosen  —  1 patch(es)
     ----------------------------------------------------------------------
       2026-06-25  f87f8a4a2279  Bug 2049064 - Delay media play() while GeckoView autoplay permission request is pending r=media-playback-reviewers,padenot
 
-[88] Makoto Kato  —  1 patch(es)
-    ----------------------------------------------------------------------
-      2026-06-09  9b01d35c9ad0  Bug 2045597 - Disble HLS player with isolated process. r=jolin,geckoview-reviewers,ohall
-
-[89] Marco Castelluccio  —  1 patch(es)
+[90] Marco Castelluccio  —  1 patch(es)
     ----------------------------------------------------------------------
       2026-10-05  7ebc589b066b  Bug 2074042 - Add a few SCHEDULES.exclusive rules for improved deterministic platform selection. r=firefox-build-system-reviewers,necko-reviewers,media-playback-reviewers,sandbox-reviewers,gtk-reviewers,sergesanspaille,emilio,aosmond,jesup,bobowen DONTBUILD
 
-[90] Markus Stange  —  1 patch(es)
+[91] Markus Stange  —  1 patch(es)
     ----------------------------------------------------------------------
       2026-10-21  fce00ff624d5  Bug 2084271 - Re-enumerate macOS speech synthesis voices when the system voice list changes. r=eeejay,media-playback-reviewers,padenot
 
-[91] Martin Stransky  —  1 patch(es)
+[92] Martin Stransky  —  1 patch(es)
     ----------------------------------------------------------------------
       2026-08-21  9ae09e13d4e5  Bug 2064224 [Linux] Skip Vulkan HW decode in case of avcodec_get_hw_frames_parameters() failure r=tboiko,media-playback-reviewers,padenot
 
-[92] Mathew Hodson  —  1 patch(es)
+[93] Mathew Hodson  —  1 patch(es)
     ----------------------------------------------------------------------
       2026-10-19  2b63c2a6b861  Bug 2080387 - Fix #define guards that confuse clang-format r=sergesanspaille,necko-reviewers,media-playback-reviewers,sunil,padenot
 
-[93] Mike Hommey  —  1 patch(es)
+[94] Mike Hommey  —  1 patch(es)
     ----------------------------------------------------------------------
       2026-07-28  629a8bcb0977  Bug 2048097 - Add missing include for uint*_t. r=media-playback-reviewers,chunmin
 
-[94] Philipp Hancke  —  1 patch(es)
+[95] Philipp Hancke  —  1 patch(es)
     ----------------------------------------------------------------------
       2026-08-19  9a4657446d4d  Bug 2062561: rename variables to avoid shadowing in PeerConnection.sys.mjs r=pehrsons
 
-[95] Pier Angelo Vendrame  —  1 patch(es)
+[96] Pier Angelo Vendrame  —  1 patch(es)
     ----------------------------------------------------------------------
       2026-08-18  76ee4dd68e5d  Bug 2063031 - Spoof video PiP size under RFP. r=media-playback-reviewers,kpatenio,alwu,tjr
 
-[96] RuslanSemchenko  —  1 patch(es)
+[97] RuslanSemchenko  —  1 patch(es)
     ----------------------------------------------------------------------
       2026-11-12  b08a9cbe6b29  Bug 1874084 - Guard null mStartTime in SpeechDispatcher OnSpeechEvent r=media-webspeech-reviewers,pehrsons
 
-[97] Ryan Curran  —  1 patch(es)
+[98] Ryan Curran  —  1 patch(es)
     ----------------------------------------------------------------------
       2026-10-29  be5d5e5f6a58  Bug 2084943 - Run mochitest-browser-chrome on the macOS tart VMs. r=aryx,media-webspeech-reviewers,azebrowski,credential-management-reviewers,urlbar-reviewers,daisuke,mtigley
-
-[98] Ryan McCartney  —  1 patch(es)
-    ----------------------------------------------------------------------
-      2026-06-09  b876ad8e1b6e  Bug 2039853 - Stop checking for a non-zero numSPS when comparing extra data. r=chunmin
 
 [99] Sandor Molnar  —  1 patch(es)
     ----------------------------------------------------------------------
