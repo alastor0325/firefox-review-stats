@@ -343,6 +343,59 @@ Firefox and Chrome on Linux and Safari on macOS.
 
 ---
 
+## 10. How strong the tests are
+
+Coverage says a line ran. It does not say a test would fail if the line were
+wrong. This section asks that question four ways. The plan for the parts that
+need a Firefox build is `docs/mutation-testing-plan.md`.
+
+**Run, never checked.** A line that only crash tests (`crashtest`,
+`web-platform-tests-crashtest`) run is reached, but no test checks its result:
+a crash test fails only when Firefox crashes. Source: the per-suite files
+`all:<suite>.json.zstd` in the relman coverage bucket, the same upload as
+section 8. `build` and `source-test` coverage also count as not checked: it is
+code run while packaging. 2026-12-07: 2,837 of 112,361 covered playback lines
+(2.5%). Highest by area: mp4 3.1%, platforms/ffmpeg 2.3%.
+
+**One suite only.** A line one suite alone runs loses all coverage if that
+suite stops running or its test is skipped. 20,147 lines (17.9%); by suite,
+web-platform-tests 5,541, mochitest-media 5,192, gtest 4,339, crashtest
+2,782. Pitfall: the bucket has no macOS and the Linux coverage build runs no
+mochitest-media, so "one suite" is per coverage build, not per platform.
+
+**Regressions past CI.** Bugzilla bugs in the media components with
+`regressed_by` set, filed in the last 365 days. A regression that CI found
+(keywords `intermittent-failure`, `perf-alert`, or an "Intermittent"/"Perma"
+summary) was caught; every other one got past the tests. Where it was found:
+fuzzing (`[bugmon:` whiteboard or `fuzzblocker`), crash reports (a crash
+signature), or a person. 2026-12-07: 152 of 201 got past CI (people 106, crash
+reports 29, fuzzing 17). Pitfall: `regressed_by` is set unevenly, and
+security bugs are hidden from anonymous REST, so this undercounts.
+
+**Fix added a test.** For each fixed escape, the GitHub commits that pulsebot
+posted on the bug, and the files they changed (GitHub commit API, cached in
+`.commit_files_cache`). A fix that changed a file under a test directory,
+`testing/web-platform/` or a `test_*` file added or changed a test. 48 of 119
+(40.3%); 7 had no landing comment. The `in-testsuite` flag was the first
+choice, but only 21 of 126 fixed escapes have it set (2026-12-07). Pitfall: a security fix
+often lands its test later in another bug, so "no test" overcounts.
+
+**Fuzz targets.** The libFuzzer targets declared in the tree, read at the
+artifact revision: 7 demuxers in `dom/media/fuzz/FuzzMedia.cpp`, the SDP and
+STUN parsers, dav1d and libaom. Mozilla's DOM fuzzers also reach media; their
+coverage is not public, so the page lists targets and fuzz-found regressions,
+not a fuzz coverage number.
+
+**Emptied, no test failed (local pilot).** Extreme mutation (Niedermayr et
+al., "Will my tests tell me if I break this code?", CSD 2016; Vera-Pérez et
+al., Descartes, EMSE 2018): replace each function body with `return <default>`
+and run the gtests. A function that gtest reaches but whose emptied version no
+gtest catches is "pseudo-tested". Run with `tools/mutation_pilot.py` in a
+local debug build, summarized by `tools/mutation_summary.py` into
+`playback/data_mutation.json`. Reach comes from the `all:gtest` coverage at the
+coverage revision. The share has a 95% error range of 1.96·√(p(1−p)/n). It
+runs locally because each mutant needs a libxul rebuild.
+
 ## Proposed next signals (research, 2026-12-07)
 
 Line coverage alone says which lines ran, not whether a test checked them, and
