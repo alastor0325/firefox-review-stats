@@ -666,7 +666,8 @@ class TestBuildView:
 
     def test_missing_sections_are_named(self):
         v = build_testhealth_view(self._raw())
-        assert set(v["missing"]) == {"reftests", "stale", "intermittents", "interop", "coverage"}
+        assert set(v["missing"]) == {"reftests", "stale", "intermittents", "interop", "coverage",
+                                    "coverage_depth", "regressions", "fuzz"}
 
     def test_stale_source_flagged(self):
         v = build_testhealth_view(self._raw())
