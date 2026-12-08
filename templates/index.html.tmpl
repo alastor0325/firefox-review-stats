@@ -3992,7 +3992,7 @@ function renderTestHealth() {
     const tile = (big, label, why) => `<div class="th-tile"><div class="th-tile-h">${label}</div><div class="th-tile-v">${big}</div><small>${why}</small></div>`;
     const tiles = [];
     if (mu && mu.functions) tiles.push(tile(`${mu.survived_pct}%`, 'Emptied, no test failed',
-      `${fmt(mu.survived)} of ${fmt(mu.functions)} functions that gtest runs in <code>${esc(mu.scope)}</code>. Local run, ${esc(mu.date)}.`));
+      `${fmt(mu.survived)} of ${fmt(mu.functions)} functions that gtest runs in the H.264/H.265/ADTS parsers (<code>${esc(mu.scope.split('/').pop())}</code>). ${fmt(mu.counts.partial)} more were partly caught. Local run, ${esc(mu.date)}.`));
     if (cd) {
       tiles.push(tile(`${cd.total.no_check_pct}%`, 'Run, never checked', `${fmt(cd.total.no_check)} of ${fmt(cd.total.covered)} covered lines run only in crash tests or the build.`));
       tiles.push(tile(`${cd.total.one_suite_pct}%`, 'One suite only', `${fmt(cd.total.one_suite)} covered lines. If that suite stops, they lose coverage.`));

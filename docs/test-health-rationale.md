@@ -416,6 +416,19 @@ must pass first. All functions in the four files are run, not a sample, so no
 error range is shown. It runs locally because each mutant needs a libxul
 rebuild (about 35 s with an incremental debug build).
 
+First result, 2026-12-07, tree 590340cc7617, 12 gtest suites (the two 4K
+realtime encoder tests are left out: they fail on the local machine without
+any mutant). 169 mutants over 113 functions in
+`dom/media/platforms/agnostic/bytestreams` took 151 minutes. 4 mutants did not
+build, none was flaky. Of 88 functions that gtest reaches: 55 caught every
+mutant, 13 caught some, and 20 (22.7%) caught none. 23 more functions gtest
+never runs. The 20 include the colour-space mapping (`GetPrimaryID`,
+`GetTransferID`, `GetMatrixID`, `SPSData::ColorSpace`, `SPSData::ColorDepth`,
+in both H264.cpp and H265.cpp), `H264::ComputeMaxRefFrames`,
+`H264::HasSPS`, the H.265 DPB limits (`GetMaxLumaPs`, `GetDpbMaxPicBuf`) and
+`AnnexB::ConvertSampleToAVCC`. Mochitests may still catch some of them; this
+pilot runs only gtest.
+
 ## Proposed next signals (research, 2026-12-07)
 
 Line coverage alone says which lines ran, not whether a test checked them, and
