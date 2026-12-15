@@ -496,7 +496,7 @@ different machines:
 
 | Job | Cadence | Runner | What it refreshes |
 |---|---|---|---|
-| `refresh.yml` | weekly (Mon 01:00 Pacific) | `ubuntu-latest` | review data, and the Perfherder **metrics** |
+| `refresh.yml` | weekly (Mon 09:00 Pacific) | `ubuntu-latest` | review data, and the Perfherder **metrics** |
 | `media-caps.yml` | quarterly + manual | `macos-14` (pinned) | the measured **codec/container matrix** |
 
 The weekly job needs no browsers for the metrics: Perfherder is plain HTTP. It
@@ -557,7 +557,7 @@ line; it never fails the fetch.
 
 ## CI / weekly refresh
 
-`.github/workflows/refresh.yml` fires on Monday 01:00 `America/Los_Angeles` and on manual `workflow_dispatch`. Each run:
+`.github/workflows/refresh.yml` fires on Monday 09:00 Pacific and on manual `workflow_dispatch`. Cron is UTC only, so it fires at 16:00 and 17:00 UTC and a `gate` job keeps the slot that is 09:00 Pacific; see `reviewstats/refresh_gate.py` for why there is no `timezone:` key. GitHub often starts scheduled runs hours after their slot (7 to 12 hours late in Oct and Nov 2026), so 09:00 is the earliest the page can refresh, not a promise. Each run:
 
 1. Restores the `.phab_html_cache/` and `.commit_files_cache/` from the previous run (keyed by `github.run_id`, with a fallback prefix restore key — so a brand-new run can still inherit caches). (`.summary_cache/` is tracked in git, not restored here.)
 2. Runs the full test suite.

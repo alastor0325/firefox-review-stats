@@ -280,6 +280,24 @@ def test_one_refresh_at_a_time(workflow_text):
     assert "concurrency:\n  group: weekly-refresh\n  cancel-in-progress: false" in workflow_text
 
 
-def test_scheduled_for_monday_1am_pacific(workflow_text):
-    """A timezone, not a UTC offset, so the hour holds across DST."""
-    assert "- cron: '0 1 * * 1'\n      timezone: \"America/Los_Angeles\"" in workflow_text
+def test_schedule_has_no_timezone_key(workflow_text):
+    """GitHub started no scheduled runs with it; see refresh_gate.py."""
+    assert "timezone:" not in workflow_text
+
+
+def test_refresh_job_waits_for_the_gate(workflow_text):
+    """Both seasonal crons fire every Monday; without the gate the
+    refresh would run twice."""
+    assert "python3 -m reviewstats.refresh_gate" in workflow_text
+    assert "SCHEDULE: ${{ github.event.schedule }}" in workflow_text
+    assert "needs: gate\n    if: needs.gate.outputs.run == 'true'" in workflow_text
+
+
+
+def test_crons_are_exactly_the_gate_slots(workflow_text):
+    """A cron the gate does not know never refreshes; a gate slot with
+    no cron never fires."""
+    import re
+    from reviewstats.refresh_gate import SLOT_OFFSET
+    crons = set(re.findall(r"- cron: '([^']+)'", workflow_text))
+    assert crons == set(SLOT_OFFSET)
