@@ -1,8 +1,8 @@
 ==============================================================================
 LAYOUT-REVIEWERS AUTHOR-PATCH LISTING (raw author %an, no aliasing)
-Source: github.com/mozilla-firefox/firefox   Paths: layout   Since: 2026-06-10T18:42:51Z
+Source: github.com/mozilla-firefox/firefox   Paths: layout   Since: 2026-06-18T03:34:54Z
 Excluded paths: (none)
-Authors: 123    Patches: 1424    (Lando-format / Lando-author / merge / Revert commits already excluded)
+Authors: 130    Patches: 1451    (Lando-format / Lando-author / merge / Revert commits already excluded)
 ==============================================================================
 
 Known aliases (applied in HTML report, NOT below):
@@ -11,8 +11,19 @@ Known aliases (applied in HTML report, NOT below):
 
 ==============================================================================
 
-[ 1] Emilio Cobos Álvarez  —  365 patch(es)
+[ 1] Emilio Cobos Álvarez  —  369 patch(es)
     ----------------------------------------------------------------------
+      2026-12-14  f61bca2e1c1d  Bug 2072527 - Fix cross-document <use> handling. r=firefox-svg-reviewers,jwatt
+      2026-12-12  6132578e8857  Bug 2103842 - Fix break propagation on abspos tables. r=TYLin,layout-reviewers
+      2026-12-12  6d8613aef6f4  Bug 2094163 - Always set mIsTopOfPage once the grid row has grown once. r=TYLin,layout-reviewers
+      2026-12-11  a6a94a79a18f  Bug 2100192 - Set the right parent when pulling inlines. r=layout-reviewers,dshin
+      2026-12-11  0351c5d7eacf  Bug 2100192 - Fix RemoveFrameFromLine. r=layout-reviewers,dshin
+      2026-12-11  163445b18dc8  Bug 2090135 - Reflow on content-visibility changes. r=layout-reviewers,firefox-style-system-reviewers,dshin
+      2026-12-10  b05a72997a95  Bug 2090135 - Reflow on content-visibility changes. r=layout-reviewers,firefox-style-system-reviewers,dshin
+      2026-12-09  1092f19f4f37  Bug 2098841 - Track re-entrant changes at a consistent time. r=firefox-style-system-reviewers,dshin
+      2026-12-08  ebb948f825b9  Bug 2100226 - Fix some floating first-letter checks. r=layout-reviewers,dshin
+      2026-12-07  ecdce10ec3a0  Bug 2102306 - Make abspos fragmentation not honor break-before and friends. r=TYLin,layout-reviewers
+      2026-12-07  ad900aa58231  Bug 2092006 - Suppress br / wbr when suppressing line-break for ruby. r=layout-reviewers,firefox-style-system-reviewers,dshin
       2026-12-05  60940450f326  Bug 2101641 - Remove in-tree cairo / pixman. r=lsalzman,win-reviewers,gfx-webrender-reviewers,gfx-webgl-reviewers,gfx-cairo-reviewers,gfx-canvas2d-reviewers,gfx-skia-reviewers,gfx-text-reviewers,gfx-reviewers,gstoll
       2026-12-05  c3d71cc4b8f0  Bug 2101065 - Forbid foreignObject in the parent process. r=tschuster,layout-reviewers,dshin
       2026-12-05  6c9f27c51696  Bug 2101641 - Remove the cairo Moz2D backend. r=lsalzman,gfx-reviewers,gfx-canvas2d-reviewers,gfx-text-reviewers
@@ -371,16 +382,33 @@ Known aliases (applied in HTML report, NOT below):
       2026-06-23  5aa0c2d0a78c  Bug 2048930 - Move some of xpcom's UTF-16 utils to mfbt/Utf16.h. r=jfkthame,necko-reviewers,layout-reviewers
       2026-06-22  5a163743f202  Bug 2048877 - Don't do two hashmap lookups for inline stylesheets. r=firefox-style-system-reviewers,tlouw
       2026-06-18  022f985eebc5  Bug 2048596 - Use UnorderedRemoveElement for StyleSheet::mAdopters. r=firefox-style-system-reviewers,dshin
-      2026-06-16  b1d39ae0c2ec  Bug 2045606 - Don't skip layout for fragmented blocks. r=layout-reviewers,dshin
-      2026-06-15  a6484ea74f38  Bug 2045609 - Fix text-run allocation OOM handling. r=layout-reviewers,dshin
-      2026-06-15  4b57873bc521  Bug 2045606 - Don't skip layout for fragmented blocks. r=layout-reviewers,dshin
-      2026-06-13  3cf5d675afb2  Bug 2045660 - Prevent placeholder from creating overflow in <input>. r=TYLin
-      2026-06-12  060bc28042ce  Bug 2046419 - Don't use LOAD_NORMAL for XHRs with progress event listeners. r=smaug,search-reviewers,scunnane
-      2026-06-11  a46a009084aa  Bug 2046642 - Fix interaction of gap and visibility: collapse in flex containers. r=dholbert,layout-reviewers,dshin
-      2026-06-10  b2a704aaa63b  Bug 2045413 - Deal correctly with <area> element removals. r=layout-reviewers,dshin
 
-[ 2] Ting-Yu Lin  —  98 patch(es)
+[ 2] Ting-Yu Lin  —  118 patch(es)
     ----------------------------------------------------------------------
+      2026-12-10  3bc62c9dcfa9  Bug 2051760 - Remove layout.abspos.fragment-aware-inline-cb.enabled preference. r=layout-reviewers,emilio
+      2026-12-10  26b87b4355dd  Bug 2104089 - Promote assertions to MOZ_ASSERT in AssertTreeOnlyEmptyNextInFlows(). r=layout-reviewers,dshin
+      2026-12-09  9c78f64ab3f0  Bug 2103033 - Avoid overflow-prone arithmetic in nsColumnSetFrame::ForEachColumnRule(). r=layout-reviewers,emilio
+      2026-12-08  0d3a867fb558  Bug 2078993 - Add a crashtest. r=layout-reviewers,emilio
+      2026-12-08  9d61d11cc910  Bug 2102616 Part 14 - Remove the nsStyleDisplay parameter from nsIFrame::IsThemed(). r=layout-reviewers,dholbert
+      2026-12-08  86437ca6be4d  Bug 2102616 Part 13 - Remove the style struct parameters from nsIFrame::GetClipPropClipRect(). r=layout-reviewers,dholbert
+      2026-12-08  f8fcfdb1d06f  Bug 2102616 Part 12 - Remove the nsStyleDisplay parameter from nsIFrame::ShouldApplyOverflowClipping(). r=layout-reviewers,dholbert
+      2026-12-08  ac5d843495ad  Bug 2102616 Part 11 - Remove the nsStyleDisplay parameter from nsIFrame::BackfaceIsHidden(). r=layout-reviewers,dholbert
+      2026-12-08  bfddc5e52bdb  Bug 2102616 Part 10 - Remove the nsStyleDisplay parameter from nsIFrame::ChildrenHavePerspective(). r=layout-reviewers,dholbert
+      2026-12-08  1cd0756bf7db  Bug 2102616 Part 9 - Remove the style struct parameters from nsIFrame::HasOpacity() and HasVisualOpacity(). r=layout-reviewers,dholbert
+      2026-12-08  05c3f7646e38  Bug 2102616 Part 8 - Remove the style struct parameters from nsIFrame::IsStackingContext(). r=layout-reviewers,dholbert
+      2026-12-08  1a8d6e911465  Bug 2102616 Part 7 - Remove the nsStyleDisplay parameter from nsIFrame::GetContainingBlock(). r=layout-reviewers,dholbert
+      2026-12-08  51a0a6b964db  Bug 2102616 Part 6 - Remove nsIFrame::Style*WithOptionalParam(). r=layout-reviewers,dholbert
+      2026-12-08  92aedfa3f979  Bug 2102616 Part 5 - Remove the nsStyleDisplay parameter from nsIFrame::IsAbsolutelyPositioned() and ShouldBreakBetween(). r=layout-reviewers,dholbert
+      2026-12-08  d9ed049cfe1d  Bug 2102616 Part 4 - Remove the style struct parameters from nsIFrame::Extend3DContext(). r=layout-reviewers,dholbert
+      2026-12-08  5a249a2197e9  Bug 2102616 Part 3 - Remove the nsStyleDisplay parameter from SizeComputationInput::InitOffsets(). r=layout-reviewers,dholbert
+      2026-12-08  336578598495  Bug 2102616 Part 2 - Remove the nsStyleDisplay parameter from nsIFrame::FinishAndStoreOverflow(). r=layout-reviewers,dholbert
+      2026-12-08  f549783204da  Bug 2102616 Part 1 - Remove unused nsIFrame::IsPreserve3DLeaf(). r=layout-reviewers,dholbert
+      2026-12-07  548a5ea4a7e0  Bug 1437761 Part 6 - Make position:sticky stick inside position:fixed subtrees. r=layout-reviewers,firefox-style-system-reviewers,dshin
+      2026-12-07  8984b7228ef3  Bug 1437761 Part 5 - Pass the size to ViewportFrame::GetContainingBlockAdjustedForScrollbars(). r=layout-reviewers,firefox-style-system-reviewers,dshin
+      2026-12-07  34477b8705fa  Bug 1437761 Part 4 - Add CanBeStickyPositioned() helper. r=layout-reviewers,dshin
+      2026-12-07  4dc39d09647d  Bug 1437761 Part 3 - Store StickyScrollContainer's owner as an nsIFrame. r=layout-reviewers,dshin
+      2026-12-07  312169f356f2  Bug 1437761 Part 2 - Add StickyScrollContainer::GetStickyScrollport(). r=layout-reviewers,dshin
+      2026-12-07  85ceb75bf68f  Bug 1437761 Part 1 - Make StickyScrollContainer::ComputeStickyOffsets() a member function. r=layout-reviewers,firefox-style-system-reviewers,dshin
       2026-12-01  436bd5112941  Bug 2055371 Part 1 - Consider the anchor's scroll offset with transforms. r=layout-reviewers,jwatt
       2026-11-20  90b48da27d02  Bug 2090665 - Keep pushed floats at the start of the floats list when draining overflow lines. r=layout-reviewers,jfkthame
       2026-11-19  983552d11e43  Bug 2090665 - Keep pushed floats at the start of the floats list when draining overflow lines. r=layout-reviewers,jfkthame
@@ -475,12 +503,8 @@ Known aliases (applied in HTML report, NOT below):
       2026-06-27  8b3e441d5af7  Bug 1968697 - Enable test_accessiblecaret_selection_mode.py on Linux. r=layout-reviewers,hiro
       2026-06-26  d5708a75031c  Bug 2045610 - Convert focusableFrame to AutoWeakFrame. r=layout-reviewers,dshin,emilio
       2026-06-24  8f2dc90e71c7  Bug 2050204 - Return early for more frame types in WalkInlineDescendantsToReflowAbsoluteFrames(). r=layout-reviewers,emilio
-      2026-06-16  dadb54546f10  Bug 2047811 - Add nsIFrame::IsInlineFrameOrSubclass(), and adapt callers. r=layout-reviewers,emilio
-      2026-06-15  0489b610693d  Bug 2047392 - Modernize InlineReflowInput. r=jfkthame
-      2026-06-13  12095ec8066b  Bug 2046373 Part 2 - Skip calling ReflowAbsoluteDescendantsInInlineFrame() if there are no abspos descendants. r=dholbert,layout-reviewers
-      2026-06-13  0838d8446ee4  Bug 2046373 Part 1 - Let WalkInlineDescendantsToReflowAbsoluteFrames() return Some() if abspos element is reflowed. r=layout-reviewers,dshin
 
-[ 3] Jonathan Kew  —  95 patch(es)
+[ 3] Jonathan Kew  —  87 patch(es)
     ----------------------------------------------------------------------
       2026-12-02  124c6dd1888d  Bug 2093718 - Pass the foreground color explicitly when painting color glyphs. r=gfx-reviewers,gfx-text-reviewers,lsalzman
       2026-12-02  ca4a0934a584  Bug 2093718 - Pass the foreground color explicitly when painting color glyphs. r=gfx-reviewers,gfx-text-reviewers,lsalzman
@@ -569,17 +593,18 @@ Known aliases (applied in HTML report, NOT below):
       2026-06-19  3be3d86f3878  Bug 2045612 - Take ownership of the state in RestoreFormControlState. r=layout-reviewers,emilio
       2026-06-18  a39bd5a22667  Bug 2042294 - Quantize font-size at computed-value time, so that "random" floating-point sizes don't overwhelm our caches. r=perftest-reviewers,firefox-style-system-reviewers,layout-reviewers,dshin,sparky
       2026-06-18  c3d588c77add  Bug 2042294 - Quantize font-size at computed-value time, so that "random" floating-point sizes don't overwhelm our caches. r=perftest-reviewers,firefox-style-system-reviewers,layout-reviewers,dshin,sparky
-      2026-06-17  b32d1393cbea  Bug 2045518 - Ensure gfxFontEntry's mFamilyName field is guarded by mLock. r=layout-reviewers,firefox-style-system-reviewers,dholbert,dshin
-      2026-06-17  b0ca42e02581  Bug 2045545 - Rewrite OverflowChangedTracker to perform better with large numbers of frames. r=layout-reviewers,dshin,perftest-reviewers,sparky
-      2026-06-17  e9a8e2e49f15  Bug 2042294 - Quantize font-size at computed-value time, so that "random" floating-point sizes don't overwhelm our caches. r=perftest-reviewers,firefox-style-system-reviewers,layout-reviewers,dshin,sparky
-      2026-06-17  6dd6527fa75a  Bug 2045545 - Rewrite OverflowChangedTracker to perform better with large numbers of frames. r=layout-reviewers,dshin,perftest-reviewers,sparky
-      2026-06-16  b2f8ccfb2c08  Bug 393766 - Apply letter-spacing between the two component S glyphs when es-zet is uppercased to SS. r=layout-reviewers,dshin
-      2026-06-16  312ad821b183  Bug 2045518 - Ensure gfxFontEntry's mFamilyName field is guarded by mLock. r=layout-reviewers,firefox-style-system-reviewers,dholbert,dshin
-      2026-06-16  46118787421a  Bug 2042294 - Quantize font-size at computed-value time, so that "random" floating-point sizes don't overwhelm our caches. r=perftest-reviewers,firefox-style-system-reviewers,layout-reviewers,dshin,sparky
-      2026-06-16  6ef9651513ea  Bug 2045518 - Ensure gfxFontEntry's mFamilyName field is guarded by mLock. r=layout-reviewers,firefox-style-system-reviewers,dholbert,dshin
 
-[ 4] Nicolas Silva  —  60 patch(es)
+[ 4] Nicolas Silva  —  69 patch(es)
     ----------------------------------------------------------------------
+      2026-12-14  a31fbc8acef6  Bug 2102440 - Share the WebRender path of SVG shapes between their fill and stroke. r=layout-reviewers,dshin
+      2026-12-14  244063603543  Bug 2102440 - Keep the WebRender path of CSS clip paths across display lists. r=layout-reviewers,dshin
+      2026-12-14  122c5a110a9e  Bug 2102440 - Keep the WebRender path of filled SVG shapes across display lists. r=gfx-webrender-reviewers,firefox-svg-reviewers,gw,longsonr
+      2026-12-14  a382033e0e4f  Bug 2103866 - Don't paint SVG text with WebRender if it has a non-solid-color stroke. r=firefox-svg-reviewers,longsonr
+      2026-12-09  be746d9b611c  Bug 2098498 - Adjust the fuziness of a reftest on android. r=smolnar
+      2026-12-09  3070c57a5544  Bug 2098498 - Adjust reftest fuzz for SVG path strokes with WebRender. r=layout-reviewers,dshin
+      2026-12-09  65a7a41dbcc6  Bug 2098498 - Draw solid SVG path strokes with WebRender stroke clips. r=gfx-reviewers,gfx-webrender-reviewers,gw
+      2026-12-09  3428df59bb24  Bug 2098498 - Adjust reftest fuzz for SVG path strokes with WebRender. r=layout-reviewers,dshin
+      2026-12-09  83c05d165a2b  Bug 2098498 - Draw solid SVG path strokes with WebRender stroke clips. r=gfx-reviewers,gfx-webrender-reviewers,gw
       2026-12-04  12a7db3ec95c  Bug 2098454 - More reftest fuzz adjustments. r=smolnar
       2026-12-04  c277bfa62cc5  Bug 2098454 - Enable filling solid SVG paths with WebRender. r=gfx-reviewers,emilio,bradwerth
       2026-12-04  81ffa91e75d5  Bug 2098454 - Enable filling solid SVG paths with WebRender. r=gfx-reviewers,emilio,bradwerth
@@ -641,62 +666,11 @@ Known aliases (applied in HTML report, NOT below):
       2026-06-30  3c6b176eef47  Bug 2049363 - Port source-masked pictures and blits to the quad path. r=gw
       2026-06-26  aa1643afcce1  Bug 2049869 - Use pixelated zoom for reftest-analyzer image and ref. r=gfx-reviewers,lsalzman
 
-[ 5] Jan Varga  —  51 patch(es)
+[ 5] longsonr  —  47 patch(es)
     ----------------------------------------------------------------------
-      2026-10-26  655f4c7aa890  Bug 2081689 - Implement CSSNumericValue.max(); r=emilio,firefox-style-system-reviewers
-      2026-10-26  148d3fe62bae  Bug 2081689 - Implement CSSNumericValue.min(); r=emilio,firefox-style-system-reviewers
-      2026-10-21  a73a79c5c264  Bug 2081689 - Implement CSSNumericValue.div(); r=emilio,firefox-style-system-reviewers
-      2026-10-21  9c54d5657e1b  Bug 2081689 - Implement CSSNumericValue.mul(); r=emilio,firefox-style-system-reviewers
-      2026-10-20  6cb604bf30f7  Bug 2081689 - Implement CSSNumericValue.sub(); r=emilio,firefox-style-system-reviewers
-      2026-10-19  02b2bdeea167  Bug 2081689 - Implement CSSNumericValue.add(); r=emilio,firefox-style-system-reviewers
-      2026-10-16  5d960cda6ce7  Bug 2081689 - Share numeric type computation across CSS Typed OM math operations; r=emilio,firefox-style-system-reviewers
-      2026-10-07  0c560faeeecc  Bug 2079188 - Expose the CSS namespace in workers and worklets behind a preference; r=emilio,webidl,firefox-style-system-reviewers
-      2026-10-07  a6bc7652b488  Bug 2079188 - Expose the CSS namespace in workers and worklets behind a preference; r=emilio,webidl,firefox-style-system-reviewers
-      2026-09-24  68fd3a4c02b8  Bug 2075135 - Complete the CSSTransformValue implementation; r=emilio,firefox-style-system-reviewers
-      2026-09-22  5813645774ce  Bug 2074503 - Implement CSSNumericValue.equals(); r=firefox-style-system-reviewers,dshin
-      2026-09-10  e33f4ef93182  Bug 2057579 - Complete the CSSMatrixComponent and CSSTransformComponent implementations; r=emilio,firefox-style-system-reviewers
-      2026-09-09  88ab304cdd21  Bug 2057579 - Complete the CSSMatrixComponent and CSSTransformComponent implementations; r=emilio,firefox-style-system-reviewers
-      2026-09-08  c0128c647a04  Bug 2057579 - Complete the CSSPerspective implementation; r=firefox-style-system-reviewers,dshin
-      2026-09-06  3d38c37633c9  Bug 2057579 - Complete the CSSSkewY implementation; r=emilio,firefox-style-system-reviewers
-      2026-09-06  c6c0d1bc9915  Bug 2057579 - Complete the CSSSkewX implementation; r=emilio,firefox-style-system-reviewers
-      2026-09-06  cb4ffbfbe3e0  Bug 2057579 - Complete the CSSSkew implementation; r=emilio,firefox-style-system-reviewers
-      2026-08-13  453b7d2e1fc1  Bug 2057579 - Complete the CSSScale implementation; r=emilio,firefox-style-system-reviewers
-      2026-08-13  5ae42765670e  Bug 2057579 - Complete the CSSRotate implementation; r=emilio,firefox-style-system-reviewers
-      2026-08-12  c230a7d12397  Bug 2057579 - Avoid temporary CSSUnitValue allocations in CSSTranslate::ToMatrix; r=emilio,firefox-style-system-reviewers
-      2026-08-03  5c6f4ca6a4b3  Bug 2057579 - Complete the CSSTranslate implementation; r=emilio,firefox-style-system-reviewers
-      2026-07-31  72097ad7b187  Bug 2057579 - Implement CSSTransformComponent is2D setter and prepare toMatrix dispatch; r=emilio,firefox-style-system-reviewers
-      2026-07-31  381b9e492fb3  Bug 2057579 - Implement numeric type matching against CSS productions; r=emilio,firefox-style-system-reviewers
-      2026-07-09  ab14086d1cfa  Bug 2052829 - Store numeric types in remaining MathValue types; r=firefox-style-system-reviewers,dshin
-      2026-07-09  e76dd7fb558e  Bug 2052829 - Store remaining CSSMathValue numeric types; r=emilio,firefox-style-system-reviewers
-      2026-07-08  40b74adbda67  Bug 2052829 - Validate values in remaining CSSMathValue constructors; r=emilio,firefox-style-system-reviewers
-      2026-07-06  84ab6ff8e08f  Bug 2051216 - Store numeric types in MathProduct; r=emilio,firefox-style-system-reviewers
-      2026-07-02  996545ae5d0b  Bug 2051216 - Store CSSMathProduct numeric types; r=firefox-style-system-reviewers,dshin
-      2026-07-01  72c9a8890088  Bug 2051216 - Validate values in the CSSMathProduct constructor; r=firefox-style-system-reviewers,dshin
-      2026-06-29  c6e5d67755d6  Bug 2051105 - Gate CSS Typed OM color interfaces behind a separate pref; r=emilio,webidl,firefox-style-system-reviewers
-      2026-06-27  86d2063dc1a2  Bug 2046802 - Validate addability of target units in CSSNumericValue.toSum(); r=emilio,firefox-style-system-reviewers
-      2026-06-26  ac082ceff688  Bug 2046802 - Store numeric types in MathSum; r=emilio,firefox-style-system-reviewers
-      2026-06-17  fd596e3c7163  Bug 2046802 - Store CSSMathSum numeric types. r=firefox-style-system-reviewers,dshin
-      2026-06-17  f5fb428c7dca  Bug 2046802 - Validate values in the CSSMathSum constructor. r=firefox-style-system-reviewers,dshin
-      2026-06-17  ee7af0343aa8  Bug 2046802 - Add NumericType exponent helpers. r=firefox-style-system-reviewers,dshin
-      2026-06-16  0757d2647348  Bug 2045434 - Require numeric types when constructing CSSUnitValue. r=firefox-style-system-reviewers,dshin
-      2026-06-15  27b4496049c8  Bug 2045434 - Store numeric types in UnitValue. r=emilio,firefox-style-system-reviewers
-      2026-06-14  e5b85bf7b142  Bug 2045434 - Validate units in CSSNumericValue.toSum(). r=emilio,firefox-style-system-reviewers
-      2026-06-14  c88ace4b8566  Bug 2045434 - Validate units in CSSNumericValue.toSum(). r=emilio,firefox-style-system-reviewers
-      2026-06-14  904da704c1ac  Bug 2045434 - Validate units in CSSNumericValue.to(). r=emilio,firefox-style-system-reviewers
-      2026-06-14  bfe4621a5bee  Bug 2045434 - Validate units in CSSNumericValue.to(). r=emilio,firefox-style-system-reviewers
-      2026-06-14  0e5c08280e0b  Bug 2045434 - Add initial CSSNumericValue.type() support. r=emilio,firefox-style-system-reviewers
-      2026-06-14  56d28df507ce  Bug 2045434 - Store CSSUnitValue numeric types. r=emilio,firefox-style-system-reviewers
-      2026-06-14  606997d236d2  Bug 2045434 - Store CSSUnitValue numeric types. r=emilio,firefox-style-system-reviewers
-      2026-06-14  d8a3ee780482  Bug 2045434 - Add initial CSSNumericValue.type() support. r=emilio,firefox-style-system-reviewers
-      2026-06-13  3ca67bbbedd7  Bug 2045434 - Validate units in the CSSUnitValue constructor. r=emilio,firefox-style-system-reviewers
-      2026-06-12  de11cc5f6e0a  Bug 2045016 - Implement CSSNumericValue.toSum(). r=emilio,firefox-style-system-reviewers
-      2026-06-12  11ac7340a710  Bug 2045016 - Use Optional<UnitValue> for Servo_SumValue_ToUnit. r=emilio,firefox-style-system-reviewers
-      2026-06-11  c1be7dbe800e  Bug 2044316 - Make CSSNumericValue ToStyle* conversions infallible; r=emilio,firefox-style-system-reviewers
-      2026-06-11  69791e19a252  Bug 2044316 - Remove uninitialized CSSMathValue object type; r=emilio,firefox-style-system-reviewers
-      2026-06-11  955fe66ef731  Bug 2044316 - Add CSSMathProduct reification support for multiplication expressions; r=firefox-style-system-reviewers,dshin
-
-[ 6] longsonr  —  45 patch(es)
-    ----------------------------------------------------------------------
+      2026-12-12  67eb1d075617  Bug 1094305 - Support edgeMode for feGaussianBlur r=emilio,webidl,smaug
+      2026-12-11  d3e77df16ab8  Bug 1094305 - Support edgeMode for feGaussianBlur r=emilio,webidl,smaug
+      2026-12-08  2fe222340121  Bug 2091230 - Hidden text must still paint visible children r=emilio
       2026-12-04  8d690c1f00ad  Bug 2101498 - Remove svg.new-getBBox.enabled and svg.Moz2D.strokeBounds.enabled prefs r=emilio
       2026-12-03  71b9b769232f  Bug 2099013 - animateMotion rotate should not accept units r=emilio
       2026-12-03  cb3860cf9e74  Bug 2100998 - Prevent stack-overflow in text stroke-box calculation r=emilio
@@ -741,10 +715,16 @@ Known aliases (applied in HTML report, NOT below):
       2026-07-02  81f158b01166  Bug 1291494 Part 1 - Simplify SVGContextPaint r=emilio
       2026-06-29  6edef858d2bd  Bug 2051189 - SVG micro optimisations r=emilio
       2026-06-27  2609166e417f  Bug 1358555 - pass through imgDrawingParams to draw SVG glyphs r=layout-reviewers,emilio
-      2026-06-11  de172f00e7bc  Bug 2046786 - use std::midpoint r=firefox-svg-reviewers,dholbert
 
-[ 7] Glenn Watson  —  39 patch(es)
+[ 6] Glenn Watson  —  42 patch(es)
     ----------------------------------------------------------------------
+      2026-12-14  36358e69f5d0  Bug 2105122 - Fix the backface visibility of scrollbar marks with WebRender. r=layout-reviewers,tnikkel
+      2026-12-10  69596d8ec109  Bug 2103616 - Split compositor hit-test info computation from the display list builder. r=layout-reviewers,emilio
+      2026-12-10  0336dcc6a77d  Bug 2103615 - Make SVG shape, image and text WebRender commands and grouping activity frame-based. r=layout-reviewers,emilio
+      2026-12-10  2fde79494e51  Bug 2102518 - Make TextOverflow analysis independent of the display list builder. r=layout-reviewers,dshin
+      2026-12-09  1b8164bb97a9  Bug 2103114 - Move canvas and video WebRender commands and painting into their frames. r=layout-reviewers,emilio
+      2026-12-09  8bba6785de38  Bug 2103115 - Move image content painting and WebRender commands into nsImageFrame. r=layout-reviewers,emilio
+      2026-12-08  1ad2c4d73405  Bug 2102517 - Make text painting entry points callable without nsDisplayText. r=layout-reviewers,dshin
       2026-12-07  4a356dce7340  Bug 2099072 - Add frame-based stacking context, sticky frame and animation entry points. r=hiro,firefox-animation-reviewers
       2026-11-29  1197d6ffea67  Bug 2096282 - Make mask images and mask clips computable without a display item. r=gfx-reviewers,nical
       2026-11-17  bda12786434a  Bug 2093837 - Add WebRenderImageItemInfo and frame-based image key and push entry points. r=gfx-reviewers,bradwerth
@@ -780,13 +760,13 @@ Known aliases (applied in HTML report, NOT below):
       2026-06-21  18ff383ede09  Bug 2048833 - Fuzz blob-seam-noclip reftest on swgl r=mstange
       2026-06-21  6839255a7ea4  Bug 2048833 - Fuzz blob-seam-noclip reftest on swgl r=mstange
       2026-06-18  4337d994e0b6  Bug 1964517 - Don't snap reference-frame origins in Gecko on the WebRender path when pixel alignment is disabled r=gfx-reviewers,lsalzman
-      2026-06-17  a0ed9a44f70f  Bug 1964517 - Don't snap reference-frame origins in Gecko on the WebRender path when pixel alignment is disabled r=gfx-reviewers,lsalzman
-      2026-06-14  87b2939a2cc3  Bug 2004666 - Snap content in non-root tile caches against root. r=gfx-reviewers,lsalzman
-      2026-06-14  b9bc8ac6f20f  Bug 1973192 - Snap mask geometry via WebRender's frame-time pass when pixel alignment is disabled. r=gfx-reviewers,lsalzman
-      2026-06-10  9015313f2a1c  Bug 2045926 - Change device-pixel snapping into a per-surface frame-time pass r=gfx-reviewers,aosmond
 
-[ 8] David Shin  —  35 patch(es)
+[ 7] David Shin  —  38 patch(es)
     ----------------------------------------------------------------------
+      2026-12-10  f6276854a703  Bug 2103347: Add guidance for layout/style optimization patches. r=layout-reviewers,TYLin
+      2026-12-10  bdc8cc9df94b  Bug 2102820: Use colons for delimiters in param(). r=firefox-style-system-reviewers,emilio
+      2026-12-07  016830968877  Bug 2002789: Properly follow the scroller for chained anchors. r=layout-reviewers,emilio,TYLin
+      2026-12-07  d3a96f010aba  Bug 2002789: Handle chained anchor positioned like we handle sticky frames. r=layout-reviewers,emilio
       2026-12-02  51b470c9b7ba  Bug 2060883: Don't show top layer frames hidden by position-visibility. r=layout-reviewers,emilio
       2026-11-27  071a4fd7a37e  Bug 2057631: Mark potential ancestors of anchors as such. r=layout-reviewers,jfkthame
       2026-11-27  beaf7f449e70  Bug 2057631: If a frame is/was an anchor, disallow compositor animations. r=layout-reviewers,TYLin,boris
@@ -821,85 +801,10 @@ Known aliases (applied in HTML report, NOT below):
       2026-07-02  5180854d6536  Bug 2014220: Propagate up `NS_FRAME_CONTAINS_RELATIVE_BSIZE` from items in nested flex containers. r=layout-reviewers,TYLin
       2026-06-18  f13e7bd380eb  Bug 2045181: r=layout-reviewers,emilio
       2026-06-18  242704d448b1  Bug 2045611: r=layout-reviewers,emilio
-      2026-06-12  7896de672dcb  Bug 2034588: Don't let style changes clobber DOM timeline changes. r=layout-scroll-driven-animation-reviewers,firefox-style-system-reviewers,boris
 
-[ 9] Sajid Anwar  —  35 patch(es)
+[ 8] Seva Alipov  —  35 patch(es)
     ----------------------------------------------------------------------
-      2026-11-24  f1e6b8faf194  Bug 2095803 - Move style queries and -moz-pref() into their own query modules. r=firefox-style-system-reviewers,emilio
-      2026-11-13  6f691c9a234b  Bug 2087544 - Optimize invalidation for attr() in container queries with nested substitution functions. r=firefox-style-system-reviewers,emilio
-      2026-11-12  e7aeafe756ea  Bug 2087544 - Optimize invalidation for attr() in container queries with nested substitution functions. r=firefox-style-system-reviewers,emilio
-      2026-10-30  70c032140678  Bug 2080511 - Implement argument grammar for var/env/attr substitution functions. r=firefox-style-system-reviewers,emilio
-      2026-10-30  182ab3b89dc9  Bug 2080511 - Implement argument grammar for var/env/attr substitution functions. r=firefox-style-system-reviewers,emilio
-      2026-10-27  34691d5daf50  Bug 2081781 - Use SipHash for CSS random() base value generation. r=firefox-style-system-reviewers,emilio
-      2026-10-20  ff745ebfb64c  Bug 2072088 - Ensure random() values are the same across static cloned documents. r=firefox-style-system-reviewers,layout-reviewers,emilio
-      2026-10-19  3171262319bd  Bug 2076437 - Synthesize caret baseline from the writing mode's default. r=layout-reviewers,emilio
-      2026-10-17  ef3b794f616b  Bug 2072506 - Support CSS random() in InspectorUtils.getComputationSteps. r=devtools-reviewers,firefox-style-system-reviewers,layout-reviewers,emilio,nchevobbe
-      2026-10-17  9193490cf278  Bug 2072506 - Support CSS random() in InspectorUtils.getComputationSteps. r=devtools-reviewers,firefox-style-system-reviewers,layout-reviewers,emilio,nchevobbe
-      2026-09-19  b913687dcbef  Bug 2068667 - Fix text-box on scroll containers and fieldsets. r=layout-reviewers,firefox-style-system-reviewers,emilio
-      2026-09-02  9c41da3047b1  Bug 2067858 - Fix text-decoration on inline boxes when text-box-trim is applied. r=layout-reviewers,emilio
-      2026-09-01  9bbefdc724d4  Bug 2067858 - Fix text-decoration on inline boxes when text-box-trim is applied. r=layout-reviewers,emilio
-      2026-08-21  38e7600e47da  Bug 2064596 - Exclude border/padding when applying text-box-trim to inline boxes. r=layout-reviewers,dshin
-      2026-08-20  bec057ba804e  Bug 2064596 - Exclude border/padding when applying text-box-trim to inline boxes. r=layout-reviewers,dshin
-      2026-08-19  f60720040c58  Bug 2064596 - Exclude border/padding when applying text-box-trim to inline boxes. r=layout-reviewers,dshin
-      2026-08-17  910768ab0d8c  Bug 2063909 - Fix text-box-trim last line detection for lines with pending overflow frames. r=layout-reviewers,emilio
-      2026-08-16  3c49bc448a56  Bug 2063835 - Use ::first-line font metrics if available for text-box-trim. r=layout-reviewers,jfkthame,emilio
-      2026-08-16  3fa79408f91b  Bug 2063835 - Use ::first-line font metrics if available for text-box-trim. r=layout-reviewers,jfkthame,emilio
-      2026-08-07  935c482add02  Bug 2061690 - Enable CSS typed arithmetic pref on tests. r=firefox-style-system-reviewers,dshin
-      2026-08-06  010ee61276af  Bug 1827404 - Support typed arithmetic for CSS calc(). r=firefox-style-system-reviewers,layout-reviewers,dshin,emilio
-      2026-08-06  b1a53ea02b61  Bug 1827404 - Improve percentage handling in CSS calc() using numeric value type checking. r=firefox-style-system-reviewers,emilio
-      2026-07-16  09eaec975420  Bug 2055372 - Fix font baseline selection for text-box-edge: text. r=layout-reviewers,emilio
-      2026-07-16  4534c066356f  Bug 2055372 - Fix font baseline selection for text-box-edge: text. r=layout-reviewers,emilio
-      2026-07-10  2d32cce0d4c0  Bug 2052589 - Properly trim multi-column containers with spanners. r=layout-reviewers,TYLin
-      2026-07-10  b65b426028eb  Bug 2048427 - Add multi-column and block fragmentation support for text-box-trim. r=layout-reviewers,TYLin
-      2026-06-27  46bef977ff5b  Bug 2050458 - Restrict alignment-baseline synthesis to atomic inlines. r=layout-reviewers,dshin
-      2026-06-25  c45c1b83be38  Bug 2048426 - Implement text-box-trim for inline boxes. r=layout-reviewers,emilio
-      2026-06-25  5a852008860e  Bug 2048425 - Implement text-box-trim for block containers. r=layout-reviewers,jfkthame,emilio
-      2026-06-24  6044e543b9ea  Bug 2048426 - Implement text-box-trim for inline boxes. r=layout-reviewers,emilio
-      2026-06-24  af084e0a5ba7  Bug 2048425 - Implement text-box-trim for block containers. r=layout-reviewers,jfkthame,emilio
-      2026-06-24  8ac5a528b9e9  Bug 2048426 - Implement text-box-trim for inline boxes. r=layout-reviewers,emilio
-      2026-06-24  49018bf901bb  Bug 2048425 - Implement text-box-trim for block containers. r=layout-reviewers,jfkthame,emilio
-      2026-06-15  df33f3db5275  Bug 2047437 - Implement alpha() color function behind pref. r=firefox-style-system-reviewers,emilio
-      2026-06-11  194f92ebae0e  Bug 2043603 - Remove unnecessary RefPtr in font baseline retrieval. r=layout-reviewers,dholbert
-
-[10] Hiroyuki Ikezoe  —  34 patch(es)
-    ----------------------------------------------------------------------
-      2026-11-10  7b4922b9ca48  Bug 2078472 - Forward MozAfterPaint to the parent document only from process roots in the reftest harness. r=tnikkel,layout-reviewers
-      2026-11-02  a4fec3d4212b  Bug 2087906 - Remove nsRefresDriver::UpdateThrottledState declaration. r=layout-reviewers,emilio
-      2026-10-13  6772a78a107a  Bug 2073686 - Block scripts on ScrollbarActivity::BeginFade(). r=layout-reviewers,emilio
-      2026-10-06  7f97c05f47fc  Bug 2074199 - Make ScrollToCSSPixelsForApz report whether the scroll frame is still alive. r=layout-reviewers,emilio
-      2026-09-25  16c48ac514b5  Bug 2013264 - Expand the fixed viewport and the scroll range while the software keyboard is visible. r=botond,geckoview-reviewers,layout-reviewers,emilio,owlish
-      2026-09-25  a3466539946b  Bug 2013264 - Expand the fixed viewport and the scroll range while the software keyboard is visible. r=botond,geckoview-reviewers,layout-reviewers,emilio,owlish
-      2026-09-17  fa31398de650  Bug 2059195 - Track each pipeline's embedder LayersId in CompositorBridgeParent::LayerTreeState. r=gfx-reviewers,aosmond
-      2026-09-15  96b3981a66f6  Bug 2016622 - Use the bounding box of all fragments as the scroll snap area. r=layout-reviewers,emilio,TYLin
-      2026-09-13  a53710780cc4  Bug 2059195 - Track each pipeline's embedder LayersId in CompositorBridgeParent::LayerTreeState. r=gfx-reviewers,aosmond
-      2026-09-13  77f86bec3345  Bug 2066409 - Don't fire a scroll event when restoring a non-root scroll position. r=layout-reviewers,emilio
-      2026-09-07  90a452849d4e  Bug 2065505 - Keyboard scroll the root scroll container from fixed-pos frames. r=botond,layout-reviewers,dshin
-      2026-08-31  016dbe1ee147  Bug 2059195 - Track each pipeline's embedder LayersId in CompositorBridgeParent::LayerTreeState. r=gfx-reviewers,aosmond
-      2026-08-28  b5c49ed2300f  Bug 2018625 - Dispatch one touch event per distinct target rather than one per changed touch point. r=edgar
-      2026-08-27  83fc5601a797  Bug 2018625 - Dispatch one touch event per distinct target rather than one per changed touch point. r=edgar
-      2026-08-19  1d3daf987cd8  Bug 2062782 - Report ::-webkit-scrollbar as unsupported in @supports conditions. r#firefox-style-system-reviewers r=firefox-style-system-reviewers,layout-reviewers,emilio
-      2026-08-11  4225b4048e5c  Bug 2061547 - Restrict ::-webkit-scrollbar to a pref-controlled site list. r=layout-reviewers,firefox-style-system-reviewers,emilio
-      2026-07-29  ef46caafe548  Bug 1714720 - Hand off main-thread keyboard scrolling to the embedder process. r=botond,layout-reviewers,emilio
-      2026-07-29  962c7818e70e  Bug 1714720 - Factor the main-thread keyboard scroll out into PresShell::ScrollByKeyboard. r=botond,layout-reviewers,emilio
-      2026-07-28  ab7549d7e533  Bug 2047483 - Hand off main-thread keyboard scrolling to an ancestor scroll container when the focused one is at the edge. r=botond,layout-reviewers,emilio
-      2026-07-28  2bcc5c1a352d  Bug 2057921 - Stop disabling overlay scrollbars on the root scroll container on mobile even with a ::-webkit-scrollbar style. r=layout-reviewers,emilio
-      2026-07-28  d7fc3dcd4e49  Bug 2047483 - Hand off main-thread keyboard scrolling to an ancestor scroll container when the focused one is at the edge. r=botond,layout-reviewers,emilio
-      2026-07-27  0f4e0830528e  Bug 2057921 - Stop disabling overlay scrollbars on the root scroll container on mobile even with a ::-webkit-scrollbar style. r=layout-reviewers,emilio
-      2026-07-23  b675a1d7aba6  Bug 2055072 - Handle width/height as scroll-linked effective properties. r=botond
-      2026-07-13  c3d332f65346  Bug 2035957 - Ignore zero delta smooth script scroll operation if there's no user triggered animation. r=botond
-      2026-07-13  c7dfce09cae1  Bug 2035957 - Ignore zero delta smooth script scroll operation if there's no user triggered animation. r=botond
-      2026-07-12  78047ee65180  Bug 2053281 - Make sure each newly created scroll container has been painted once. r=layout-reviewers,layout-scroll-driven-animation-reviewers,firefox-style-system-reviewers,boris
-      2026-07-07  b83c48e0ccc4  Bug 2052759 - Find the nearest scroll ID by walking the scroll-container ancestor chain for fast-path apz-aware notifiction. r=botond
-      2026-06-29  0e1036872e1e  Bug 2048760 - Reflect APZ scroll generation via ScrollToCSSPixelsForApz rather than ResetScrollInfoIfNeeded. r=botond
-      2026-06-29  6c622b6ed2d0  Bug 2048760 - Propagate ScrollContainerFrame::mScrollGenerationOnApz to APZ via ScrollMetadata. r=botond
-      2026-06-23  88ac7f97eb06  Bug 2049522 - Scale test_bug1831148.html epsilon with float ULP at large scroll offsets. r=dshin,layout-reviewers
-      2026-06-14  f3486530c4cc  Bug 1942692 - Choose the scroll offset nearest to the scroll destination for large snap areas. r=ajakobi
-      2026-06-14  3f31ea360b96  Bug 1942692 - Un-nest ScrollSnapRange. r=ajakobi,layout-reviewers,emilio
-      2026-06-13  3599d0d98379  Bug 1942692 - Choose the scroll offset nearest to the scroll destination for large snap areas. r=ajakobi
-      2026-06-13  5edd898c6ba4  Bug 1942692 - Un-nest ScrollSnapRange. r=ajakobi,layout-reviewers,emilio
-
-[11] Seva Alipov  —  34 patch(es)
-    ----------------------------------------------------------------------
+      2026-12-09  69760cde9d53  Bug 2093675: Handle cases where the last unclamped line in a line-clamp text-wrap balance container is also the last inline. r=layout-reviewers,dshin
       2026-11-25  da0cbcd2df42  Bug 2095220: Ensure legacy line-clamp stops being applied when the display property is changed from -webkit-box. r=layout-reviewers,firefox-style-system-reviewers,emilio,dshin
       2026-11-24  4d7cf77cc8bb  Bug 2095220: Ensure legacy line-clamp stops being applied when the display property is changed from -webkit-box. r=layout-reviewers,firefox-style-system-reviewers,emilio,dshin
       2026-11-24  6724ed968413  Bug 2092739: Enable line-clamp in Nightly. r=layout-reviewers,jwatt,firefox-style-system-reviewers,dshin
@@ -935,7 +840,78 @@ Known aliases (applied in HTML report, NOT below):
       2026-07-16  1df279cb00ed  Bug 1799494: Fix bottom baseline alignment for webkit-line-clamp containers. r=layout-reviewers,diegociudadreale,dshin
       2026-07-15  18ab816cf834  Bug 1799494: Fix bottom baseline alignment for webkit-line-clamp containers. r=layout-reviewers,diegociudadreale,dshin
 
-[12] Tiaan Louw  —  31 patch(es)
+[ 9] Sajid Anwar  —  33 patch(es)
+    ----------------------------------------------------------------------
+      2026-11-24  f1e6b8faf194  Bug 2095803 - Move style queries and -moz-pref() into their own query modules. r=firefox-style-system-reviewers,emilio
+      2026-11-13  6f691c9a234b  Bug 2087544 - Optimize invalidation for attr() in container queries with nested substitution functions. r=firefox-style-system-reviewers,emilio
+      2026-11-12  e7aeafe756ea  Bug 2087544 - Optimize invalidation for attr() in container queries with nested substitution functions. r=firefox-style-system-reviewers,emilio
+      2026-10-30  70c032140678  Bug 2080511 - Implement argument grammar for var/env/attr substitution functions. r=firefox-style-system-reviewers,emilio
+      2026-10-30  182ab3b89dc9  Bug 2080511 - Implement argument grammar for var/env/attr substitution functions. r=firefox-style-system-reviewers,emilio
+      2026-10-27  34691d5daf50  Bug 2081781 - Use SipHash for CSS random() base value generation. r=firefox-style-system-reviewers,emilio
+      2026-10-20  ff745ebfb64c  Bug 2072088 - Ensure random() values are the same across static cloned documents. r=firefox-style-system-reviewers,layout-reviewers,emilio
+      2026-10-19  3171262319bd  Bug 2076437 - Synthesize caret baseline from the writing mode's default. r=layout-reviewers,emilio
+      2026-10-17  ef3b794f616b  Bug 2072506 - Support CSS random() in InspectorUtils.getComputationSteps. r=devtools-reviewers,firefox-style-system-reviewers,layout-reviewers,emilio,nchevobbe
+      2026-10-17  9193490cf278  Bug 2072506 - Support CSS random() in InspectorUtils.getComputationSteps. r=devtools-reviewers,firefox-style-system-reviewers,layout-reviewers,emilio,nchevobbe
+      2026-09-19  b913687dcbef  Bug 2068667 - Fix text-box on scroll containers and fieldsets. r=layout-reviewers,firefox-style-system-reviewers,emilio
+      2026-09-02  9c41da3047b1  Bug 2067858 - Fix text-decoration on inline boxes when text-box-trim is applied. r=layout-reviewers,emilio
+      2026-09-01  9bbefdc724d4  Bug 2067858 - Fix text-decoration on inline boxes when text-box-trim is applied. r=layout-reviewers,emilio
+      2026-08-21  38e7600e47da  Bug 2064596 - Exclude border/padding when applying text-box-trim to inline boxes. r=layout-reviewers,dshin
+      2026-08-20  bec057ba804e  Bug 2064596 - Exclude border/padding when applying text-box-trim to inline boxes. r=layout-reviewers,dshin
+      2026-08-19  f60720040c58  Bug 2064596 - Exclude border/padding when applying text-box-trim to inline boxes. r=layout-reviewers,dshin
+      2026-08-17  910768ab0d8c  Bug 2063909 - Fix text-box-trim last line detection for lines with pending overflow frames. r=layout-reviewers,emilio
+      2026-08-16  3c49bc448a56  Bug 2063835 - Use ::first-line font metrics if available for text-box-trim. r=layout-reviewers,jfkthame,emilio
+      2026-08-16  3fa79408f91b  Bug 2063835 - Use ::first-line font metrics if available for text-box-trim. r=layout-reviewers,jfkthame,emilio
+      2026-08-07  935c482add02  Bug 2061690 - Enable CSS typed arithmetic pref on tests. r=firefox-style-system-reviewers,dshin
+      2026-08-06  010ee61276af  Bug 1827404 - Support typed arithmetic for CSS calc(). r=firefox-style-system-reviewers,layout-reviewers,dshin,emilio
+      2026-08-06  b1a53ea02b61  Bug 1827404 - Improve percentage handling in CSS calc() using numeric value type checking. r=firefox-style-system-reviewers,emilio
+      2026-07-16  09eaec975420  Bug 2055372 - Fix font baseline selection for text-box-edge: text. r=layout-reviewers,emilio
+      2026-07-16  4534c066356f  Bug 2055372 - Fix font baseline selection for text-box-edge: text. r=layout-reviewers,emilio
+      2026-07-10  2d32cce0d4c0  Bug 2052589 - Properly trim multi-column containers with spanners. r=layout-reviewers,TYLin
+      2026-07-10  b65b426028eb  Bug 2048427 - Add multi-column and block fragmentation support for text-box-trim. r=layout-reviewers,TYLin
+      2026-06-27  46bef977ff5b  Bug 2050458 - Restrict alignment-baseline synthesis to atomic inlines. r=layout-reviewers,dshin
+      2026-06-25  c45c1b83be38  Bug 2048426 - Implement text-box-trim for inline boxes. r=layout-reviewers,emilio
+      2026-06-25  5a852008860e  Bug 2048425 - Implement text-box-trim for block containers. r=layout-reviewers,jfkthame,emilio
+      2026-06-24  6044e543b9ea  Bug 2048426 - Implement text-box-trim for inline boxes. r=layout-reviewers,emilio
+      2026-06-24  af084e0a5ba7  Bug 2048425 - Implement text-box-trim for block containers. r=layout-reviewers,jfkthame,emilio
+      2026-06-24  8ac5a528b9e9  Bug 2048426 - Implement text-box-trim for inline boxes. r=layout-reviewers,emilio
+      2026-06-24  49018bf901bb  Bug 2048425 - Implement text-box-trim for block containers. r=layout-reviewers,jfkthame,emilio
+
+[10] Jan Varga  —  32 patch(es)
+    ----------------------------------------------------------------------
+      2026-10-26  655f4c7aa890  Bug 2081689 - Implement CSSNumericValue.max(); r=emilio,firefox-style-system-reviewers
+      2026-10-26  148d3fe62bae  Bug 2081689 - Implement CSSNumericValue.min(); r=emilio,firefox-style-system-reviewers
+      2026-10-21  a73a79c5c264  Bug 2081689 - Implement CSSNumericValue.div(); r=emilio,firefox-style-system-reviewers
+      2026-10-21  9c54d5657e1b  Bug 2081689 - Implement CSSNumericValue.mul(); r=emilio,firefox-style-system-reviewers
+      2026-10-20  6cb604bf30f7  Bug 2081689 - Implement CSSNumericValue.sub(); r=emilio,firefox-style-system-reviewers
+      2026-10-19  02b2bdeea167  Bug 2081689 - Implement CSSNumericValue.add(); r=emilio,firefox-style-system-reviewers
+      2026-10-16  5d960cda6ce7  Bug 2081689 - Share numeric type computation across CSS Typed OM math operations; r=emilio,firefox-style-system-reviewers
+      2026-10-07  0c560faeeecc  Bug 2079188 - Expose the CSS namespace in workers and worklets behind a preference; r=emilio,webidl,firefox-style-system-reviewers
+      2026-10-07  a6bc7652b488  Bug 2079188 - Expose the CSS namespace in workers and worklets behind a preference; r=emilio,webidl,firefox-style-system-reviewers
+      2026-09-24  68fd3a4c02b8  Bug 2075135 - Complete the CSSTransformValue implementation; r=emilio,firefox-style-system-reviewers
+      2026-09-22  5813645774ce  Bug 2074503 - Implement CSSNumericValue.equals(); r=firefox-style-system-reviewers,dshin
+      2026-09-10  e33f4ef93182  Bug 2057579 - Complete the CSSMatrixComponent and CSSTransformComponent implementations; r=emilio,firefox-style-system-reviewers
+      2026-09-09  88ab304cdd21  Bug 2057579 - Complete the CSSMatrixComponent and CSSTransformComponent implementations; r=emilio,firefox-style-system-reviewers
+      2026-09-08  c0128c647a04  Bug 2057579 - Complete the CSSPerspective implementation; r=firefox-style-system-reviewers,dshin
+      2026-09-06  3d38c37633c9  Bug 2057579 - Complete the CSSSkewY implementation; r=emilio,firefox-style-system-reviewers
+      2026-09-06  c6c0d1bc9915  Bug 2057579 - Complete the CSSSkewX implementation; r=emilio,firefox-style-system-reviewers
+      2026-09-06  cb4ffbfbe3e0  Bug 2057579 - Complete the CSSSkew implementation; r=emilio,firefox-style-system-reviewers
+      2026-08-13  453b7d2e1fc1  Bug 2057579 - Complete the CSSScale implementation; r=emilio,firefox-style-system-reviewers
+      2026-08-13  5ae42765670e  Bug 2057579 - Complete the CSSRotate implementation; r=emilio,firefox-style-system-reviewers
+      2026-08-12  c230a7d12397  Bug 2057579 - Avoid temporary CSSUnitValue allocations in CSSTranslate::ToMatrix; r=emilio,firefox-style-system-reviewers
+      2026-08-03  5c6f4ca6a4b3  Bug 2057579 - Complete the CSSTranslate implementation; r=emilio,firefox-style-system-reviewers
+      2026-07-31  72097ad7b187  Bug 2057579 - Implement CSSTransformComponent is2D setter and prepare toMatrix dispatch; r=emilio,firefox-style-system-reviewers
+      2026-07-31  381b9e492fb3  Bug 2057579 - Implement numeric type matching against CSS productions; r=emilio,firefox-style-system-reviewers
+      2026-07-09  ab14086d1cfa  Bug 2052829 - Store numeric types in remaining MathValue types; r=firefox-style-system-reviewers,dshin
+      2026-07-09  e76dd7fb558e  Bug 2052829 - Store remaining CSSMathValue numeric types; r=emilio,firefox-style-system-reviewers
+      2026-07-08  40b74adbda67  Bug 2052829 - Validate values in remaining CSSMathValue constructors; r=emilio,firefox-style-system-reviewers
+      2026-07-06  84ab6ff8e08f  Bug 2051216 - Store numeric types in MathProduct; r=emilio,firefox-style-system-reviewers
+      2026-07-02  996545ae5d0b  Bug 2051216 - Store CSSMathProduct numeric types; r=firefox-style-system-reviewers,dshin
+      2026-07-01  72c9a8890088  Bug 2051216 - Validate values in the CSSMathProduct constructor; r=firefox-style-system-reviewers,dshin
+      2026-06-29  c6e5d67755d6  Bug 2051105 - Gate CSS Typed OM color interfaces behind a separate pref; r=emilio,webidl,firefox-style-system-reviewers
+      2026-06-27  86d2063dc1a2  Bug 2046802 - Validate addability of target units in CSSNumericValue.toSum(); r=emilio,firefox-style-system-reviewers
+      2026-06-26  ac082ceff688  Bug 2046802 - Store numeric types in MathSum; r=emilio,firefox-style-system-reviewers
+
+[11] Tiaan Louw  —  31 patch(es)
     ----------------------------------------------------------------------
       2026-11-02  892c696155e7  Bug 2051240 - Add margin-trim to the property database. r=layout-reviewers,firefox-style-system-reviewers,emilio
       2026-11-02  858256cf636c  Bug 2051240 - Trim margins from nested blocks at the block-end edge. r=layout-reviewers,dshin
@@ -969,38 +945,42 @@ Known aliases (applied in HTML report, NOT below):
       2026-07-13  0d8c9b125cf6  Bug 2051239 - Parse and serialize the `margin-trim` property r=layout-reviewers,firefox-style-system-reviewers,emilio
       2026-06-23  7bff241bdf67  Bug 2045815 - Treat missing color components as 0 when converting between color spaces. r=layout-reviewers,firefox-style-system-reviewers,emilio,nchevobbe
 
-[13] Nicolas Chevobbe  —  27 patch(es)
+[12] Hiroyuki Ikezoe  —  30 patch(es)
     ----------------------------------------------------------------------
-      2026-11-19  8320de45348f  Bug 2074468 - [devtools] Fix Servo_GetComputationSteps for space and comma separated values. r=layout-reviewers,firefox-style-system-reviewers,emilio,dshin
-      2026-11-19  fb3c7f36f26d  Bug 2088796 - Pass property_id to style::substitution::substitute in compute_arbritrary_substitution_functions. r=layout-reviewers,devtools-reviewers,firefox-style-system-reviewers,emilio,jdescottes.
-      2026-10-15  c10ba6044e70  Bug 2081765 - Add InspectorUtils method to know if a given rule supports declarations. r=layout-reviewers,firefox-style-system-reviewers,emilio,webidl.
-      2026-10-12  2ef09bbf347c  Bug 2004379 - Add rule SupportsOptions for InspectorUtils.supports to check support for a given rule type. r=layout-reviewers,firefox-style-system-reviewers,dshin,emilio,devtools-reviewers.
-      2026-10-09  eb0a1c052905  Bug 2075977 - Use element owner doc to retrieve style data in InspectorUtils::GetComputationSteps / InspectorUtils::GetSubstitutedValue. r=emilio,layout-reviewers.
-      2026-10-06  e83eb2f74fe0  Bug 2072512 - [devtools] Fix InspectorUtils.valueMatchesSyntax() when value is using random(). r=layout-reviewers,devtools-reviewers,firefox-style-system-reviewers,dshin,jdescottes
-      2026-09-22  e3dd2875dd54  Bug 2074405 - Accept simple dimension and percentage expressions in Servo_GetComputationSteps. r=layout-reviewers,firefox-style-system-reviewers,emilio.
-      2026-09-22  0d52f7be75a7  Bug 2070166 - [devtools] Add InspectorUtils method that returns the substituted value of a given expression. r=layout-reviewers,firefox-style-system-reviewers,emilio
-      2026-09-22  701fcd6a6659  Bug 2041621 - [devtools] Handle percentage values in InspectorUtils.getComputationSteps. r=layout-reviewers,devtools-reviewers,firefox-style-system-reviewers,emilio,ochameau.
-      2026-09-22  7851e55b7c87  Bug 2074405 - Accept simple dimension and percentage expressions in Servo_GetComputationSteps. r=layout-reviewers,firefox-style-system-reviewers,emilio.
-      2026-09-22  2481988c660f  Bug 2070166 - [devtools] Add InspectorUtils method that returns the substituted value of a given expression. r=layout-reviewers,firefox-style-system-reviewers,emilio
-      2026-09-22  bec60f3c6890  Bug 2041621 - [devtools] Handle percentage values in InspectorUtils.getComputationSteps. r=layout-reviewers,devtools-reviewers,firefox-style-system-reviewers,emilio,ochameau.
-      2026-09-15  b80ea88aa8d4  Bug 2068507 - Fix CSSStyleRule#selectorMatchesElement for ::part() + nested shadow elements. r=layout-reviewers,firefox-style-system-reviewers,emilio.
-      2026-09-09  59fecf00c074  Bug 2063528 - Use nsCString / UTF8String for InspectorUtils.getComputationSteps. r=emilio,firefox-style-system-reviewers,layout-reviewers.
-      2026-08-13  b0120a627591  Bug 2041622 - Handle substitution functions in InspectorUtils.getComputationSteps. r=firefox-style-system-reviewers,layout-reviewers,emilio.
-      2026-08-13  055aad1198fb  Bug 2041622 - Handle substitution functions in InspectorUtils.getComputationSteps. r=firefox-style-system-reviewers,layout-reviewers,emilio.
-      2026-07-23  469ab59699d3  Bug 2057178 - Make <splitter> handle items in Grid container. r=emilio,layout-reviewers.
-      2026-07-03  986ece090c28  Bug 2050065 - [devtools] Pass binding element instead of pseudo element to InspectorUtils.getComputationSteps. r=devtools-reviewers,ochameau.
-      2026-07-03  438f1c55749a  Bug 2050065 - [devtools] Pass binding element instead of pseudo element to InspectorUtils.getComputationSteps. r=devtools-reviewers,ochameau.
-      2026-07-02  40421c9e24d1  Bug 2052106 - [devtools] Add test for progress() in InspectorUtils.getComputationSteps. r=layout-reviewers,emilio
-      2026-06-18  f3c5786ff02a  Bug 2048608 - Fix test_getComputationSteps.html beta simulation perma fail. r=dshin,layout-reviewers.
-      2026-06-17  115fc20ec13f  Bug 2047501 - Add support for sibling-count() and sibling-index() in InspectorUtils.getComputationSteps. r=layout-reviewers,firefox-style-system-reviewers,dshin.
-      2026-06-17  5e0bfdcf9023  Bug 2009908 - Handle ::picker-icon in InspectorUtils::GetChildrenForNode. r=keithamus,layout-reviewers,emilio.
-      2026-06-16  01b1eaabe896  Bug 2047495 - Properly serialize SiblingCount and SiblingIndex in InspectorUtils.getComputationStepsSupportedCSSFunctions. r=layout-reviewers,firefox-style-system-reviewers,emilio.
-      2026-06-12  ab5dc2d65c09  Bug 2038635 - [devtools] Add InspectorUtils.getComputationStepsSupportedCSSFunctions. r=layout-reviewers,firefox-style-system-reviewers,emilio.
-      2026-06-12  ef13bb2b32ee  Bug 2029173 - [devtools] Add InspectorUtils.getComputationSteps. r=dshin,firefox-style-system-reviewers,layout-reviewers
-      2026-06-10  151bb08c0ce0  Bug 2045645 - Fix get_byte_index_from_line_and_column for lines with multi code units chars. r=emilio,firefox-style-system-reviewers,layout-reviewers.
+      2026-11-10  7b4922b9ca48  Bug 2078472 - Forward MozAfterPaint to the parent document only from process roots in the reftest harness. r=tnikkel,layout-reviewers
+      2026-11-02  a4fec3d4212b  Bug 2087906 - Remove nsRefresDriver::UpdateThrottledState declaration. r=layout-reviewers,emilio
+      2026-10-13  6772a78a107a  Bug 2073686 - Block scripts on ScrollbarActivity::BeginFade(). r=layout-reviewers,emilio
+      2026-10-06  7f97c05f47fc  Bug 2074199 - Make ScrollToCSSPixelsForApz report whether the scroll frame is still alive. r=layout-reviewers,emilio
+      2026-09-25  16c48ac514b5  Bug 2013264 - Expand the fixed viewport and the scroll range while the software keyboard is visible. r=botond,geckoview-reviewers,layout-reviewers,emilio,owlish
+      2026-09-25  a3466539946b  Bug 2013264 - Expand the fixed viewport and the scroll range while the software keyboard is visible. r=botond,geckoview-reviewers,layout-reviewers,emilio,owlish
+      2026-09-17  fa31398de650  Bug 2059195 - Track each pipeline's embedder LayersId in CompositorBridgeParent::LayerTreeState. r=gfx-reviewers,aosmond
+      2026-09-15  96b3981a66f6  Bug 2016622 - Use the bounding box of all fragments as the scroll snap area. r=layout-reviewers,emilio,TYLin
+      2026-09-13  a53710780cc4  Bug 2059195 - Track each pipeline's embedder LayersId in CompositorBridgeParent::LayerTreeState. r=gfx-reviewers,aosmond
+      2026-09-13  77f86bec3345  Bug 2066409 - Don't fire a scroll event when restoring a non-root scroll position. r=layout-reviewers,emilio
+      2026-09-07  90a452849d4e  Bug 2065505 - Keyboard scroll the root scroll container from fixed-pos frames. r=botond,layout-reviewers,dshin
+      2026-08-31  016dbe1ee147  Bug 2059195 - Track each pipeline's embedder LayersId in CompositorBridgeParent::LayerTreeState. r=gfx-reviewers,aosmond
+      2026-08-28  b5c49ed2300f  Bug 2018625 - Dispatch one touch event per distinct target rather than one per changed touch point. r=edgar
+      2026-08-27  83fc5601a797  Bug 2018625 - Dispatch one touch event per distinct target rather than one per changed touch point. r=edgar
+      2026-08-19  1d3daf987cd8  Bug 2062782 - Report ::-webkit-scrollbar as unsupported in @supports conditions. r#firefox-style-system-reviewers r=firefox-style-system-reviewers,layout-reviewers,emilio
+      2026-08-11  4225b4048e5c  Bug 2061547 - Restrict ::-webkit-scrollbar to a pref-controlled site list. r=layout-reviewers,firefox-style-system-reviewers,emilio
+      2026-07-29  ef46caafe548  Bug 1714720 - Hand off main-thread keyboard scrolling to the embedder process. r=botond,layout-reviewers,emilio
+      2026-07-29  962c7818e70e  Bug 1714720 - Factor the main-thread keyboard scroll out into PresShell::ScrollByKeyboard. r=botond,layout-reviewers,emilio
+      2026-07-28  ab7549d7e533  Bug 2047483 - Hand off main-thread keyboard scrolling to an ancestor scroll container when the focused one is at the edge. r=botond,layout-reviewers,emilio
+      2026-07-28  2bcc5c1a352d  Bug 2057921 - Stop disabling overlay scrollbars on the root scroll container on mobile even with a ::-webkit-scrollbar style. r=layout-reviewers,emilio
+      2026-07-28  d7fc3dcd4e49  Bug 2047483 - Hand off main-thread keyboard scrolling to an ancestor scroll container when the focused one is at the edge. r=botond,layout-reviewers,emilio
+      2026-07-27  0f4e0830528e  Bug 2057921 - Stop disabling overlay scrollbars on the root scroll container on mobile even with a ::-webkit-scrollbar style. r=layout-reviewers,emilio
+      2026-07-23  b675a1d7aba6  Bug 2055072 - Handle width/height as scroll-linked effective properties. r=botond
+      2026-07-13  c3d332f65346  Bug 2035957 - Ignore zero delta smooth script scroll operation if there's no user triggered animation. r=botond
+      2026-07-13  c7dfce09cae1  Bug 2035957 - Ignore zero delta smooth script scroll operation if there's no user triggered animation. r=botond
+      2026-07-12  78047ee65180  Bug 2053281 - Make sure each newly created scroll container has been painted once. r=layout-reviewers,layout-scroll-driven-animation-reviewers,firefox-style-system-reviewers,boris
+      2026-07-07  b83c48e0ccc4  Bug 2052759 - Find the nearest scroll ID by walking the scroll-container ancestor chain for fast-path apz-aware notifiction. r=botond
+      2026-06-29  0e1036872e1e  Bug 2048760 - Reflect APZ scroll generation via ScrollToCSSPixelsForApz rather than ResetScrollInfoIfNeeded. r=botond
+      2026-06-29  6c622b6ed2d0  Bug 2048760 - Propagate ScrollContainerFrame::mScrollGenerationOnApz to APZ via ScrollMetadata. r=botond
+      2026-06-23  88ac7f97eb06  Bug 2049522 - Scale test_bug1831148.html epsilon with float ULP at large scroll offsets. r=dshin,layout-reviewers
 
-[14] Masayuki Nakano  —  25 patch(es)
+[13] Masayuki Nakano  —  24 patch(es)
     ----------------------------------------------------------------------
+      2026-12-09  a75da3ac5a52  Bug 2102344 - Make `PresShell::EventHandler::MaybeDiscardOrDelayMouseEvent` follow `EventDispatcher::Dispatch` post processing r=smaug
       2026-11-05  f7bc0ba29ec7  Bug 2088723 - Get rid of `dom.selection.exclude_non_selectable_nodes` pref r=jjaschke
       2026-11-05  1aa9a48e23be  Bug 2079660 - Make `nsIFrame::UsedUserSelectRecurse` treat `nsTableColFrame` as non-selectable r=layout-reviewers,emilio
       2026-11-05  8fe498496a85  Bug 2072745 - Make `SelectionMovementUtils::AdjustFrameForLineStart` look for next frame in the block r=layout-reviewers,emilio
@@ -1024,10 +1004,8 @@ Known aliases (applied in HTML report, NOT below):
       2026-07-01  9be090f5e5df  Bug 2012637 - part 5: Delete the default template parameter of `nsContentUtils::ComparePoints` and relatives r=smaug,dom-core-reviewers
       2026-07-01  e7fb72759b18  Bug 2012637 - part 3: Add template `nsINode` API which can switch to call API from `TreeKind` r=smaug,dom-core-reviewers,webidl
       2026-07-01  a490fa68f297  Bug 2012637 - part 1: Make `ChildIterBase` template class to re-implement `FlattenedChildIterator` for DOM, Flat and FlatForSelection TreeKind r=smaug,dom-core-reviewers,layout-reviewers,emilio
-      2026-06-17  12a778ff107b  Bug 2045172 - Make `ContentEventHandler` ignore selection ranges outside the ancestor limiter r=jjaschke
-      2026-06-16  24353f305497  Bug 2045405 - Improve the error handling in `PresShell::CompleteMove` r=smaug
 
-[15] Timothy Nikkel  —  25 patch(es)
+[14] Timothy Nikkel  —  24 patch(es)
     ----------------------------------------------------------------------
       2026-12-03  4fc88de8093c  Bug 2091413. Composite SVG filter output 1:1 at fractional scales. r=nical,gfx-reviewers,layout-reviewers,jwatt
       2026-11-23  64325180000c  Bug 2094177. Make the fieldset the containing block for abspos descendants of its rendered legend. r=layout-reviewers,emilio
@@ -1053,9 +1031,8 @@ Known aliases (applied in HTML report, NOT below):
       2026-08-04  667ef7dd6c9f  Bug 2059800. Teach the code that looks for the first scrollable frame to give a displayport about the tab bar scroller. r=dao,hiro,layout-reviewers,emilio,akulyk
       2026-07-08  a2f3c0934b7f  Bug 2052841. Don't taint a same-origin response that a service worker substitutes for a cross-origin request. r=necko-reviewers,kershaw
       2026-06-20  46b4a9abdecb  Bug 2045159. Invalidate the scrolled rect cache when ScrollToImpl recomputes perspective overflow. r=layout-reviewers,emilio
-      2026-06-16  f80dd27f25ac  Bug 2045614. r=gfx-reviewers,lsalzman
 
-[16] Katherine Ye  —  23 patch(es)
+[15] Katherine Ye  —  23 patch(es)
     ----------------------------------------------------------------------
       2026-11-20  c6dde2b0d74f  Bug 2088720 - Revert to using PushLines() instead of PushTruncatedLine() after splitting a child in ReflowBlockFrame. r=AlaskanEmily,layout-reviewers,dshin
       2026-11-14  e7b1ecc1be8e  Bug 2025870 - Use signed 64-bit arithmetic for grid auto repeat calculations. r=AlaskanEmily,layout-reviewers
@@ -1081,33 +1058,9 @@ Known aliases (applied in HTML report, NOT below):
       2026-07-10  6f07be87811b  Bug 1924567 - Remove unobservable-document constraints from plaintext layout styles. r=firefox-style-system-reviewers,emilio
       2026-06-22  5733aee5f334  Bug 1762458 - Fix grid abspos fragmentainer reflow by using full grid block size for containing block. Modify meta and add new test cases for 3 columns and grid gap. r=AlaskanEmily
 
-[17] Keith Cirkel  —  22 patch(es)
+[16] Jan-Niklas Jaeschke  —  21 patch(es)
     ----------------------------------------------------------------------
-      2026-12-02  07e11d7fc3b0  Bug 2077280 - Apply base-select css with customizable_select pref r=dom-core-reviewers,firefox-style-system-reviewers,emilio,jjaschke
-      2026-12-02  5e8a8091f674  Bug 2099434 - Keep nested from controls in base-select out of base appearance subtree r=emilio,firefox-style-system-reviewers
-      2026-11-27  85073cfa42b7  Bug 2071929 - Part 2: Include image alternative text in the option rendered label. r=dom-core-reviewers,credential-management-reviewers,webidl,layout-reviewers,hsivonen,emilio,dimi
-      2026-11-26  1f7d73f402ce  Bug 2071929 - Part 2: Include image alternative text in the option rendered label. r=dom-core-reviewers,credential-management-reviewers,webidl,layout-reviewers,hsivonen,emilio,dimi
-      2026-11-25  12d1b22f9540  Bug 2032135 - Render the optgroup label through a UA shadow tree. r=devtools-reviewers,firefox-style-system-reviewers,layout-reviewers,nchevobbe,emilio
-      2026-11-24  dc8276117103  Bug 2071929 - Part 2: Include image alternative text in the option rendered label. r=dom-core-reviewers,credential-management-reviewers,webidl,layout-reviewers,hsivonen,emilio,dimi
-      2026-11-24  f9f078d0395d  Bug 2032135 - Render the optgroup label through a UA shadow tree. r=devtools-reviewers,firefox-style-system-reviewers,layout-reviewers,nchevobbe,emilio
-      2026-11-24  dae990719f09  Bug 2071929 - Part 2: Include image alternative text in the option rendered label. r=dom-core-reviewers,credential-management-reviewers,webidl,layout-reviewers,hsivonen,emilio,dimi
-      2026-11-24  f4c2165de91f  Bug 2032135 - Render the optgroup label through a UA shadow tree. r=devtools-reviewers,firefox-style-system-reviewers,layout-reviewers,nchevobbe,emilio
-      2026-11-14  d93dc67b4313  Bug 2092030 - Clean up dom.closewatcher.enabled flag r=dom-core-reviewers,geckoview-reviewers,webidl,devtools-reviewers,layout-reviewers,emilio,nchevobbe,hsivonen,ohall
-      2026-11-03  ca13b3aa25e6  Bug 2087206 - Part 1 - Don't lose focus when transitioning to disabled= r=layout-reviewers,emilio
-      2026-09-03  3b182041b584  Bug 2068709 - Count listbox rows from the DOM's option list r=emilio,layout-reviewers
-      2026-08-23  629b57335e42  Bug 2065649 - Build option list by deeply traversing select subtree r=emilio,firefox-style-system-reviewers,layout-reviewers
-      2026-08-22  0e741ea3df9a  Bug 2065649 - Build option list by deeply traversing select subtree r=emilio,firefox-style-system-reviewers,layout-reviewers
-      2026-08-22  e58cc33eaf2d  Bug 2065649 - Build option list by deeply traversing select subtree r=emilio,firefox-style-system-reviewers,layout-reviewers
-      2026-07-23  0772f850bc1e  Bug 2044275 - Wire up ::picker, showing instead of SelectParent when appearance:base r=firefox-style-system-reviewers,emilio
-      2026-06-24  e5496e9b6f78  Bug 2044275 - Wire up ::picker, showing instead of SelectParent when appearance:base r=firefox-style-system-reviewers,emilio
-      2026-06-23  3b2d037c6a52  Bug 2044275 - Wire up ::picker, showing instead of SelectParent when appearance:base r=firefox-style-system-reviewers,emilio
-      2026-06-18  a3b426449873  Bug 2048302 - Plumb select pseudos through animation pipeline r=layout-reviewers,firefox-style-system-reviewers,emilio
-      2026-06-17  557a2c952304  Bug 2044275 - Wire up ::picker, showing instead of SelectParent when appearance:base r=firefox-style-system-reviewers,emilio
-      2026-06-11  a804178a6112  Bug 2041004 - Make ::picker-icon generated content, add UA styles r=layout-reviewers,firefox-style-system-reviewers,emilio
-      2026-06-11  03f4244d5907  Bug 2018902 - Part 2: Add CustomElementRegistry option to ShadowRoot init r=dom-core-reviewers,webidl,smaug,edgar
-
-[18] Jan-Niklas Jaeschke  —  20 patch(es)
-    ----------------------------------------------------------------------
+      2026-12-09  4a7c0725c814  Bug 2102674 - Replace `RangeBoundaryBase::Offset(OffsetFilter)` with `ValidOffset()` and `ValidOrInvalidOffset()`. r=dom-core-reviewers,smaug
       2026-12-02  24ee853c9fe2  Bug 2098621 - Run the initial ScrollToRef from a script runner. r=emilio,layout-reviewers
       2026-12-01  32392fd0d91c  Bug 2099554, part 3 - Limit the selection decoration overflow lookup in nsTextFrame::ReflowText to the reflowed content. r=layout-reviewers,jfkthame
       2026-12-01  b5cecca893f8  Bug 2099554, part 2 - Skip selections that can't draw decorations in the nsTextFrame::UnionAdditionalOverflow selection check. r=layout-reviewers,jfkthame
@@ -1129,8 +1082,33 @@ Known aliases (applied in HTML report, NOT below):
       2026-07-28  17062a84ca5d  Bug 2057778 - Verify target document after ancestor revealing algorithm in GoToAnchor. r=emilio,layout-reviewers
       2026-07-14  266698a46754  Bug 1765676 - Use sticky activation for beforeunload interaction check. r=emilio,edgar
 
-[19] Sylvestre Ledru  —  20 patch(es)
+[17] Nicolas Chevobbe  —  21 patch(es)
     ----------------------------------------------------------------------
+      2026-11-19  8320de45348f  Bug 2074468 - [devtools] Fix Servo_GetComputationSteps for space and comma separated values. r=layout-reviewers,firefox-style-system-reviewers,emilio,dshin
+      2026-11-19  fb3c7f36f26d  Bug 2088796 - Pass property_id to style::substitution::substitute in compute_arbritrary_substitution_functions. r=layout-reviewers,devtools-reviewers,firefox-style-system-reviewers,emilio,jdescottes.
+      2026-10-15  c10ba6044e70  Bug 2081765 - Add InspectorUtils method to know if a given rule supports declarations. r=layout-reviewers,firefox-style-system-reviewers,emilio,webidl.
+      2026-10-12  2ef09bbf347c  Bug 2004379 - Add rule SupportsOptions for InspectorUtils.supports to check support for a given rule type. r=layout-reviewers,firefox-style-system-reviewers,dshin,emilio,devtools-reviewers.
+      2026-10-09  eb0a1c052905  Bug 2075977 - Use element owner doc to retrieve style data in InspectorUtils::GetComputationSteps / InspectorUtils::GetSubstitutedValue. r=emilio,layout-reviewers.
+      2026-10-06  e83eb2f74fe0  Bug 2072512 - [devtools] Fix InspectorUtils.valueMatchesSyntax() when value is using random(). r=layout-reviewers,devtools-reviewers,firefox-style-system-reviewers,dshin,jdescottes
+      2026-09-22  e3dd2875dd54  Bug 2074405 - Accept simple dimension and percentage expressions in Servo_GetComputationSteps. r=layout-reviewers,firefox-style-system-reviewers,emilio.
+      2026-09-22  0d52f7be75a7  Bug 2070166 - [devtools] Add InspectorUtils method that returns the substituted value of a given expression. r=layout-reviewers,firefox-style-system-reviewers,emilio
+      2026-09-22  701fcd6a6659  Bug 2041621 - [devtools] Handle percentage values in InspectorUtils.getComputationSteps. r=layout-reviewers,devtools-reviewers,firefox-style-system-reviewers,emilio,ochameau.
+      2026-09-22  7851e55b7c87  Bug 2074405 - Accept simple dimension and percentage expressions in Servo_GetComputationSteps. r=layout-reviewers,firefox-style-system-reviewers,emilio.
+      2026-09-22  2481988c660f  Bug 2070166 - [devtools] Add InspectorUtils method that returns the substituted value of a given expression. r=layout-reviewers,firefox-style-system-reviewers,emilio
+      2026-09-22  bec60f3c6890  Bug 2041621 - [devtools] Handle percentage values in InspectorUtils.getComputationSteps. r=layout-reviewers,devtools-reviewers,firefox-style-system-reviewers,emilio,ochameau.
+      2026-09-15  b80ea88aa8d4  Bug 2068507 - Fix CSSStyleRule#selectorMatchesElement for ::part() + nested shadow elements. r=layout-reviewers,firefox-style-system-reviewers,emilio.
+      2026-09-09  59fecf00c074  Bug 2063528 - Use nsCString / UTF8String for InspectorUtils.getComputationSteps. r=emilio,firefox-style-system-reviewers,layout-reviewers.
+      2026-08-13  b0120a627591  Bug 2041622 - Handle substitution functions in InspectorUtils.getComputationSteps. r=firefox-style-system-reviewers,layout-reviewers,emilio.
+      2026-08-13  055aad1198fb  Bug 2041622 - Handle substitution functions in InspectorUtils.getComputationSteps. r=firefox-style-system-reviewers,layout-reviewers,emilio.
+      2026-07-23  469ab59699d3  Bug 2057178 - Make <splitter> handle items in Grid container. r=emilio,layout-reviewers.
+      2026-07-03  986ece090c28  Bug 2050065 - [devtools] Pass binding element instead of pseudo element to InspectorUtils.getComputationSteps. r=devtools-reviewers,ochameau.
+      2026-07-03  438f1c55749a  Bug 2050065 - [devtools] Pass binding element instead of pseudo element to InspectorUtils.getComputationSteps. r=devtools-reviewers,ochameau.
+      2026-07-02  40421c9e24d1  Bug 2052106 - [devtools] Add test for progress() in InspectorUtils.getComputationSteps. r=layout-reviewers,emilio
+      2026-06-18  f3c5786ff02a  Bug 2048608 - Fix test_getComputationSteps.html beta simulation perma fail. r=dshin,layout-reviewers.
+
+[18] Sylvestre Ledru  —  21 patch(es)
+    ----------------------------------------------------------------------
+      2026-12-09  fd58e00143c4  Bug 2096593 - Point the Firefox source docs links to source.firefox.dev/docs/. r=webdriver-reviewers,Standard8,fluent-reviewers,firefox-source-docs-reviewers,necko-reviewers,extension-reviewers,media-playback-reviewers,webidl,devtools-reviewers,sync-reviewers,places-reviewers,desktop-theme-reviewers,win-reviewers,urlbar-reviewers,layout-reviewers,ai-platform-reviewers,ai4dev-reviewers,sandbox-reviewers,gtk-reviewers,crashreporting-reviewers,desktop-integrations-reviewers,jdescottes,manuel,gsvelto,flod,valentin,bobowen,jjaschke,emilio,janerik,valentinp,rpl,suhaib,padenot,perftest-reviewers,ipc-reviewers,sparky,twisniewski,shtrom,ahal,smaug,gfx-webrender-reviewers,gfx-angle-reviewers,gfx-colorman-reviewers,gstoll,bradwerth,aborondo,bhearsum,gw,nrishel DOT_GITHUB_OVERRIDE
       2026-12-04  29358accd8a8  Bug 2101424 - Part 4 - Silence ruff PLR0912, PLR0913 and PLR0915 in the remaining directories. r=linter-reviewers,webdriver-reviewers,webrtc-reviewers,crashreporting-reviewers,Sasha,sergesanspaille,mjf
       2026-11-23  ad741e558fa8  Bug 2096470 - Remove null checks of pointers that can't be null in layout/base and layout/generic. r=layout-reviewers,emilio
       2026-11-23  4e5d9b3b964a  Bug 2096467 - Reject a null URI in nsStyleSheetService::LoadAndRegisterSheet before using it. r=firefox-style-system-reviewers,emilio
@@ -1152,7 +1130,73 @@ Known aliases (applied in HTML report, NOT below):
       2026-06-29  95cd350611eb  Bug 2038819 - Convert layout/docs RST to Markdown r=layout-reviewers,emilio
       2026-06-26  f78bb5507e15  Bug 2050613 - Fix axis mixup in GetScrollCompensatedSidesFor (Coverity CID 1678404) r=layout-reviewers,dshin
 
-[20] serge-sans-paille  —  19 patch(es)
+[19] Florian Quèze  —  19 patch(es)
+    ----------------------------------------------------------------------
+      2026-12-08  232ab7b40b24  Bug 2095777 - Flush layout before loading the cross-origin iframe in test_event_target_radius.html, r=dom-core-reviewers,smaug.
+      2026-11-27  931b7e2a09e2  Bug 2095794 - Run mochitest-plain-repeat on autoland and mozilla-central, r=taskgraph-reviewers,ahal.
+      2026-11-23  790d02648e06  Bug 2077709 - Remove the navigation rate limit overrides, r=gfx-reviewers,bradwerth.
+      2026-11-23  888a4c36b455  Bug 2077709 - Remove the navigation rate limit overrides, r=gfx-reviewers,bradwerth.
+      2026-11-23  1f1a7824a4fb  Bug 1113676 - Add resource timing entries for images reused from the image cache by another document, r=gfx-reviewers,firefox-style-system-reviewers,bradwerth,emilio.
+      2026-11-23  f3468d5361e7  Bug 2095781 - Clear the style sheet cache in tests that expect CSS errors, r=firefox-style-system-reviewers,emilio.
+      2026-11-20  e790547cd8e2  Bug 2094702 - Make the font URLs of test_font_loading_api.html unique to each run of the test, r=firefox-style-system-reviewers,emilio.
+      2026-11-04  66add401cdbb  Bug 2086762 - Don't let the selection scroll queued by focusing a text control scroll the page after it loses focus, r=dom-core-reviewers,masayuki,smaug.
+      2026-11-01  c8dd105f2af8  Bug 2086751 - Allow for real viewport scrollbars in test_viewport_scrollbar_causing_reflow.html, r=firefox-style-system-reviewers,emilio.
+      2026-10-26  593eefcb55f6  Bug 2084575 - Re-enable tests disabled on debug, opt or asan builds that pass there on try. r=aryx,webdriver-reviewers,credential-management-reviewers,permissions-reviewers,layout-reviewers,whimboo,timhuang,tnikkel,dimi
+      2026-10-08  6f7037f8e865  Bug 2079736 - Remove macOS 14.70 conditions from mochitest suites that no longer run there. r=aryx,media-playback-reviewers,search-reviewers,webrtc-reviewers,devtools-reviewers,tabbrowser-reviewers,places-reviewers,firefox-style-system-reviewers,sandbox-reviewers,niklas,Standard8,dshin,aosmond,bobowen,mjf,bomsy
+      2026-10-07  a9b6bb23e58f  Bug 2078158 - Re-enable tests disabled on TSan that pass there on try. r=aryx,necko-reviewers,ipc-reviewers,devtools-reviewers,firefox-style-system-reviewers,layout-reviewers,Gijs,dshin,valentin,jdescottes,mccr8
+      2026-10-07  5d6730069fc8  Bug 2078158 - Re-enable tests disabled on Linux that pass there on try. r=aryx,necko-reviewers,webdriver-reviewers,webcompat-reviewers,media-playback-reviewers,webrtc-reviewers,devtools-reviewers,dom-storage-reviewers,firefox-style-system-reviewers,layout-reviewers,device-api-reviewers,Sasha,Gijs,padenot,twisniewski,gstoll,dshin,jdescottes,bwc,masayuki,edgar,valentin,jesup
+      2026-10-07  c56d6aa21d08  Bug 2078158 - Re-enable tests disabled on Windows that pass there on try. r=aryx,necko-reviewers,mtigley,webcompat-reviewers,extension-reviewers,settings-reviewers,application-update-reviewers,credential-management-reviewers,search-reviewers,webrtc-reviewers,devtools-reviewers,tabbrowser-reviewers,profiler-reviewers,migration-reviewers,urlbar-reviewers,firefox-style-system-reviewers,layout-reviewers,sandbox-reviewers,crashreporting-reviewers,Gijs,Standard8,manuel,gcardieri,niklas,twisniewski,bobowen,dshin,canova,jdescottes,bwc,mconley,cdupuis,valentin,robwu
+      2026-09-29  fe46b2cfe466  Bug 2076017 - Re-enable tests disabled on macOS 15 AArch64 that pass there on try. r=aryx,necko-reviewers,webcompat-reviewers,extension-reviewers,settings-reviewers,media-playback-reviewers,credential-management-reviewers,devtools-reviewers,places-reviewers,dom-storage-reviewers,firefox-style-system-reviewers,layout-reviewers,crashreporting-reviewers,mkennedy,emz,Mardak,aosmond,twisniewski,tnikkel,jdescottes,gsvelto,dimi,valentin,jari,dshin,robwu
+      2026-09-05  a2ae8bedb33c  Bug 2069345 - Remove test.wait300msAfterTabSwitch from tests fixed by waiting for the tab to be reflowed. r=firefox-desktop-core-reviewers ,search-reviewers,tabbrowser-reviewers,layout-reviewers,nsharpley,dshin,scunnane,Gijs
+      2026-09-05  4ec29ad67988  Bug 2069345 - Remove test.wait300msAfterTabSwitch from remaining tests that already pass without it. r=firefox-desktop-core-reviewers ,necko-reviewers,media-playback-reviewers,layout-reviewers,padenot,valentin,dshin,Gijs
+      2026-09-01  1201fa6527ed  Bug 2001695 - Ignore tooltip mouseouts from nodes we aren't tracking, r=layout-reviewers,emilio.
+      2026-08-28  6ba803cc5c7c  Bug 2067151 - Treat a missing drag service as no drag in the tooltip listener, r=layout-reviewers,emilio.
+
+[20] Keith Cirkel  —  19 patch(es)
+    ----------------------------------------------------------------------
+      2026-12-02  07e11d7fc3b0  Bug 2077280 - Apply base-select css with customizable_select pref r=dom-core-reviewers,firefox-style-system-reviewers,emilio,jjaschke
+      2026-12-02  5e8a8091f674  Bug 2099434 - Keep nested from controls in base-select out of base appearance subtree r=emilio,firefox-style-system-reviewers
+      2026-11-27  85073cfa42b7  Bug 2071929 - Part 2: Include image alternative text in the option rendered label. r=dom-core-reviewers,credential-management-reviewers,webidl,layout-reviewers,hsivonen,emilio,dimi
+      2026-11-26  1f7d73f402ce  Bug 2071929 - Part 2: Include image alternative text in the option rendered label. r=dom-core-reviewers,credential-management-reviewers,webidl,layout-reviewers,hsivonen,emilio,dimi
+      2026-11-25  12d1b22f9540  Bug 2032135 - Render the optgroup label through a UA shadow tree. r=devtools-reviewers,firefox-style-system-reviewers,layout-reviewers,nchevobbe,emilio
+      2026-11-24  dc8276117103  Bug 2071929 - Part 2: Include image alternative text in the option rendered label. r=dom-core-reviewers,credential-management-reviewers,webidl,layout-reviewers,hsivonen,emilio,dimi
+      2026-11-24  f9f078d0395d  Bug 2032135 - Render the optgroup label through a UA shadow tree. r=devtools-reviewers,firefox-style-system-reviewers,layout-reviewers,nchevobbe,emilio
+      2026-11-24  dae990719f09  Bug 2071929 - Part 2: Include image alternative text in the option rendered label. r=dom-core-reviewers,credential-management-reviewers,webidl,layout-reviewers,hsivonen,emilio,dimi
+      2026-11-24  f4c2165de91f  Bug 2032135 - Render the optgroup label through a UA shadow tree. r=devtools-reviewers,firefox-style-system-reviewers,layout-reviewers,nchevobbe,emilio
+      2026-11-14  d93dc67b4313  Bug 2092030 - Clean up dom.closewatcher.enabled flag r=dom-core-reviewers,geckoview-reviewers,webidl,devtools-reviewers,layout-reviewers,emilio,nchevobbe,hsivonen,ohall
+      2026-11-03  ca13b3aa25e6  Bug 2087206 - Part 1 - Don't lose focus when transitioning to disabled= r=layout-reviewers,emilio
+      2026-09-03  3b182041b584  Bug 2068709 - Count listbox rows from the DOM's option list r=emilio,layout-reviewers
+      2026-08-23  629b57335e42  Bug 2065649 - Build option list by deeply traversing select subtree r=emilio,firefox-style-system-reviewers,layout-reviewers
+      2026-08-22  0e741ea3df9a  Bug 2065649 - Build option list by deeply traversing select subtree r=emilio,firefox-style-system-reviewers,layout-reviewers
+      2026-08-22  e58cc33eaf2d  Bug 2065649 - Build option list by deeply traversing select subtree r=emilio,firefox-style-system-reviewers,layout-reviewers
+      2026-07-23  0772f850bc1e  Bug 2044275 - Wire up ::picker, showing instead of SelectParent when appearance:base r=firefox-style-system-reviewers,emilio
+      2026-06-24  e5496e9b6f78  Bug 2044275 - Wire up ::picker, showing instead of SelectParent when appearance:base r=firefox-style-system-reviewers,emilio
+      2026-06-23  3b2d037c6a52  Bug 2044275 - Wire up ::picker, showing instead of SelectParent when appearance:base r=firefox-style-system-reviewers,emilio
+      2026-06-18  a3b426449873  Bug 2048302 - Plumb select pseudos through animation pipeline r=layout-reviewers,firefox-style-system-reviewers,emilio
+
+[21] Mayank Bansal  —  19 patch(es)
+    ----------------------------------------------------------------------
+      2026-12-10  e213d228fcc8  Bug 2102101 - Test stylesheet invalidations keyed on attribute selectors. r=firefox-style-system-reviewers,emilio
+      2026-12-09  5ea2d93924fe  Bug 2101998 - Keep a scrolled grid container's grid area in its scrollable overflow when its overflow areas are updated without a reflow. r=layout-reviewers,emilio
+      2026-12-09  850979eddb7b  Bug 2029396 - Stop looking for an SVG text run boundary at the end of the current frame. r=firefox-svg-reviewers,longsonr
+      2026-12-08  3e4f14b1b47a  Bug 2102414 - Only reflow the canvas's abspos children for containing block size changes. r=layout-reviewers,emilio
+      2026-12-08  3e948c06de7b  Bug 2102334 - Part 1: Tell abspos children when the root block's height changes. r=layout-reviewers,emilio,dshin
+      2026-11-28  17933c12e87e  Bug 2098919 - Look for the line to add frames to near the previous line change. r=layout-reviewers,jfkthame
+      2026-11-28  fa48a8b58a23  Bug 2098919 - Look for removed frames near the line of the previous removal. r=layout-reviewers,jfkthame
+      2026-11-23  236e3be3ba7d  Bug 2030982 - Don't reset counter text that hasn't changed. r=layout-reviewers,emilio
+      2026-11-20  e55ef1ec5b3b  Bug 1968415 - Don't send SetInputContext to the parent when focus moves between non-editable elements and IME stays disabled with the same context r=dom-core-reviewers,masayuki
+      2026-11-19  c07ca4bfaf1d  Bug 2092063 - Part 2: Treat hidden scrollbar parts like content-visibility: hidden content. r=layout-reviewers,emilio
+      2026-11-19  296344361e74  Bug 2092063 - Part 1: Don't keep hidden scrollbars up to date. r=layout-reviewers,emilio
+      2026-11-19  95a6289da598  Bug 2092063 - Part 2: Treat hidden scrollbar parts like content-visibility: hidden content. r=layout-reviewers,emilio
+      2026-11-19  d0da298f4305  Bug 2092063 - Part 1: Don't keep hidden scrollbars up to date. r=layout-reviewers,emilio
+      2026-11-18  6f3c02233b35  Bug 2092063 - Part 2: Treat hidden scrollbar parts like content-visibility: hidden content. r=layout-reviewers,emilio
+      2026-11-18  4bb1140881bb  Bug 2092063 - Part 1: Don't keep hidden scrollbars up to date. r=layout-reviewers,emilio
+      2026-11-12  920eb37441ba  Bug 2086165 - Part 3: Avoid intrinsic-size invalidation for non-float placeholder changes. r=layout-reviewers,emilio,firefox-style-system-reviewers
+      2026-11-12  2199eb1a2f46  Bug 2086165 - Part 2: Ignore fixed block-size descendants when checking flex item dependencies. r=layout-reviewers,emilio,firefox-style-system-reviewers
+      2026-11-12  77117a9fb8e5  Bug 2086165 - Part 1: Avoid propagating absolute-positioned block-size dependencies to ancestors. r=layout-reviewers,emilio
+      2026-10-30  0a001fac52aa  Bug 2086927 - Avoid ScrollRectIntoView IPC for top-level content documents r=layout-reviewers,hiro
+
+[22] serge-sans-paille  —  19 patch(es)
     ----------------------------------------------------------------------
       2026-12-07  6dda139f5624  Bug 2082784 - Avoid potential overflow when aligning the char and container center r=layout-reviewers,emilio
       2026-12-04  d971ce59d7ac  Bug 2082784 - Avoid potential overflow when aligning the char and container center r=layout-reviewers,emilio
@@ -1174,29 +1218,10 @@ Known aliases (applied in HTML report, NOT below):
       2026-07-07  400a2309dafe  Bug 2052893 - Turn on modernize-use-std-numbers clang tidy's pass r=emilio,necko-reviewers,media-playback-reviewers,layout-reviewers,alwu,kershaw,win-reviewers,gstoll
       2026-06-18  5bd2bdf96845  Bug 2047510 - Activate clang-tidy's modernize-type-traits check r=sylvestre,media-playback-reviewers,webrtc-reviewers,firefox-style-system-reviewers,layout-reviewers,janerik,aosmond,TYLin,bwc,emilio
 
-[21] Florian Quèze  —  18 patch(es)
+[23] Daniel Holbert  —  18 patch(es)
     ----------------------------------------------------------------------
-      2026-11-27  931b7e2a09e2  Bug 2095794 - Run mochitest-plain-repeat on autoland and mozilla-central, r=taskgraph-reviewers,ahal.
-      2026-11-23  790d02648e06  Bug 2077709 - Remove the navigation rate limit overrides, r=gfx-reviewers,bradwerth.
-      2026-11-23  888a4c36b455  Bug 2077709 - Remove the navigation rate limit overrides, r=gfx-reviewers,bradwerth.
-      2026-11-23  1f1a7824a4fb  Bug 1113676 - Add resource timing entries for images reused from the image cache by another document, r=gfx-reviewers,firefox-style-system-reviewers,bradwerth,emilio.
-      2026-11-23  f3468d5361e7  Bug 2095781 - Clear the style sheet cache in tests that expect CSS errors, r=firefox-style-system-reviewers,emilio.
-      2026-11-20  e790547cd8e2  Bug 2094702 - Make the font URLs of test_font_loading_api.html unique to each run of the test, r=firefox-style-system-reviewers,emilio.
-      2026-11-04  66add401cdbb  Bug 2086762 - Don't let the selection scroll queued by focusing a text control scroll the page after it loses focus, r=dom-core-reviewers,masayuki,smaug.
-      2026-11-01  c8dd105f2af8  Bug 2086751 - Allow for real viewport scrollbars in test_viewport_scrollbar_causing_reflow.html, r=firefox-style-system-reviewers,emilio.
-      2026-10-26  593eefcb55f6  Bug 2084575 - Re-enable tests disabled on debug, opt or asan builds that pass there on try. r=aryx,webdriver-reviewers,credential-management-reviewers,permissions-reviewers,layout-reviewers,whimboo,timhuang,tnikkel,dimi
-      2026-10-08  6f7037f8e865  Bug 2079736 - Remove macOS 14.70 conditions from mochitest suites that no longer run there. r=aryx,media-playback-reviewers,search-reviewers,webrtc-reviewers,devtools-reviewers,tabbrowser-reviewers,places-reviewers,firefox-style-system-reviewers,sandbox-reviewers,niklas,Standard8,dshin,aosmond,bobowen,mjf,bomsy
-      2026-10-07  a9b6bb23e58f  Bug 2078158 - Re-enable tests disabled on TSan that pass there on try. r=aryx,necko-reviewers,ipc-reviewers,devtools-reviewers,firefox-style-system-reviewers,layout-reviewers,Gijs,dshin,valentin,jdescottes,mccr8
-      2026-10-07  5d6730069fc8  Bug 2078158 - Re-enable tests disabled on Linux that pass there on try. r=aryx,necko-reviewers,webdriver-reviewers,webcompat-reviewers,media-playback-reviewers,webrtc-reviewers,devtools-reviewers,dom-storage-reviewers,firefox-style-system-reviewers,layout-reviewers,device-api-reviewers,Sasha,Gijs,padenot,twisniewski,gstoll,dshin,jdescottes,bwc,masayuki,edgar,valentin,jesup
-      2026-10-07  c56d6aa21d08  Bug 2078158 - Re-enable tests disabled on Windows that pass there on try. r=aryx,necko-reviewers,mtigley,webcompat-reviewers,extension-reviewers,settings-reviewers,application-update-reviewers,credential-management-reviewers,search-reviewers,webrtc-reviewers,devtools-reviewers,tabbrowser-reviewers,profiler-reviewers,migration-reviewers,urlbar-reviewers,firefox-style-system-reviewers,layout-reviewers,sandbox-reviewers,crashreporting-reviewers,Gijs,Standard8,manuel,gcardieri,niklas,twisniewski,bobowen,dshin,canova,jdescottes,bwc,mconley,cdupuis,valentin,robwu
-      2026-09-29  fe46b2cfe466  Bug 2076017 - Re-enable tests disabled on macOS 15 AArch64 that pass there on try. r=aryx,necko-reviewers,webcompat-reviewers,extension-reviewers,settings-reviewers,media-playback-reviewers,credential-management-reviewers,devtools-reviewers,places-reviewers,dom-storage-reviewers,firefox-style-system-reviewers,layout-reviewers,crashreporting-reviewers,mkennedy,emz,Mardak,aosmond,twisniewski,tnikkel,jdescottes,gsvelto,dimi,valentin,jari,dshin,robwu
-      2026-09-05  a2ae8bedb33c  Bug 2069345 - Remove test.wait300msAfterTabSwitch from tests fixed by waiting for the tab to be reflowed. r=firefox-desktop-core-reviewers ,search-reviewers,tabbrowser-reviewers,layout-reviewers,nsharpley,dshin,scunnane,Gijs
-      2026-09-05  4ec29ad67988  Bug 2069345 - Remove test.wait300msAfterTabSwitch from remaining tests that already pass without it. r=firefox-desktop-core-reviewers ,necko-reviewers,media-playback-reviewers,layout-reviewers,padenot,valentin,dshin,Gijs
-      2026-09-01  1201fa6527ed  Bug 2001695 - Ignore tooltip mouseouts from nodes we aren't tracking, r=layout-reviewers,emilio.
-      2026-08-28  6ba803cc5c7c  Bug 2067151 - Treat a missing drag service as no drag in the tooltip listener, r=layout-reviewers,emilio.
-
-[22] Daniel Holbert  —  16 patch(es)
-    ----------------------------------------------------------------------
+      2026-12-08  b006e44f7f44  Bug 2102946: Increase fuzzy pixel-count tolerance for reftest 1553571-2.html. r=layout-reviewers,intermittent-reviewers,dshin,aryx
+      2026-12-08  bc8b92f81f8f  Bug 2024425 followup: add crashtest. r=jwatt
       2026-12-04  fc71c075f8ef  Bug 2100649: Remove telemetry for FilteredCrossOriginIFrame. r=layout-reviewers,emilio
       2026-11-23  c426506ec29f  Bug 2088656: Upgrade diagnostic assert to release assert in PresShell::DoFlushPendingNotifications. r=layout-reviewers,jwatt
       2026-11-06  13cb7320aa23  Bug 2089710 - Treat block size as indefinite on a multicol element that is an auto-main-size flex item in an auto-sized flex container. r=layout-reviewers,emilio
@@ -1213,23 +1238,6 @@ Known aliases (applied in HTML report, NOT below):
       2026-08-05  6a1779dd7e94  Bug 2060970: Use range-based for-loop (and avoid unnecessary refcount traffic) in PresShell::MaybeReflowForInflationScreenSizeChange(). r=layout-reviewers,dshin
       2026-08-05  7e13dea1e55d  Bug 2060925: Move the aDefaultAnchorValid check earlier in GetAutoResolutionOverrideParams. r=layout-reviewers,firefox-style-system-reviewers,dshin
       2026-07-27  06b6d4fe57bd  Bug 2054354: Properly handle case where inline axis is bottom-to-top when drawing fragmented borders. r=layout-reviewers,TYLin
-
-[23] Mayank Bansal  —  14 patch(es)
-    ----------------------------------------------------------------------
-      2026-11-28  17933c12e87e  Bug 2098919 - Look for the line to add frames to near the previous line change. r=layout-reviewers,jfkthame
-      2026-11-28  fa48a8b58a23  Bug 2098919 - Look for removed frames near the line of the previous removal. r=layout-reviewers,jfkthame
-      2026-11-23  236e3be3ba7d  Bug 2030982 - Don't reset counter text that hasn't changed. r=layout-reviewers,emilio
-      2026-11-20  e55ef1ec5b3b  Bug 1968415 - Don't send SetInputContext to the parent when focus moves between non-editable elements and IME stays disabled with the same context r=dom-core-reviewers,masayuki
-      2026-11-19  c07ca4bfaf1d  Bug 2092063 - Part 2: Treat hidden scrollbar parts like content-visibility: hidden content. r=layout-reviewers,emilio
-      2026-11-19  296344361e74  Bug 2092063 - Part 1: Don't keep hidden scrollbars up to date. r=layout-reviewers,emilio
-      2026-11-19  95a6289da598  Bug 2092063 - Part 2: Treat hidden scrollbar parts like content-visibility: hidden content. r=layout-reviewers,emilio
-      2026-11-19  d0da298f4305  Bug 2092063 - Part 1: Don't keep hidden scrollbars up to date. r=layout-reviewers,emilio
-      2026-11-18  6f3c02233b35  Bug 2092063 - Part 2: Treat hidden scrollbar parts like content-visibility: hidden content. r=layout-reviewers,emilio
-      2026-11-18  4bb1140881bb  Bug 2092063 - Part 1: Don't keep hidden scrollbars up to date. r=layout-reviewers,emilio
-      2026-11-12  920eb37441ba  Bug 2086165 - Part 3: Avoid intrinsic-size invalidation for non-float placeholder changes. r=layout-reviewers,emilio,firefox-style-system-reviewers
-      2026-11-12  2199eb1a2f46  Bug 2086165 - Part 2: Ignore fixed block-size descendants when checking flex item dependencies. r=layout-reviewers,emilio,firefox-style-system-reviewers
-      2026-11-12  77117a9fb8e5  Bug 2086165 - Part 1: Avoid propagating absolute-positioned block-size dependencies to ancestors. r=layout-reviewers,emilio
-      2026-10-30  0a001fac52aa  Bug 2086927 - Avoid ScrollRectIntoView IPC for top-level content documents r=layout-reviewers,hiro
 
 [24] Jonathan Watt  —  13 patch(es)
     ----------------------------------------------------------------------
@@ -1276,7 +1284,20 @@ Known aliases (applied in HTML report, NOT below):
       2026-06-26  f50d8fe9e4ca  Bug 2044602 - Resolve the percentage value of text-decoration-inset. r=layout-reviewers,emilio
       2026-06-26  782d5f393d77  Bug 2044602 - Parse <lenght-percentage> for text-decoration-inset. r=firefox-style-system-reviewers,layout-reviewers,emilio
 
-[27] Tom Schuster  —  9 patch(es)
+[27] Emily McDonough  —  10 patch(es)
+    ----------------------------------------------------------------------
+      2026-12-08  309fc8fbb19d  Bug 2095618 Part 2 - Avoid coordinate overflow when calculating inline intrinsic sizes. r=layout-reviewers,dshin
+      2026-12-08  d8a33cb6f6bb  Bug 2095618 Part 1 - Refactor common padding/border/margin calculations in nsContainerFrame::DoInlineIntrinsicISize into a separate helper. r=layout-reviewers,dshin
+      2026-12-08  99a6eb69948d  Bug 2095618 Part 2 - Avoid coordinate overflow when calculating inline intrinsic sizes. r=layout-reviewers,dshin
+      2026-12-08  e1641b319a17  Bug 2095618 Part 1 - Refactor common padding/border/margin calculations in nsContainerFrame::DoInlineIntrinsicISize into a separate helper. r=layout-reviewers,dshin
+      2026-08-31  ec543095aef8  Bug 2064453 - Consider collapsing margin when computing the resulting size when clamping for line-clamp r=layout-reviewers,jfkthame,dshin
+      2026-07-20  67a857787dca  Bug 1856162 Part 2 - Add tests for printing PDFs with scale factors greater than 100% r=layout-reviewers,dholbert
+      2026-07-20  659144b819cf  Bug 1856162 Part 1 - Allow scaling a PDF beyond its normal page-size. r=dholbert
+      2026-07-20  85970edefd46  Bug 1856162 Part 2 - Add tests for printing PDFs with scale factors greater than 100% r=layout-reviewers,dholbert
+      2026-07-20  8983b5063259  Bug 1856162 Part 1 - Allow scaling a PDF beyond its normal page-size. r=dholbert
+      2026-06-22  c5cce91ca065  Bug 2045142 - Do not delete this in StyleSheetInfo. r=firefox-style-system-reviewers,emilio
+
+[28] Tom Schuster  —  9 patch(es)
     ----------------------------------------------------------------------
       2026-11-03  41458fb82cb5  Bug 2084920 - Part 1: Check CSP for redirects from nsContentPolicy instead of CSPService. r=emilio,layout-reviewers
       2026-09-25  188de83ff360  Bug 2074026 - Remove legacy_constructor for nsContentPolicy. r=emilio,layout-reviewers
@@ -1288,7 +1309,7 @@ Known aliases (applied in HTML report, NOT below):
       2026-08-10  77a9efb13320  Bug 2058894 - Use reference files instead of srcdoc in test_context_properties_allowed_domains.html. r=emilio
       2026-08-10  423b147b2d48  Bug 2058894 - Load the print preview downloadable font iframes from a file instead of srcdoc. r=layout-reviewers,emilio
 
-[28] Andreas Farre  —  8 patch(es)
+[29] Andreas Farre  —  8 patch(es)
     ----------------------------------------------------------------------
       2026-09-23  377a7e870f40  Bug 2069288 - Make tests using XSLT flip the pref on. r=dom-core-reviewers,layout-reviewers,dom-worker-reviewers,emilio,smaug,edenchuang
       2026-09-17  164755da5c04  Bug 2069288 - Make tests using XSLT flip the pref on. r=dom-core-reviewers,layout-reviewers,dom-worker-reviewers,emilio,smaug,edenchuang
@@ -1299,7 +1320,7 @@ Known aliases (applied in HTML report, NOT below):
       2026-09-08  6c93022a4ecf  Bug 1922677 - Rate limit every navigation. r=smaug,zcorpan,firefox-style-system-reviewers,emilio
       2026-09-08  3e4bb75e2b5f  Bug 1922677 - Rate limit every navigation. r=smaug,zcorpan,firefox-style-system-reviewers,emilio
 
-[29] Olli Pettay  —  8 patch(es)
+[30] Olli Pettay  —  8 patch(es)
     ----------------------------------------------------------------------
       2026-10-23  82f4dd8c423c  Bug 2084709 - Keep painting the previous document until the first frame of an inbound cross-document view transition has been composited, r=emilio
       2026-10-19  2e120cf67c05  Bug 1881438 - Implement pageswap event, r=farre,webidl
@@ -1310,7 +1331,7 @@ Known aliases (applied in HTML report, NOT below):
       2026-07-31  7159d5f975aa  Bug 2057204 - use the right AddSystemEventListener variant with nsFileControlFrame::mMouseListener, r=edgar
       2026-07-31  87c804268c6f  Bug 2058667, consistently use smart pointers, r=masayuki,TYLin
 
-[30] Diego Escalante  —  7 patch(es)
+[31] Diego Escalante  —  7 patch(es)
     ----------------------------------------------------------------------
       2026-08-25  fc72f33eca1a  Bug 2050547 - Apply the base style for position-try-order when it's sorted to be the best fit instead of always if it fits. r=firefox-style-system-reviewers,layout-reviewers,emilio,dshin
       2026-08-05  8dc93c08cab8  Bug 1911075 - Rename font-stretch to font-width, and make the old property name an alias. r=jfkthame,geckoview-reviewers,webidl,firefox-style-system-reviewers,layout-reviewers,emilio,owlish,dshin,devtools-reviewers,nchevobbe
@@ -1319,16 +1340,6 @@ Known aliases (applied in HTML report, NOT below):
       2026-07-22  d8d8c2379535  Bug 2044157 - Don't zoom shape function twice for clip paths. r=longsonr,boris,firefox-svg-reviewers
       2026-07-02  077f6b4ede4e  Bug 2028142 - Invalidate style container queries that use attr in the rule prelude. r=dshin,emilio,firefox-style-system-reviewers
       2026-06-20  3853f3f0a8a9  Bug 2048959 - Enable ellipse corner parsing and computation for layout mochitests. r=emilio,firefox-style-system-reviewers
-
-[31] Leo Tenenbaum  —  7 patch(es)
-    ----------------------------------------------------------------------
-      2026-11-12  febf06dbbcbc  Bug 2075160 - Go to top of overflow:scroll for downwards caret navigation. r=emilio,layout-reviewers
-      2026-07-17  207ff2d0d827  Bug 2054580 - Don't observe EditContext for mutations in IMEContentObserver. r=masayuki
-      2026-07-16  5634904b26e9  Bug 2054580 - Don't observe EditContext for mutations in IMEContentObserver. r=masayuki
-      2026-06-30  de2974f1f9fc  Bug 2035573 - Start focus navigation from selection if it is a descendant of focused element. r=vhilla,edgar
-      2026-06-22  6d46630b8a71  Bug 2049307 - Reset focus navigation starting point after running focusing steps for fragment navigation. r=layout-reviewers,emilio
-      2026-06-16  359a0e10694b  Bug 2035573 - Start focus navigation from selection if it is a descendant of focused element. r=vhilla,edgar
-      2026-06-11  baa46d0833f8  Bug 2035573 - Start focus navigation from selection if it is a descendant of focused element. r=vhilla,edgar
 
 [32] Rémi Papillié  —  7 patch(es)
     ----------------------------------------------------------------------
@@ -1359,16 +1370,25 @@ Known aliases (applied in HTML report, NOT below):
       2026-11-17  1bcf617a8ba7  Bug 2093884 - Rebuild the text run when an empty text frame takes the bidi levels of the next text. r=emilio
       2026-07-31  03533c9a2c2a  Bug 2055710 - Rename the Windows platform audio session class and its files. r=win-reviewers,handyman,gstoll
 
-[35] Emily McDonough  —  6 patch(es)
+[35] Benoit Goupilleau  —  6 patch(es)
     ----------------------------------------------------------------------
-      2026-08-31  ec543095aef8  Bug 2064453 - Consider collapsing margin when computing the resulting size when clamping for line-clamp r=layout-reviewers,jfkthame,dshin
-      2026-07-20  67a857787dca  Bug 1856162 Part 2 - Add tests for printing PDFs with scale factors greater than 100% r=layout-reviewers,dholbert
-      2026-07-20  659144b819cf  Bug 1856162 Part 1 - Allow scaling a PDF beyond its normal page-size. r=dholbert
-      2026-07-20  85970edefd46  Bug 1856162 Part 2 - Add tests for printing PDFs with scale factors greater than 100% r=layout-reviewers,dholbert
-      2026-07-20  8983b5063259  Bug 1856162 Part 1 - Allow scaling a PDF beyond its normal page-size. r=dholbert
-      2026-06-22  c5cce91ca065  Bug 2045142 - Do not delete this in StyleSheetInfo. r=firefox-style-system-reviewers,emilio
+      2026-12-09  340576f0807d  Bug 2098023 - End the reftest suite once, however the run ends. r=layout-reviewers,dshin
+      2026-12-09  a9076aaea372  Bug 2098023 - End the reftest that was running when the application went away. r=layout-reviewers,dshin
+      2026-12-09  9d1176b257f7  Bug 2098023 - Don't start a reftest when the run stops after a failure. r=layout-reviewers,tnikkel
+      2026-12-09  b188f9627d9c  Bug 2098023 - Report each print reftest once. r=layout-reviewers,tnikkel
+      2026-12-09  a7b0bee1d598  Bug 2098586 - Quit the reftest application on Android when a content process crashes. r=layout-reviewers,dshin
+      2026-11-13  16becd0a2579  Bug 2088049 - Feed AddressSanitizer reports to the parser from wptrunner, mochitest, xpcshell and reftest r=jgraham
 
-[36] Oriol Brufau  —  6 patch(es)
+[36] Helmut Januschka  —  6 patch(es)
+    ----------------------------------------------------------------------
+      2026-12-09  c3942dbe4b64  Bug 2102502 - Rebuild the root frame's display items when an SVG paint resource on the root element changes r=layout-reviewers,tnikkel
+      2026-11-25  94eef5c96390  Bug 1834636 - Apply the root element's clip-path and mask to the canvas background r=layout-reviewers,emilio
+      2026-11-24  1ded72259bd9  Bug 1834636 - Apply the root element's clip-path and mask to the canvas background r=layout-reviewers,emilio
+      2026-11-12  aa137a168125  Bug 2092088 - Remove nsDisplayItem::IsUniform and its overrides. r=emilio,layout-reviewers,jfkthame
+      2026-11-12  34cd3621539b  Bug 1982766 - Part 2: Implement painting of border-shape. r=emilio,firefox-style-system-reviewers,layout-reviewers
+      2026-11-12  d3eff8022305  Bug 1982766 - Implement parsing and computation of border-shape. r=emilio,firefox-style-system-reviewers
+
+[37] Oriol Brufau  —  6 patch(es)
     ----------------------------------------------------------------------
       2026-10-05  dbe768c6aae6  Bug 2077650 - Remove remnants of the layout.css.attr.enabled pref. r=firefox-style-system-reviewers,devtools-reviewers,urlbar-reviewers,layout-reviewers,dao,emilio,nchevobbe
       2026-10-05  cffb42129622  Bug 2077650 - Remove remnants of the layout.css.attr.enabled pref. r=firefox-style-system-reviewers,devtools-reviewers,urlbar-reviewers,layout-reviewers,dao,emilio,nchevobbe
@@ -1377,7 +1397,7 @@ Known aliases (applied in HTML report, NOT below):
       2026-06-19  3ca5453e1390  Bug 2048889 - Change ComputedFontStyleDescriptor to contain FontStyleFixedPoint instead of f32. r=firefox-style-system-reviewers,emilio
       2026-06-18  1529b5a413e0  Bug 2048690 - Change ComputedFontWeightRange to contain FontWeight instead of f32. r=firefox-style-system-reviewers,dshin
 
-[37] Brad Frost  —  5 patch(es)
+[38] Brad Frost  —  5 patch(es)
     ----------------------------------------------------------------------
       2026-10-15  23845b380086  Bug 2005072 - Implement proposed loading attribute for video and audio elements. r=dom-core-reviewers,media-playback-reviewers,webidl,layout-reviewers,smaug,emilio,pehrsons,alwu,jjaschke
       2026-10-15  146655b7da2d  Bug 2005072 - Implement proposed loading attribute for video and audio elements. r=dom-core-reviewers,media-playback-reviewers,webidl,layout-reviewers,smaug,emilio,pehrsons,alwu,jjaschke
@@ -1385,21 +1405,13 @@ Known aliases (applied in HTML report, NOT below):
       2026-06-29  b87ecd50c3a9  Bug 2005072 - Implement proposed loading attribute for video and audio elements. r=dom-core-reviewers,media-playback-reviewers,webidl,layout-reviewers,smaug,emilio,pehrsons,alwu,keithamus
       2026-06-24  ef3838d71d92  Bug 2005072 - Implement proposed loading attribute for video and audio elements. r=dom-core-reviewers,media-playback-reviewers,webidl,layout-reviewers,smaug,emilio,pehrsons,alwu
 
-[38] Harshit Sohaney  —  5 patch(es)
+[39] Harshit Sohaney  —  5 patch(es)
     ----------------------------------------------------------------------
       2026-10-14  19603a862bb6  Bug 2076295 - Account for classic scrollbars in the viewport size override and framing tests. r=emilio,layout-reviewers
       2026-10-14  5940e568d5b5  Bug 2076295 - tests for framing using apz. r=emilio,layout-reviewers
       2026-10-14  bf1de2fa7c27  Bug 2076295 - Frame cropped mini windows by zooming the visual viewport with APZ instead of a layout transform. r=emilio,webidl,layout-reviewers,mconley,smaug,hiro,botond
       2026-10-12  e2e552b99230  Bug 2076295 - tests for framing using apz. r=emilio,layout-reviewers
       2026-10-12  1a6824a111b3  Bug 2076295 - Frame cropped mini windows by zooming the visual viewport with APZ instead of a layout transform. r=emilio,webidl,layout-reviewers,mconley,smaug,hiro,botond
-
-[39] Helmut Januschka  —  5 patch(es)
-    ----------------------------------------------------------------------
-      2026-11-25  94eef5c96390  Bug 1834636 - Apply the root element's clip-path and mask to the canvas background r=layout-reviewers,emilio
-      2026-11-24  1ded72259bd9  Bug 1834636 - Apply the root element's clip-path and mask to the canvas background r=layout-reviewers,emilio
-      2026-11-12  aa137a168125  Bug 2092088 - Remove nsDisplayItem::IsUniform and its overrides. r=emilio,layout-reviewers,jfkthame
-      2026-11-12  34cd3621539b  Bug 1982766 - Part 2: Implement painting of border-shape. r=emilio,firefox-style-system-reviewers,layout-reviewers
-      2026-11-12  d3eff8022305  Bug 1982766 - Implement parsing and computation of border-shape. r=emilio,firefox-style-system-reviewers
 
 [40] Jens Stutte  —  5 patch(es)
     ----------------------------------------------------------------------
@@ -1409,7 +1421,15 @@ Known aliases (applied in HTML report, NOT below):
       2026-10-06  6c90f0f6e830  Bug 2051892 - Disable the navigation rate limit for the WebGL conformance mochitests. r=firefox-style-system-reviewers,farre,emilio
       2026-10-05  53db12495bc2  Bug 1726898 - Share the atomic refcount decrement and annotate its acquire for TSan. r=xpcom-reviewers,mfbt-reviewers,firefox-style-system-reviewers,emilio
 
-[41] Mark Banner  —  5 patch(es)
+[41] Leo Tenenbaum  —  5 patch(es)
+    ----------------------------------------------------------------------
+      2026-11-12  febf06dbbcbc  Bug 2075160 - Go to top of overflow:scroll for downwards caret navigation. r=emilio,layout-reviewers
+      2026-07-17  207ff2d0d827  Bug 2054580 - Don't observe EditContext for mutations in IMEContentObserver. r=masayuki
+      2026-07-16  5634904b26e9  Bug 2054580 - Don't observe EditContext for mutations in IMEContentObserver. r=masayuki
+      2026-06-30  de2974f1f9fc  Bug 2035573 - Start focus navigation from selection if it is a descendant of focused element. r=vhilla,edgar
+      2026-06-22  6d46630b8a71  Bug 2049307 - Reset focus navigation starting point after running focusing steps for fragment navigation. r=layout-reviewers,emilio
+
+[42] Mark Banner  —  5 patch(es)
     ----------------------------------------------------------------------
       2026-09-18  c9739388e01b  Bug 2069131 - Rename remaining browser/base/content/test browser-chrome directories to match eslint-test-paths conventions r=frontend-codestyle-reviewers,webcompat-reviewers,fxview-reviewers,places-reviewers,android-reviewers,urlbar-reviewers,layout-reviewers,device-api-reviewers,timhuang,mossop,dshin,gstoll,jteow,twisniewski,daisuke,nsharpley
       2026-09-16  a27cc6def491  Bug 2069131 - Rename remaining browser/base/content/test browser-chrome directories to match eslint-test-paths conventions r=frontend-codestyle-reviewers,webcompat-reviewers,fxview-reviewers,places-reviewers,android-reviewers,urlbar-reviewers,layout-reviewers,device-api-reviewers,timhuang,mossop,dshin,gstoll,jteow,twisniewski,daisuke,nsharpley
@@ -1417,7 +1437,7 @@ Known aliases (applied in HTML report, NOT below):
       2026-08-04  44a4b924ba68  Bug 2059751 - Rename ESLint exclusions for the eslint-plugin-sdl rule now that it is vendored. r=frontend-codestyle-reviewers,perftest-reviewers,mossop,sparky
       2026-08-04  5d4faac56ff1  Bug 2059751 - Rename ESLint exclusions for the eslint-plugin-sdl rule now that it is vendored. r=frontend-codestyle-reviewers,perftest-reviewers,mossop,sparky
 
-[42] Swarup Ukil  —  5 patch(es)
+[43] Swarup Ukil  —  5 patch(es)
     ----------------------------------------------------------------------
       2026-08-21  911e6275fa7f  Bug 1986641 - Remove the legacy content: attr() path. r=emilio,devtools-reviewers,firefox-style-system-reviewers,layout-reviewers,nchevobbe
       2026-08-13  1ec07df03500  Bug 2057006 - Avoid terminating animation on the display:none root element. r=boris,firefox-style-system-reviewers,hiro,emilio
@@ -1425,381 +1445,409 @@ Known aliases (applied in HTML report, NOT below):
       2026-07-24  589a93df90e7  Bug 2057061 - Apply text content changes on the frame holding the non-pseudo-element ComputedStyle. r=emilio,firefox-style-system-reviewers,layout-reviewers
       2026-07-21  5f23caa19d0b  Bug 1986640 - Optimize content property to avoid reframing on text content changes. r=emilio,dshin,firefox-style-system-reviewers,layout-reviewers
 
-[43] Aleix Pol i Gonzalez  —  4 patch(es)
+[44] Aleix Pol i Gonzalez  —  4 patch(es)
     ----------------------------------------------------------------------
       2026-11-12  4488388933b2  Bug 2088971 - Support complex border-area clipping in software painting r=emilio,layout-reviewers
       2026-11-11  7c21a28e9d8e  Bug 2088971 - Support complex border-area clipping in software painting r=emilio,layout-reviewers
       2026-11-02  471f8ce52435  Bug 2046372 - Support background-clip: border-area r=emilio,layout-reviewers,gfx-reviewers,wsmind,gw
       2026-10-22  ca3640211803  Bug 2046372 - Support background-clip: border-area r=emilio,layout-reviewers,gfx-reviewers,wsmind,gw
 
-[44] Nazım Can Altınova  —  4 patch(es)
+[45] Nazım Can Altınova  —  4 patch(es)
     ----------------------------------------------------------------------
       2026-11-27  8997c7cca56d  Bug 2096436 - Fill COLRv1 glyphs directly when the pattern is under a transform r=layout-reviewers,jwatt
       2026-11-27  5999777e2435  Bug 2096434 - Add a COLRv1 test font and reftests for the color glyph cache r=jfkthame,layout-reviewers
       2026-11-09  b8a4b244451e  Bug 2088013 - Report the "body" initiator type for `<body background>` image loads r=emilio,firefox-style-system-reviewers
       2026-10-28  9db117d146c7  Bug 1977827 - Queue at most one LargestContentfulPaint entry per paint r=bas
 
-[45] Nicolas Guichard  —  4 patch(es)
+[46] Nicolas Guichard  —  4 patch(es)
     ----------------------------------------------------------------------
       2026-11-16  c3fc8e33d06a  Bug 2077159 - Pull Android code coverage results after test runs using adb.py. r=marco
       2026-11-16  364a2fbff30e  Bug 2077159 - Explicitly dump code coverage counters at the end of test suites. r=marco,perftest-reviewers,webdriver-reviewers,layout-reviewers,emilio,aglavic,jdescottes
       2026-11-12  eebafa9678d9  Bug 2077159 - Pull Android code coverage results after test runs using adb.py. r=marco
       2026-11-12  8db6895dfe08  Bug 2077159 - Explicitly dump code coverage counters at the end of test suites. r=marco,perftest-reviewers,webdriver-reviewers,layout-reviewers,emilio,aglavic,jdescottes
 
-[46] Nika Layzell  —  4 patch(es)
+[47] Nika Layzell  —  4 patch(es)
     ----------------------------------------------------------------------
       2026-11-24  c3c2d667ccb6  Bug 2088222 - Part 8: Track layer tree owners by GeckoChildID instead of pid, r=gfx-reviewers,nical
       2026-08-31  c51090b13586  Bug 2052614 - Add a structured RemoteType representation. r=ipc-reviewers,necko-reviewers,geckoview-reviewers,extension-reviewers,media-playback-reviewers,webrtc-reviewers,places-reviewers,layout-reviewers,dom-worker-reviewers,ai-platform-reviewers,sandbox-reviewers,janerik,emilio,hiro,kershaw,bwc,asuth,mccr8,alwu,nordzilla,valentin,bobowen
       2026-08-20  90bed268089a  Bug 2059018 - Explicitly record serializable support in components.conf, r=xpcom-reviewers,necko-reviewers,layout-reviewers,mccr8,dholbert,valentin
       2026-06-29  12dece120f68  Bug 2048423 - Part 2: Simplify RunnableMethod and InvokeAsync method handling, r=xpcom-reviewers,necko-reviewers,extension-reviewers,media-playback-reviewers,webrtc-reviewers,win-reviewers,layout-reviewers,dom-worker-reviewers,alwu,asuth,pehrsons,valentin,emilio,robwu,sandbox-reviewers,gstoll,bobowen
 
-[47] Randell Jesup  —  4 patch(es)
+[48] Randell Jesup  —  4 patch(es)
     ----------------------------------------------------------------------
       2026-11-01  8c02dbd6c314  Bug 135040 - Remove workarounds for <area> sharing the image frame. r=emilio,firefox-style-system-reviewers,layout-reviewers
       2026-11-01  78575996530a  Bug 135040 - Don't make the image frame the primary frame of <area> elements. r=emilio,layout-reviewers
       2026-11-01  7775e6714c5a  Bug 135040 - Look up the image frame of an <area> via GetPrimaryOrAreaImageFrame. r=emilio,layout-reviewers
       2026-11-01  2db069e8bd69  Bug 135040 - Track the image frame of an <area> in HTMLAreaElement. r=emilio,layout-reviewers
 
-[48] hannajones  —  4 patch(es)
+[49] hannajones  —  4 patch(es)
     ----------------------------------------------------------------------
       2026-10-09  643a34ae6a90  Bug 2049387 - take corner radius into account when positioning dialog resizer r=layout-reviewers,emilio,desktop-theme-reviewers,jules
       2026-09-01  3b09a9f7dc3c  Bug 2062795 - tweak checkbox and radio styles for Nova r=emilio,layout-reviewers
       2026-08-31  e1ddca80fdaa  Bug 2062795 - tweak checkbox and radio styles for Nova r=emilio,layout-reviewers
       2026-08-26  368606ece148  Bug 2062795 - tweak checkbox and radio styles for Nova r=emilio,layout-reviewers
 
-[49] Andrew McCreight  —  3 patch(es)
+[50] Andrew McCreight  —  3 patch(es)
     ----------------------------------------------------------------------
       2026-08-24  e5895fd4d25c  Bug 2062720 - Don't allow CreateInstance for singleton XPCOM components. r=nika,necko-reviewers,valentin
       2026-08-18  8b9a460e1533  Bug 2064249, part 1 - Remove the use of do_GetClassObject from ErrorReporter. r=firefox-style-system-reviewers,layout-reviewers,dholbert,emilio
       2026-06-18  ebcadf506b2c  Bug 2041784 - Annotate the direct ChromeUtils.register*Actor calls. r=perftest-reviewers,geckoview-reviewers,extension-reviewers,credential-management-reviewers,devtools-reviewers,sync-reviewers,places-reviewers,layout-reviewers,jdescottes,nalexander,Gijs,rpl,skhamis,emilio,nchevobbe,sparky,dimi
 
-[50] Bas Schouten  —  3 patch(es)
+[51] Bas Schouten  —  3 patch(es)
     ----------------------------------------------------------------------
       2026-09-23  5ed077246fe6  Bug 2069900: Send FCP entry after scroll has happened. r=canova
       2026-08-13  a7e51be85879  Bug 1940240 - Part 4: Record container-timing paints from the layout paint pipeline. r=layout-reviewers,emilio
       2026-08-13  26a59da95256  Bug 1940240 - Part 4: Record container-timing paints from the layout paint pipeline. r=layout-reviewers,emilio
 
-[51] Botond Ballo  —  3 patch(es)
+[52] Botond Ballo  —  3 patch(es)
     ----------------------------------------------------------------------
       2026-09-25  b875a8bbcc1d  Bug 2074998 - Do not set StickyScrollContainer::mShouldFlatten for a sticky element inside a view transition capture. r=layout-reviewers,dholbert
       2026-08-28  ed19499f0360  Bug 2066926 - Harden WebRender display list building against a missing animation id for a sticky item. r=tnikkel,layout-reviewers
       2026-08-15  8b723d15b619  Bug 2063312 - Fix WebRenderUserData key computation in nsDisplayStickyPosition::UpdateScrollData. r=mstange
 
-[52] Daisuke Akatsuka  —  3 patch(es)
+[53] Chris Peterson  —  3 patch(es)
+    ----------------------------------------------------------------------
+      2026-12-11  9ccaccdf7ef9  Bug 2103781 - Add missing override annotations in AccessibleCaretManager gtest mocks. r=layout-reviewers,TYLin
+      2026-07-06  189c0925c0dd  Bug 2052092 - Fix -Wimplicit-int-enum-cast warning in nsCSSFrameConstructor.cpp. r=layout-reviewers,TYLin
+      2026-07-06  1fa7230cbbdd  Bug 2052092 - Fix -Wimplicit-int-enum-cast warnings in nsGridContainerFrame.cpp and nsPresContext.cpp. r=layout-reviewers,TYLin
+
+[54] Daisuke Akatsuka  —  3 patch(es)
     ----------------------------------------------------------------------
       2026-09-10  9135592a2994  Bug 2066093 - Revert Bug 2063167 to stop carrying the overflow state over. r=layout-reviewers,emilio
       2026-08-19  719ac364b859  Bug 2063167 - Keep scroll container's overflow state across frame reconstruction so underflow is fired. r=layout-reviewers,emilio,hiro
       2026-07-23  b52c5b5fe6fa  Bug 2056981 - Remove border-radius for selection highlighting in the urlbar and searchbar r=desktop-theme-reviewers,urlbar-reviewers,layout-reviewers,emilio,dshin,dao
 
-[53] Edgar Chen  —  3 patch(es)
-    ----------------------------------------------------------------------
-      2026-10-16  fb965c1a828b  Bug 2039065 - Add tests for cleaning up stylesheets when destroying Document/ShadowRoot (bug 2038439); r=emilio,firefox-style-system-reviewers
-      2026-07-28  eb353714f91a  Bug 2056818 - Do not reuse a captured touch target for a single-touch touchstart; r=masayuki
-      2026-06-17  6ccec70decb1  Bug 2046720 - Part 5: Use WarnOnceAndReportAbout() in various place; r=layout-reviewers,emilio
-
-[54] Marco Castelluccio  —  3 patch(es)
+[55] Marco Castelluccio  —  3 patch(es)
     ----------------------------------------------------------------------
       2026-11-23  247068f45aa6  Bug 1831868 - Remove the native-theme path from nsCSSRendering::PaintStyleImageLayerWithSC r=layout-reviewers,emilio
       2026-10-21  3f80605d257b  Bug 2083646 - Don't end the reftest suite after the first crash when running by manifest. r=layout-reviewers,emilio
       2026-10-21  5e0e174b1edd  Bug 2083644 - Attribute reftest crashes to the manifest being run. r=layout-reviewers,dshin
 
-[55] Tooru Fujisawa  —  3 patch(es)
+[56] Sam Johnson  —  3 patch(es)
+    ----------------------------------------------------------------------
+      2026-12-12  776a4378010c  Bug 2103474 - Fix crash opening a native menu from popuphidden while another native menu opens. r=mstange
+      2026-12-10  761e1086c26f  Bug 2013692 - Fix popup state after closing open native menus when another native menu wants to open. r=layout-reviewers,mstange,emilio,mac-reviewers
+      2026-12-10  613b1076fcc3  Bug 2013692 - Fix popup state after closing open native menus when another native menu wants to open. r=layout-reviewers,mstange,emilio,mac-reviewers
+
+[57] Tooru Fujisawa  —  3 patch(es)
     ----------------------------------------------------------------------
       2026-11-16  e66af42f3861  Bug 2085708 - Part 2: Clear the script cache when the safe browsing table is updated. r=emilio,firefox-style-system-reviewers
       2026-11-16  b9afe1344437  Bug 2085992 - Clear SharedSubResourceCache cache on the tracking protection and URL classifier pref change. r=emilio
       2026-11-12  01011b5e7c36  Bug 2085992 - Clear SharedSubResourceCache cache on the tracking protection and URL classifier pref change. r=emilio
 
-[56] mayankleoboy1  —  3 patch(es)
+[58] mayankleoboy1  —  3 patch(es)
     ----------------------------------------------------------------------
       2026-08-26  069a1bcec3c4  Bug 2066856 - Bug 1850626 - Read the docshell's CSS error reporting flag directly. r=firefox-style-system-reviewers,emilio
       2026-08-22  60b973acdc6c  Bug 2052629 - Remove unused nsSelectsAreaFrame from FrameClasses.py r=layout-reviewers,emilio
       2026-08-20  7c518c648ee0  Bug 1968416 - Collapse to the focused node's start directly on focus move. r=masayuki,layout-reviewers,emilio
 
-[57] tannal  —  3 patch(es)
+[59] tannal  —  3 patch(es)
     ----------------------------------------------------------------------
       2026-09-14  6b3a08b9e13b  Bug 2067526 - Avoid integer overflow when layouting mpadded using voffset or lspace. r=emilio,layout-reviewers
       2026-07-27  cadda9dc89d6  Bug 2057406 - Implement StylePropertyMap.delete in CSS Typed OM r=janv,firefox-style-system-reviewers,emilio
       2026-07-16  4694fcd4d1f9  Bug 2054878 - Implement StylePropertyMap.clear in CSS Typed OM r=emilio,firefox-style-system-reviewers
 
-[58] virsworld  —  3 patch(es)
+[60] virsworld  —  3 patch(es)
     ----------------------------------------------------------------------
       2026-11-12  e92c662118e6  Bug 2069010 - Use bounded spans for preference callback lists. r=gstoll,firefox-style-system-reviewers,necko-reviewers,tschuster,media-playback-reviewers,layout-reviewers,padenot,dshin,valentin
       2026-11-08  b42f9826fdd6  Bug 2069010 - Use bounded spans for preference callback lists. r=gstoll,firefox-style-system-reviewers,necko-reviewers,media-playback-reviewers,layout-reviewers,padenot,dshin
       2026-09-30  68ee9bc48a58  Bug 2073614 - Add a StyleZoom field to TransformReferenceBox. r=layout-reviewers,firefox-style-system-reviewers,emilio
 
-[59] Abhinav Singh  —  2 patch(es)
+[61] Abhinav Singh  —  2 patch(es)
     ----------------------------------------------------------------------
       2026-10-02  a3c328e4aff3  Bug 2070629 - Implement zero-copy DMABuf VideoFrame import to remote Canvas2D on Linux r=gfx-reviewers,lsalzman
       2026-10-02  a1ce6fdd6513  Bug 2070629 - Implement zero-copy DMABuf VideoFrame import to remote Canvas2D on Linux r=gfx-reviewers,lsalzman
 
-[60] Alex Jakobi  —  2 patch(es)
+[62] Alex Jakobi  —  2 patch(es)
     ----------------------------------------------------------------------
       2026-09-30  60f3a1fea12c  Bug 2075197 - Return SnapTarget*s instead of Maybe<nscoord> from GetCandidateFromLastTargets r=layout-reviewers,dshin
       2026-09-28  142b7680feab  Bug 2075197 - Return SnapTarget*s instead of Maybe<nscoord> from GetCandidateFromLastTargets r=layout-reviewers,dshin
 
-[61] Andreas Pehrson  —  2 patch(es)
+[63] Andreas Pehrson  —  2 patch(es)
     ----------------------------------------------------------------------
       2026-09-21  b06c54f94e03  Bug 2066949 - Apply capture rotation centrally, behind a pref. r=webrtc-reviewers,layout-reviewers,bwc,TYLin
       2026-09-17  8447ecb42cfd  Bug 2066949 - Apply capture rotation centrally, behind a pref. r=webrtc-reviewers,layout-reviewers,bwc,TYLin
 
-[62] Chris Peterson  —  2 patch(es)
-    ----------------------------------------------------------------------
-      2026-07-06  189c0925c0dd  Bug 2052092 - Fix -Wimplicit-int-enum-cast warning in nsCSSFrameConstructor.cpp. r=layout-reviewers,TYLin
-      2026-07-06  1fa7230cbbdd  Bug 2052092 - Fix -Wimplicit-int-enum-cast warnings in nsGridContainerFrame.cpp and nsPresContext.cpp. r=layout-reviewers,TYLin
-
-[63] Damien Carver  —  2 patch(es)
+[64] Damien Carver  —  2 patch(es)
     ----------------------------------------------------------------------
       2026-09-21  9241a228e498  Bug 2006461 - Mark the Styles marker as stack based. r=profiler-reviewers,canova
       2026-09-17  b8ab5304fe72  Bug 2037105 - Migrate markers in gfx/ layout/ modules/ mozglue/ widget/ to the new api. r=canova,profiler-reviewers,win-reviewers,layout-reviewers,jfkthame,gstoll
 
-[64] Drew Willcoxon  —  2 patch(es)
+[65] Dimi Lee  —  2 patch(es)
+    ----------------------------------------------------------------------
+      2026-12-09  7b276a628b7c  Bug 2098817 - Use system-ui for the autofill preview text of select elements. r=emilio,firefox-style-system-reviewers,layout-reviewers
+      2026-12-07  cd9e4fe764a7  Bug 2098817 - Use system-ui for the autofill preview text of select elements. r=emilio,firefox-style-system-reviewers,layout-reviewers
+
+[66] Drew Willcoxon  —  2 patch(es)
     ----------------------------------------------------------------------
       2026-10-21  5cfe11ff1bde  Bug 2072573 - Decrease the opacity of post-Nova secondary/deemphasized text in the urlbar. r=layout-reviewers,emilio
       2026-08-19  10b419cc6afb  Bug 2063127 - Increase the opacity of the URL secondary color text paint style. r=emilio,layout-reviewers
 
-[65] Dustin Whisman  —  2 patch(es)
+[67] Dustin Whisman  —  2 patch(es)
     ----------------------------------------------------------------------
       2026-10-14  e808a151aca6  Bug 2028226 - Part 2: Disallow unscoped disabling of stylelint rules r=desktop-theme-reviewers,omc-reviewers,firefox-style-system-reviewers,mstriemer,pdahiya,dshin,emilio,aminomancer
       2026-10-08  2953c65628b7  Bug 2028226 - Part 2: Disallow unscoped disabling of stylelint rules r=desktop-theme-reviewers,omc-reviewers,firefox-style-system-reviewers,mstriemer,pdahiya,dshin,emilio,aminomancer
 
-[66] Dão Gottwald  —  2 patch(es)
+[68] Dão Gottwald  —  2 patch(es)
     ----------------------------------------------------------------------
       2026-12-03  18a0f5169095  Bug 2098608 - Stop exposing FullZoom's per-window instance as a browser window global. r=tabbrowser-reviewers,devtools-reviewers,sessionstore-reviewers,translations-reviewers,layout-reviewers,ochameau,nsharpley,emilio
       2026-08-12  479acac11e9f  Bug 2062743 - Let a scroll container say how far one line scrolls it. r=layout-reviewers,firefox-style-system-reviewers,emilio
 
-[67] Gregory Pappas  —  2 patch(es)
+[69] Edgar Chen  —  2 patch(es)
+    ----------------------------------------------------------------------
+      2026-10-16  fb965c1a828b  Bug 2039065 - Add tests for cleaning up stylesheets when destroying Document/ShadowRoot (bug 2038439); r=emilio,firefox-style-system-reviewers
+      2026-07-28  eb353714f91a  Bug 2056818 - Do not reuse a captured touch target for a single-touch touchstart; r=masayuki
+
+[70] Gregory Pappas  —  2 patch(es)
     ----------------------------------------------------------------------
       2026-08-21  4113f0170117  Bug 1978211 - Remove layout.css.moz-broken.content.enabled pref r=emilio
       2026-08-20  a52021bfebee  Bug 1978211 - Remove layout.css.moz-broken.content.enabled pref r=emilio
 
-[68] Justin Link  —  2 patch(es)
+[71] Justin Link  —  2 patch(es)
     ----------------------------------------------------------------------
       2026-11-09  b8adaf72c55f  Bug 2073111 - Stop laundering integers through double to build a TimeDuration. r=glandium,spidermonkey-reviewers,gfx-reviewers,geckoview-reviewers,win-reviewers,layout-reviewers,device-api-reviewers,media-webspeech-reviewers,mgaudet,dshin,gstoll,bradwerth,pehrsons,m_kato,webmidi-reviewers,gsvelto
       2026-08-13  210c13a3cc30  Bug 1915251: Unlock rather than force-discard images when a pres shell is destroyed r=tnikkel,layout-reviewers,emilio
 
-[69] Makoto Kato  —  2 patch(es)
+[72] Makoto Kato  —  2 patch(es)
     ----------------------------------------------------------------------
       2026-10-01  77c91f0bb115  Bug 1977950 - Add --enable-isolated-process to run unit tests with isolated process modde, not using build options. r=jmaher,geckoview-reviewers,ohall
       2026-06-30  cf6d95fb4eee  Bug 1977950 - Add --enable-isolated-process to run unit tests with isolated process modde, not using build options. r=jmaher,geckoview-reviewers,ohall
 
-[70] Michael Hynson  —  2 patch(es)
+[73] Marcin Kołodziej  —  2 patch(es)
+    ----------------------------------------------------------------------
+      2026-12-08  8880894c7e6f  Bug 2073032 - Include anonymous content in printed static document clones r=webidl,layout-reviewers,emilio,firefox-style-system-reviewers
+      2026-12-02  e6244144a19b  Bug 2073032 - clone anonymous contents on static document clones r=webidl,layout-reviewers,emilio,firefox-style-system-reviewers
+
+[74] Michael Hynson  —  2 patch(es)
     ----------------------------------------------------------------------
       2026-09-02  19ded9cd7eb4  Bug 2056749 - Add -moz-scrollbar-inset-{block, inline} for improved scrollbar boundaries for rounded chrome corners. r=emilio,tabbrowser-reviewers,firefox-style-system-reviewers,layout-reviewers,sthompson
       2026-08-31  5e4975452794  Bug 2056749 - Add -moz-scrollbar-inset-{block, inline} for improved scrollbar boundaries for rounded chrome corners. r=emilio,tabbrowser-reviewers,firefox-style-system-reviewers,layout-reviewers,sthompson
 
-[71] Paul Adenot  —  2 patch(es)
+[75] Paul Adenot  —  2 patch(es)
     ----------------------------------------------------------------------
       2026-11-25  392213ba37ea  Bug 2008586 - Join the HRTF database loader threads before the main thread goes away. r=karlt,media-playback-reviewers
       2026-09-02  0c67cb3c5f27  Bug 1940906 - Remove code related to online speech recognition, or generally the previous incarnation of Web Speech Recognition. r=pehrsons,frontend-codestyle-reviewers
 
-[72] Xidorn Quan  —  2 patch(es)
+[76] Xidorn Quan  —  2 patch(es)
     ----------------------------------------------------------------------
       2026-11-07  ec41003c1143  Bug 2061395 r=layout-reviewers,emilio
       2026-07-09  15464897f2fe  Bug 2053351 - Reset text-indent for `rt`. r=layout-reviewers,firefox-style-system-reviewers,dshin
 
-[73] andra  —  2 patch(es)
+[77] andra  —  2 patch(es)
     ----------------------------------------------------------------------
       2026-07-16  72da8d1e912d  Bug 2022992 - Unify GetOrCreateASRForFrame and GetOrCreateASRForStickyFrame using extra ASRKind parameter r=botond
       2026-07-15  1646a8281892  Bug 2022992 - Unify GetOrCreateASRForFrame and GetOrCreateASRForStickyFrame using extra ASRKind parameter r=botond
 
-[74] canalun  —  2 patch(es)
+[78] canalun  —  2 patch(es)
     ----------------------------------------------------------------------
       2026-09-03  afcdb0d90fc1  Bug 2036966 - Support an overscroll-behavior value, "chain". r=hiro
       2026-08-13  7f6aa8631156  Bug 2057067 - Adopt a flag to manage scroll-linked effective properties. r=hiro,firefox-style-system-reviewers,emilio
 
-[75] csalinezh  —  2 patch(es)
+[79] csalinezh  —  2 patch(es)
     ----------------------------------------------------------------------
       2026-11-05  38ef96739f1d  Bug 2084416 - Resolve presses in text-control padding like single clicks. r=masayuki
       2026-11-04  ad208230c5db  Bug 2084416 - Resolve presses in text-control padding like single clicks. r=masayuki
 
-[76] Alex Franchuk  —  1 patch(es)
+[80] Alex Franchuk  —  1 patch(es)
     ----------------------------------------------------------------------
       2026-06-23  92be69532e14  Bug 2037623 p3 - Use macros for trivial ParamTraits implementations r=ipc-reviewers,necko-reviewers,media-playback-reviewers,profiler-reviewers,dom-storage-reviewers,permissions-reviewers,layout-reviewers,dom-worker-reviewers,chutten,farre,timhuang,jari,valentin,aosmond,asuth,nika,dcarver
 
-[77] Alex Hochheiden  —  1 patch(es)
+[81] Alex Hochheiden  —  1 patch(es)
     ----------------------------------------------------------------------
       2026-11-02  4d3d3e407d3d  Bug 2068768 - Part 15 - Remove the legacy JarMaker implementation r=firefox-build-system-reviewers,extension-reviewers,layout-reviewers,rpl,sergesanspaille
 
-[78] Alexander Gankov  —  1 patch(es)
+[82] Alexander Gankov  —  1 patch(es)
     ----------------------------------------------------------------------
       2026-09-02  aa2aaac5defa  Bug 2033184 - Fix collapsed border painting on continuation pages. r=layout-reviewers,emilio
 
-[79] Andrew Osmond  —  1 patch(es)
+[83] Andrew Osmond  —  1 patch(es)
     ----------------------------------------------------------------------
       2026-10-18  5d313b2a88a1  Bug 2083317 - Add logging for compositor and layer tree lifetimes. r=gfx-reviewers,lsalzman
 
-[80] Arnaud Bienner  —  1 patch(es)
+[84] Andrew Tu  —  1 patch(es)
+    ----------------------------------------------------------------------
+      2026-12-11  b35e50a182e0  Bug 2100757 - create sentinel variable to represent unresolved intrinsic min/max block size. r=salipov,layout-reviewers,dshin
+
+[85] Arnaud Bienner  —  1 patch(es)
     ----------------------------------------------------------------------
       2026-11-18  ace887715a4e  Bug 2089597 - nsBaseHashTable: rename PtrGetWeak to GetRawPtr. r=xpcom-reviewers,necko-reviewers,webrtc-reviewers,dom-storage-reviewers,layout-reviewers,gamepad-reviewers,chumphreys,jesup,bwc,saschanaz,emilio,janv
 
-[81] Ayoub hedri  —  1 patch(es)
+[86] Ayoub hedri  —  1 patch(es)
     ----------------------------------------------------------------------
       2026-09-14  8c810ce4ff33  Bug 2068523 - Renamed all FeaturePolicy prefs to PermissionsPolicy r=simonf,webidl,firefox-style-system-reviewers,emilio
 
-[82] Benjamin Peterson  —  1 patch(es)
+[87] Benjamin Peterson  —  1 patch(es)
     ----------------------------------------------------------------------
       2026-08-16  7ed75a472b79  Bug 2063920 - Remove stray layout/mathml/output.txt. r=emilio,layout-reviewers
 
-[83] Benoit Goupilleau  —  1 patch(es)
-    ----------------------------------------------------------------------
-      2026-11-13  16becd0a2579  Bug 2088049 - Feed AddressSanitizer reports to the parser from wptrunner, mochitest, xpcshell and reftest r=jgraham
-
-[84] Calixte Denizet  —  1 patch(es)
+[88] Calixte Denizet  —  1 patch(es)
     ----------------------------------------------------------------------
       2026-11-23  066ad23a26f3  Bug 2096608 - Remove the unused standalone CSS parser test program. r=firefox-style-system-reviewers,emilio
 
-[85] Dale Harvey  —  1 patch(es)
+[89] Dale Harvey  —  1 patch(es)
     ----------------------------------------------------------------------
       2026-08-25  bda2a76f166a  Bug 2065430 - Migrate various actors to moz-src. r=mossop,perftest-reviewers,necko-reviewers,credential-management-reviewers,tabbrowser-reviewers,urlbar-reviewers,layout-reviewers,ai-platform-reviewers,kpatenio,mkennedy,dao,sparky,dshin,dimi,valentin
 
-[86] Danielle Graham  —  1 patch(es)
+[90] Danielle Graham  —  1 patch(es)
     ----------------------------------------------------------------------
       2026-12-01  2f6c390c3ede  Bug 2094444 - Add a -moz-windows-11 media feature. r=firefox-style-system-reviewers,win-reviewers,dshin,handyman
 
-[87] David Parks  —  1 patch(es)
+[91] David Parks  —  1 patch(es)
     ----------------------------------------------------------------------
       2026-09-27  f2fa365dfe90  Bug 2041504 - Refresh the displayport base of a reused popup element. r=botond,tnikkel,layout-reviewers
 
-[88] Dmitry Gozman  —  1 patch(es)
+[92] Dmitry Gozman  —  1 patch(es)
     ----------------------------------------------------------------------
       2026-10-14  e1dd21295619  Bug 2080149 - Add BrowsingContext flag to emulate prefers-contrast. r=emilio,firefox-style-system-reviewers,layout-reviewers,dshin
 
-[89] Duncan McIntosh  —  1 patch(es)
+[93] Duncan McIntosh  —  1 patch(es)
     ----------------------------------------------------------------------
       2026-08-05  d315f1e081af  Bug 2036942 - Part 2: Add nsSystemInfo::IsWindows10BuildOrLater and use it for most version comparisons from JS. r=xpcom-reviewers,beth,Gijs
 
-[90] Exploding Joysticks  —  1 patch(es)
+[94] Exploding Joysticks  —  1 patch(es)
     ----------------------------------------------------------------------
       2026-08-21  c3f61e6ea05d  Bug 2061541 - Remove IO_SERVICE_CONTRACTID in layout/tools/reftest/reftest-content.js r=layout-reviewers,dholbert
 
-[91] Exploding-Joysticks  —  1 patch(es)
+[95] Exploding-Joysticks  —  1 patch(es)
     ----------------------------------------------------------------------
       2026-10-02  6492076ca315  Bug 1831048 - Part 1: Fix 64 'misc-unused-parameters' warnings in directories that have the fewest amount of them r=firefox-build-system-reviewers,devtools-reviewers,layout-reviewers,ahochheiden,dshin,nchevobbe,sergesanspaille
 
-[92] Fuqiao Xue  —  1 patch(es)
+[96] Fuqiao Xue  —  1 patch(es)
     ----------------------------------------------------------------------
       2026-09-04  5da1ea67a156  Bug 1868500 - Add support for Fangsong and Kai font families in CSS r=firefox-style-system-reviewers,layout-reviewers,emilio,jfkthame
 
-[93] Gijs Kruitbosch  —  1 patch(es)
+[97] Gijs Kruitbosch  —  1 patch(es)
     ----------------------------------------------------------------------
       2026-11-03  bd923ebc3d5e  Bug 2083203 - remove the remnants of the unmaintained FxR, r=firefox-desktop-core-reviewers ,gfx-reviewers,mossop,nical
 
-[94] Jatin Mannepalli  —  1 patch(es)
+[98] Jatin Mannepalli  —  1 patch(es)
     ----------------------------------------------------------------------
       2026-11-26  7dad6df92299  Bug 1991774 - Use mozilla::Array for nsCSSPropertyIDSet storage r=firefox-style-system-reviewers,layout-reviewers,emilio
 
-[95] Jeff Muizelaar  —  1 patch(es)
+[99] Jeff Muizelaar  —  1 patch(es)
     ----------------------------------------------------------------------
       2026-08-27  8f82b339b262  Bug 2066889 - Return a Result from CreateWebRenderCommands. r=nical,gw
 
-[96] Jon Coppeard  —  1 patch(es)
+[100] Jon Coppeard  —  1 patch(es)
     ----------------------------------------------------------------------
       2026-11-16  31dd11d067fa  Bug 2092489 - Resolve relative jstestbrowser paths against the staged tests r=layout-reviewers,dshin
 
-[97] Kelly Cochrane  —  1 patch(es)
+[101] Kelly Cochrane  —  1 patch(es)
     ----------------------------------------------------------------------
       2026-10-12  c78075ae4862  Bug 2080871 - Investigate hit-testing for view transitions in the sidebar to ensure clicks are actionable during animation r=emilio
 
-[98] Lars Eggert  —  1 patch(es)
+[102] Lars Eggert  —  1 patch(es)
     ----------------------------------------------------------------------
       2026-10-29  ef1513ac8119  Bug 2077172 - Remove the network_access_on_socket_process pref and the socketprocess_networking test mode. r=necko-reviewers,webcompat-reviewers,extension-reviewers,application-update-reviewers,credential-management-reviewers,devtools-reviewers,taskgraph-reviewers,sessionstore-reviewers,tabbrowser-reviewers,profiler-reviewers,dom-storage-reviewers,omc-reviewers,sidebar-reviewers,firefox-style-system-reviewers,layout-reviewers,mconley,sthompson,jsudiaman,jhirsch,chumphreys,emilio,bomsy,cdupuis,canova,twisniewski,rpl,valentin,dimi,jari,aminomancer,ahal
 
-[99] Magnus Melin  —  1 patch(es)
+[103] Lee Salzman  —  1 patch(es)
+    ----------------------------------------------------------------------
+      2026-12-09  737ff6b47616  Bug 2089679. r=aosmond
+
+[104] Magnus Melin  —  1 patch(es)
     ----------------------------------------------------------------------
       2026-09-02  1a10fc73a8c5  Bug 2068614 - Set mSourceNode after hiding the previous tooltip in MouseMove. r=emilio,layout-reviewers
 
-[100] Manuel Bucher  —  1 patch(es)
+[105] Manuel Bucher  —  1 patch(es)
     ----------------------------------------------------------------------
       2026-08-27  f408b91921cd  Bug 2056890 - Fix broken inter-doc links from bug 2038819 r=firefox-source-docs-reviewers,releng-reviewers,layout-reviewers,dshin,bhearsum,sylvestre
 
-[101] Marcin Kołodziej  —  1 patch(es)
-    ----------------------------------------------------------------------
-      2026-12-02  e6244144a19b  Bug 2073032 - clone anonymous contents on static document clones r=webidl,layout-reviewers,emilio,firefox-style-system-reviewers
-
-[102] Markus Stange  —  1 patch(es)
+[106] Markus Stange  —  1 patch(es)
     ----------------------------------------------------------------------
       2026-09-15  36c66486357e  Bug 2072076 - Unskip four dynamic toolbar reftests on desktop. r=layout-reviewers,hiro
 
-[103] Martin Stransky  —  1 patch(es)
+[107] Martin Stransky  —  1 patch(es)
     ----------------------------------------------------------------------
       2026-09-15  0c6e6ebf1568  Bug 2071725 [Wayland] Factor out nsMenuPopupFrame::FlipAnchorForRTL() and use it for WaylandPopupGetPositionFromLayout() r=emilio,gtk-reviewers
 
-[104] Maurice Dauer  —  1 patch(es)
+[108] Maurice Dauer  —  1 patch(es)
     ----------------------------------------------------------------------
       2026-09-01  b038e2a05e44  Bug 2066770 - Keep the window name as UTF-16, r=geckoview-reviewers,win-reviewers,layout-reviewers,dshin,emilio,gstoll,m_kato
 
-[105] Melissa  —  1 patch(es)
+[109] Melissa  —  1 patch(es)
     ----------------------------------------------------------------------
       2026-12-05  11b650e8dee3  Bug 1962618 - Add -webkit-box-decoration-break as an alias of box-decoration-break. r=firefox-style-system-reviewers,emilio
 
-[106] Micah Killoran  —  1 patch(es)
+[110] Micah Killoran  —  1 patch(es)
     ----------------------------------------------------------------------
       2026-07-21  4fb560fe33ae  Bug 2050054 - Ensure the login autocomplete dropdown stacks above the password doorhanger. r=dimi,layout-reviewers,emilio
 
-[107] Mike Conley  —  1 patch(es)
+[111] Mike Conley  —  1 patch(es)
     ----------------------------------------------------------------------
       2026-09-03  662fdb47c3b8  Bug 1844148 - Provide a mechanism for using center cropping on HTML labels in privileged documents and syntactic sugar to use it with moz-label. r=emilio,mstriemer,desktop-theme-reviewers,layout-reviewers
 
-[108] Mike Hommey  —  1 patch(es)
+[112] Mike Hommey  —  1 patch(es)
     ----------------------------------------------------------------------
       2026-09-08  38946f6f1f52  Bug 2069193 - Reformat Python files that lost `ruff-format` coverage. r=linter-reviewers,perftest-reviewers,geckoview-reviewers,devtools-reviewers,firefox-style-system-reviewers,layout-reviewers,whimboo,sergesanspaille,dshin,sparky,m_kato
 
-[109] Mirko Kerezovic  —  1 patch(es)
+[113] Mirko Kerezovic  —  1 patch(es)
     ----------------------------------------------------------------------
       2026-11-12  3c0fdd372065  Bug 2089965 - Remove dead separator checks in display list effect dumps. r=tnikkel,layout-reviewers
 
-[110] Nicholas Rishel  —  1 patch(es)
+[114] Nicholas Rishel  —  1 patch(es)
     ----------------------------------------------------------------------
       2026-11-14  7b978d4137f4  Bug 2092758 - Normalize reftest content sandbox whitelist paths. r=dshin,layout-reviewers
 
-[111] Nico Burns  —  1 patch(es)
+[115] Nico Burns  —  1 patch(es)
     ----------------------------------------------------------------------
       2026-10-14  0083473b8ea0  Bug 2080580 - Add the fit-tolerance property behind the grid-lanes pref. r=firefox-style-system-reviewers,emilio
 
-[112] Nicolò Ribaudo  —  1 patch(es)
+[116] Nicolò Ribaudo  —  1 patch(es)
     ----------------------------------------------------------------------
       2026-09-04  9cbf5d852830  Bug 2051654 - Account for the font scale factor when mapping SVG text rects to user space r=firefox-svg-reviewers,longsonr
 
-[113] PKhant78  —  1 patch(es)
+[117] Nikki Sharpley  —  1 patch(es)
+    ----------------------------------------------------------------------
+      2026-12-10  ae6b3637bc7c  Bug 2100254 - Fire popuppositioned on the bookmarks menu so it opens from its anchor. r=layout-reviewers,places-reviewers,emilio,dshin,mak
+
+[118] PKhant78  —  1 patch(es)
     ----------------------------------------------------------------------
       2026-07-14  84b7e437345e  Bug 2022995 - Add a WebRenderCommandBuilder::GetWebRenderUserData method. r=botond
 
-[114] Pier Angelo Vendrame  —  1 patch(es)
+[119] Pier Angelo Vendrame  —  1 patch(es)
     ----------------------------------------------------------------------
       2026-07-23  98f20887ea32  Bug 2039206 - Wire WindowDevicePixelRatio to image-set. r=firefox-style-system-reviewers,emilio,layout-reviewers
 
-[115] Shane Hughes  —  1 patch(es)
+[120] Ryan VanderMeulen  —  1 patch(es)
     ----------------------------------------------------------------------
-      2026-06-11  8ff571a521aa  Bug 2046629 - Fix feature callout centered panel positions in RTL. r=omc-reviewers,layout-reviewers,dshin,emcminn
+      2026-12-08  2e85cf3203d3  Bug 1740035 - Include nsCSSProps.h in CSSFontFaceRule.h for the generated CSSFontFaceDescriptors binding. r=firefox-style-system-reviewers,emilio
 
-[116] Sotaro Ikeda  —  1 patch(es)
+[121] SilasYang  —  1 patch(es)
+    ----------------------------------------------------------------------
+      2026-12-12  50547475899b  Bug 2101943 - Bail out of nsXULTooltipListener::ShowTooltip when mTargetNode is detached. r=emilio,layout-reviewers
+
+[122] Sotaro Ikeda  —  1 patch(es)
     ----------------------------------------------------------------------
       2026-10-19  84f7b3423f51  Bug 2082444 - Change aBufferSize to uint32_t r=gfx-reviewers,nical
 
-[117] Valentin Gosu  —  1 patch(es)
+[123] Valentin Gosu  —  1 patch(es)
     ----------------------------------------------------------------------
       2026-10-23  fe252098380d  Bug 1876483 - Stop calling nsIURIMutator.setSpec outside necko, and add a lint to prevent new callers. r=necko-reviewers,geckoview-reviewers,webrtc-reviewers,places-reviewers,layout-reviewers,dshin,bwc,m_kato,mak,ini
 
-[118] Vincent Hilla  —  1 patch(es)
+[124] Vincent Hilla  —  1 patch(es)
     ----------------------------------------------------------------------
       2026-11-02  fe0ac674f5cf  Bug 2086500 - Remove unused code under /docshell r=dom-core-reviewers,necko-reviewers,layout-reviewers,emilio,jesup,jjaschke
 
-[119] YohYamasaki  —  1 patch(es)
+[125] YohYamasaki  —  1 patch(es)
     ----------------------------------------------------------------------
       2026-10-08  7f328610430f  Bug 2079286 - Scale feDisplacementMap displacement independently along each axis. r=firefox-svg-reviewers,gfx-reviewers,lsalzman,longsonr
 
-[120] celisej567  —  1 patch(es)
+[126] adavidys  —  1 patch(es)
+    ----------------------------------------------------------------------
+      2026-12-08  9308ebe50d0f  Bug 2089641 - Fall back to the keyCode for menu access keys with non-ASCII keyboard layouts. r=masayuki,layout-reviewers,emilio,gtk-reviewers,dshin
+
+[127] celisej567  —  1 patch(es)
     ----------------------------------------------------------------------
       2026-11-14  b2be7627fa74  Bug 2060385 - Reflow orthogonal row-spanning table cells once the rows they span are sized. r=layout-reviewers,jfkthame
 
-[121] foufouadi  —  1 patch(es)
+[128] foufouadi  —  1 patch(es)
     ----------------------------------------------------------------------
       2026-09-23  504012bb7631  Bug 2070398 - Use StyleOverscrollBehavior in APZ instead of OverscrollBehavior enum r=canalun,hiro
 
-[122] nico.burns  —  1 patch(es)
+[129] nico.burns  —  1 patch(es)
     ----------------------------------------------------------------------
       2026-08-19  ff5db46b553f  Bug 2063602: Implement `flex-wrap: balance` and `flex-line-count` parsing (Servo-only) (r=firefox-style-system-reviewers,emilio,layout-reviewers,dshin)
 
-[123] owlishDeveloper  —  1 patch(es)
+[130] owlishDeveloper  —  1 patch(es)
     ----------------------------------------------------------------------
       2026-09-09  0108dae47766  Bug 2057685 - Part 2: Relax assertion to allow mobile to use this path for full page screenshots r=layout-reviewers,hiro
