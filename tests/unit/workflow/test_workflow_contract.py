@@ -286,18 +286,20 @@ def test_schedule_has_no_timezone_key(workflow_text):
 
 
 def test_refresh_job_waits_for_the_gate(workflow_text):
-    """Both seasonal crons fire every Monday; without the gate the
-    refresh would run twice."""
+    """Several crons fire every Monday; without the gate the refresh
+    would run once per slot."""
     assert "python3 -m reviewstats.refresh_gate" in workflow_text
-    assert "SCHEDULE: ${{ github.event.schedule }}" in workflow_text
     assert "needs: gate\n    if: needs.gate.outputs.run == 'true'" in workflow_text
 
 
+def test_gate_reads_live_main(workflow_text):
+    """The run's checkout is the SHA from when it was queued; a slot
+    queued behind a running refresh must still see that refresh's commit."""
+    gate = workflow_text[workflow_text.index("  gate:"):workflow_text.index("  refresh:")]
+    assert 'gh api "repos/$GITHUB_REPOSITORY/commits?sha=$GITHUB_REF_NAME' in gate
+    assert "| python3 -m reviewstats.refresh_gate" in gate
 
-def test_crons_are_exactly_the_gate_slots(workflow_text):
-    """A cron the gate does not know never refreshes; a gate slot with
-    no cron never fires."""
-    import re
-    from reviewstats.refresh_gate import SLOT_OFFSET
-    crons = set(re.findall(r"- cron: '([^']+)'", workflow_text))
-    assert crons == set(SLOT_OFFSET)
+
+def test_commit_subject_matches_the_gate(workflow_text):
+    """refresh_gate.refreshed_this_week looks for this exact subject."""
+    assert """git commit -m "weekly: $(date -u +'%G-W%V refresh')\"""" in workflow_text
