@@ -898,7 +898,8 @@ def gecko_task_entries(tests: list[dict], metas: dict[str, dict]) -> list[dict]:
             run_if = [" && ".join(f"({c})" for c in (
                 [" || ".join(f"({r})" for r in run_if)] if run_if else []) + scoping)]
         out.append({"test": t["test"], "task": task, "tags": _test_tags(meta, section),
-                    "skip_if": skip_if, "run_if": run_if})
+                    "skip_if": skip_if, "run_if": run_if,
+                    "manifest": manifest, "section": section})
     return out
 
 
@@ -968,12 +969,14 @@ def summarize_tasks(entries: list[dict], configs: list[dict], list_cap: int = 60
             run_by_job = {v: 0 for v in jobs}
             scope_by_job = {v: 0 for v in jobs}
             only_variant, skipped_in_variant = [], []
+            not_here, by_design_list, disabled_list = [], [], []
             for e in (x for x in entries if x["task"] == task):
                 res = {}
                 try:
                     # The manifest decides if the test applies here; a job
                     # limited to a tag (mda-gpu, wmfme) does not.
                     if all(entry_result(e, c["env"]) == "na" for c in tcfg):
+                        not_here.append(e["test"])
                         continue
                     for v, j in jobs.items():
                         rs = [entry_result(e, c["env"]) for c in j["configs"]
@@ -991,6 +994,8 @@ def summarize_tasks(entries: list[dict], configs: list[dict], list_cap: int = 60
                     scope_by_job[v] += r != "absent" and not (by_design and r == "na")
                 if by_design:
                     counts["by_design"] += 1
+                    by_design_list.append({"test": e["test"], "variants": sorted(
+                        v for v, r in res.items() if v is not None and r == "run")})
                     continue
                 counts["applicable"] += 1
                 if normal == "run":
@@ -999,10 +1004,12 @@ def summarize_tasks(entries: list[dict], configs: list[dict], list_cap: int = 60
                         skipped_in_variant.append(e["test"])
                 elif has_normal and normal == "skip":
                     counts["disabled"] += 1
+                    disabled_list.append(e["test"])
                 elif has_normal:
                     # Excluded from the normal job by run-if, and no variant
                     # runs it either: nothing on this platform runs it.
                     counts["disabled"] += 1
+                    disabled_list.append(e["test"])
                 else:
                     counts["not_scheduled"] += 1
                 if normal != "run" and any(r == "run" for v, r in res.items() if v is not None):
@@ -1020,12 +1027,34 @@ def summarize_tasks(entries: list[dict], configs: list[dict], list_cap: int = 60
                                key=lambda j: (j["variant"] is not None, j["variant"] or "")),
                 "only_variant": len(only_variant), "only_variant_list": only_variant[:list_cap],
                 "skipped_in_variant": len(skipped_in_variant),
-                "skipped_in_variant_list": skipped_in_variant[:list_cap]}
+                "skipped_in_variant_list": skipped_in_variant[:list_cap],
+                "not_here": len(not_here), "not_here_list": not_here,
+                "by_design_list": by_design_list, "disabled_list": disabled_list}
             for k in tot:
                 tot[k] += counts[k]
         by_group[g] = {**tot, "rate": _pct(tot["normal"], tot["applicable"]), "tasks": tasks}
     return {"tasks": MEDIA_TASKS, "groups": by_group, "labels": GROUP_LABELS,
             "tests": {t: sum(1 for e in entries if e["task"] == t) for t in MEDIA_TASKS}}
+
+
+def test_def_lines(entries: list[dict], wanted: set[str], texts: dict[str, str]) -> dict:
+    """{test: {path, line}}: where each wanted test is defined.
+
+    A manifest test points at its section header; a WPT test at its file.
+    """
+    out = {}
+    for e in entries:
+        if e["test"] not in wanted:
+            continue
+        m = e.get("manifest")
+        if not m:
+            out[e["test"]] = {"path": e["test"], "line": None}
+            continue
+        pat = re.compile(r'^\[\s*"?' + re.escape(e["section"]) + r'"?\s*\]\s*$')
+        line = next((i for i, ln in enumerate((texts.get(m) or "").splitlines(), 1)
+                     if pat.match(ln)), None)
+        out[e["test"]] = {"path": m if line else e["test"], "line": line}
+    return out
 
 
 # ---------------------------------------------------------------- staleness
@@ -1899,6 +1928,7 @@ def build_testhealth_view(raw: dict | None) -> dict | None:
         "mutation": raw.get("mutation"),
         "tasks": raw.get("tasks"),
         "task_defs": raw.get("task_defs") or {},
+        "test_defs": raw.get("test_defs") or {},
         "searchfox_rev": raw.get("searchfox_rev"),
         "tasks_history": raw.get("tasks_history") or [],
     }

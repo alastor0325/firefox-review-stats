@@ -45,6 +45,7 @@ from reviewstats.github_http import NETWORK_ERRORS
 from reviewstats.testhealth import (
     TASK_KINDS,
     task_defs,
+    test_def_lines,
     TASK_WPT_DIRS,
     gecko_task_entries,
     summarize_tasks,
@@ -401,6 +402,23 @@ def media_tasks(tests, texts, configs, wpt_summary):
     return summarize_tasks(entries, configs)
 
 
+def fetch_test_defs(tasks, tests, texts, link_rev):
+    """Where each test in the per-platform lists is defined, at `link_rev`."""
+    wanted = set()
+    for gv in tasks["groups"].values():
+        for x in gv["tasks"].values():
+            wanted.update(x.get("not_here_list", []), x.get("disabled_list", []),
+                          (d["test"] for d in x.get("by_design_list", [])))
+    metas = {k: manifest_meta(v) for k, v in texts.items() if k.endswith(".toml")}
+    entries = [e for e in gecko_task_entries(tests, metas) if e["test"] in wanted]
+    mtexts = {m: _get(RAW_MANIFEST.format(rev=link_rev, path=m), timeout=60).decode()
+              for m in sorted({e["manifest"] for e in entries})}
+    defs = test_def_lines(entries, wanted, mtexts)
+    for t in wanted - defs.keys():
+        defs[t] = {"path": WPT_ROOT + t, "line": None}
+    return defs
+
+
 def update_tasks_history(date, rev, tasks, path=TASKS_HISTORY):
     history = json.loads(path.read_text(encoding="utf-8")) if path.exists() else []
     history = upsert_point(history, tasks_point(date, rev, tasks))
@@ -503,6 +521,8 @@ def main(argv: list[str] | None = None) -> int:
             warnings.append(f"WPT metadata identifier {name!r} is not modeled; it reads as false")
 
     tasks = _section("media tasks", media_tasks, tests, texts, configs, wpt_summary)
+    test_defs = _section("test definitions", fetch_test_defs, tasks, tests, texts,
+                         link_rev) if tasks else None
     stale_and_anns = _section("staleness", fetch_staleness, texts, wpt or {}, now)
     stale, anns = stale_and_anns if stale_and_anns else (None, [])
     attach_skip_reasons(manifest["listed"], anns)
@@ -532,6 +552,7 @@ def main(argv: list[str] | None = None) -> int:
         "wpt_dirs": wpt_dirs,
         "kind_rule": kind_rule,
         "task_defs": defs,
+        "test_defs": test_defs or {},
         "searchfox_rev": link_rev,
         "configs": configs,
         "sources": sources,

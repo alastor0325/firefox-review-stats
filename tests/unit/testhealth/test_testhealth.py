@@ -1107,6 +1107,8 @@ class TestMediaTasks:
         assert wm["tags"] == ["wmfme"] and (wm["run"], wm["scope"]) == (1, 2)
         nm = next(j for j in x["jobs"] if j["variant"] is None)
         assert (nm["run"], nm["scope"]) == (x["normal"], x["applicable"])
+        assert x["disabled_list"] == ["skip.html"] and x["not_here_list"] == ["linux_only.html"]
+        assert x["by_design_list"] == [{"test": "engine.html", "variants": ["wmfme"]}]
         assert g["rate"] == 66.7
 
     def test_tag_limited_job_does_not_make_a_test_not_applicable(self):
@@ -1117,6 +1119,17 @@ class TestMediaTasks:
                                self._entry("gpu.html", tags=["media-gpu"])], cfgs)
         x = out["groups"]["mac"]["tasks"]["mochitest-media"]
         assert x["applicable"] == 2 and x["not_scheduled"] == 2 and x["jobs"][0]["run"] == 1
+
+    def test_test_def_lines_find_the_manifest_section(self):
+        from reviewstats.testhealth import test_def_lines
+        entries = [{"test": "dom/media/test/a.html", "manifest": "dom/media/test/mochitest.toml",
+                    "section": "a.html"},
+                   {"test": "dom/media/test/gone.html", "manifest": "dom/media/test/mochitest.toml",
+                    "section": "gone.html"}]
+        texts = {"dom/media/test/mochitest.toml": '[DEFAULT]\n\n["a.html"]\nskip-if = ["true"]\n'}
+        out = test_def_lines(entries, {"dom/media/test/a.html", "dom/media/test/gone.html"}, texts)
+        assert out["dom/media/test/a.html"] == {"path": "dom/media/test/mochitest.toml", "line": 3}
+        assert out["dom/media/test/gone.html"] == {"path": "dom/media/test/gone.html", "line": None}
 
     def test_wpt_entry_uses_metadata(self):
         from reviewstats.testhealth import entry_result, wpt_task_entries
