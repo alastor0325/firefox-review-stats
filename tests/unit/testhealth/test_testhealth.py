@@ -744,6 +744,10 @@ class TestBuildView:
         assert source_ages({"a": {"date": "2026-11-01"}}, "2026-12-04T00:00:00Z") == {
             "ages": {"a": 33}, "stale": ["a"]}
 
+    def test_old_wpt_fyi_runs_are_not_flagged(self):
+        out = source_ages({"interop": {"date": "2026-11-01"}}, "2026-12-04T00:00:00Z")
+        assert out == {"ages": {"interop": 33}, "stale": []}
+
 
 class TestEval2Fixes:
     """Findings of the second independent eval, each pinned by a test."""

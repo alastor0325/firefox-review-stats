@@ -1797,8 +1797,11 @@ def source_ages(sources: dict, fetched_at: str) -> dict:
         date = (info or {}).get("date")
         if date:
             ages[name] = (now - _parse_ts(date if "T" in date else date + "T00:00:00Z")).days
+    # wpt.fyi runs come when each engine uploads; the WPT table shows their
+    # dates, so an old run is not flagged as a stale source.
     return {"ages": ages,
-            "stale": sorted(n for n, d in ages.items() if d > STALE_SOURCE_DAYS)}
+            "stale": sorted(n for n, d in ages.items()
+                            if d > STALE_SOURCE_DAYS and n != "interop")}
 
 
 _SECTIONS = ("wpt", "reftests", "stale", "intermittents", "interop", "coverage",
