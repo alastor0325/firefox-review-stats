@@ -76,6 +76,7 @@ from reviewstats.testhealth import (
     STOCKWELL_WINDOW_DAYS,
     in_playback_scope,
     interop_by_dir,
+    wpt_fyi_counts,
     skip_annotations,
     stale_skips,
     summarize_intermittents,
@@ -260,7 +261,7 @@ def fetch_interop(dirs):
     results = {}
     for r in runs:
         summary = _json(r["results_url"], timeout=300)
-        results[r["browser_name"]] = {k: v["c"] for k, v in summary.items()
+        results[r["browser_name"]] = {k: wpt_fyi_counts(v) for k, v in summary.items()
                                       if isinstance(v, dict) and "c" in v}
     view = interop_by_dir(results, list(dirs))
     return {"dirs": view,

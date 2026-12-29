@@ -4107,7 +4107,7 @@ function renderTestHealth() {
       ${rows.map(x => `<tr><td><a href="https://wpt.fyi/results/${x.d.split('/').map(encodeURIComponent).join('/')}?label=master&label=experimental&aligned" target="_blank" rel="noopener">${esc(short(x.d))}</a></td>
         <td class="num">${st(x.r)}</td><td class="num">${diff(x)}</td><td class="num">${ffOnly(x)}</td></tr>`).join('')}
       </tbody></table></div>
-      <p class="footer-note">${['firefox', 'chrome', 'safari', 'edge'].filter(b => runs[b]).map(b => `${esc(b[0].toUpperCase() + b.slice(1))} ${esc(runs[b].version)} (${esc(runs[b].os)}, ${esc(runs[b].date)})`).join(' · ')}. Only tests that every engine ran.</p>`;
+      <p class="footer-note">${['firefox', 'chrome', 'safari', 'edge'].filter(b => runs[b]).map(b => `${esc(b[0].toUpperCase() + b.slice(1))} ${esc(runs[b].version)} (${esc(runs[b].os)}, ${esc(runs[b].date)})`).join(' · ')}. Counts as on wpt.fyi: a test with no subtests counts as one. <b>Only Firefox fails</b> uses only tests that every engine ran.</p>`;
   }
 
   const src = T.sources || {};

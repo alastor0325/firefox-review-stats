@@ -1330,13 +1330,27 @@ def summarize_intermittents(bugs: list[dict], counts: dict[int, int],
 
 # ---------------------------------------------------------------- interop
 
+def wpt_fyi_counts(entry: dict) -> list[int]:
+    """[passed, total] for one test, as wpt.fyi counts it.
+
+    This is the default (subtest) view of wpt.fyi's results page. A test
+    with subtests counts its subtests. A test with none (a reftest, a
+    crashtest) counts as one, which passes only when its status is PASS. A
+    test with no status is not counted.
+    """
+    c = entry["c"]
+    if c[1] or not entry.get("s"):
+        return list(c)
+    return [int(entry["s"] == "P"), 1]
+
+
 def interop_by_dir(results: dict[str, dict[str, list[int]]], dirs) -> dict:
     """Subtest pass rate per browser and Firefox-only failing tests per dir.
 
-    `results` maps browser -> wpt.fyi summary (`{"/dir/test.html": [pass, total]}`).
-    Rates and the test count cover only tests present in every run. A
-    Firefox-only failure is one of those that fully passes in every other
-    engine in `results` but not in Firefox.
+    `results` maps browser -> `{"/dir/test.html": [pass, total]}`, counted
+    by `wpt_fyi_counts`. Each browser's counts cover its own run, as on
+    wpt.fyi. A Firefox-only failure is a test that every run has and that
+    fully passes in every other engine in `results` but not in Firefox.
     """
     out = {}
     others = [b for b in ("chrome", "safari", "edge") if b in results]
@@ -1345,13 +1359,11 @@ def interop_by_dir(results: dict[str, dict[str, list[int]]], dirs) -> dict:
         prefix = f"/{d}/"
         sets = {b: {k: v for k, v in (results.get(b) or {}).items()
                     if k.startswith(prefix)} for b in browsers}
-        # Rates over tests every browser ran: harness errors drop tests from
-        # one browser's run, which would otherwise shift its denominator.
         common = set(sets["firefox"]).intersection(*(sets[b] for b in others))
         rates, subtests = {}, {}
         for b in browsers:
-            passed = sum(sets[b][t][0] for t in common)
-            total = sum(sets[b][t][1] for t in common)
+            passed = sum(v[0] for v in sets[b].values())
+            total = sum(v[1] for v in sets[b].values())
             rates[b] = round(100 * passed / total, 1) if total else None
             subtests[b] = [passed, total]
         full = lambda v: v[1] > 0 and v[0] == v[1]  # noqa: E731

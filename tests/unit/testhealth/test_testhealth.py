@@ -203,9 +203,18 @@ class TestInterop:
         assert ms["firefox_only"] == 1
         assert ms["tests"] == 2
         assert s["webcodecs"]["firefox_only"] == 0  # absent in safari
-        assert s["webcodecs"]["firefox"] is None
+        assert s["webcodecs"]["firefox"] == 0.0 and s["webcodecs"]["safari"] is None
         assert s["webcodecs"]["tests"] == 0
         assert ms["subtests"]["firefox"] == [3, 4]
+
+    def test_wpt_fyi_counts_a_test_without_subtests_as_one(self):
+        from reviewstats.testhealth import wpt_fyi_counts
+        assert wpt_fyi_counts({"s": "O", "c": [5, 8]}) == [5, 8]
+        assert wpt_fyi_counts({"s": "P", "c": [0, 0]}) == [1, 1]
+        assert wpt_fyi_counts({"s": "O", "c": [0, 0]}) == [0, 1]
+        assert wpt_fyi_counts({"c": [0, 0]}) == [0, 0]
+        assert wpt_fyi_counts({"s": "F", "c": [0, 0]}) == [0, 1]
+        assert wpt_fyi_counts({"s": "T", "c": [0, 0]}) == [0, 1]
 
     def test_edge_counts_as_another_engine(self):
         res = {"firefox": {"/d/a.html": [0, 1], "/d/b.html": [0, 1]},
@@ -215,10 +224,12 @@ class TestInterop:
         d = interop_by_dir(res, ["d"])["d"]
         assert d["edge"] == 50.0 and d["firefox_only_tests"] == ["/d/a.html"]
 
-    def test_rates_ignore_tests_missing_from_one_run(self):
+    def test_counts_cover_each_run_as_wpt_fyi_does(self):
         res = {"firefox": {"/d/a.html": [1, 1], "/d/x.html": [0, 9]},
                "chrome": {"/d/a.html": [1, 1]}, "safari": {"/d/a.html": [1, 1]}}
-        assert interop_by_dir(res, ["d"])["d"]["firefox"] == 100.0
+        d = interop_by_dir(res, ["d"])["d"]
+        assert d["subtests"]["firefox"] == [1, 10] and d["firefox"] == 10.0
+        assert d["tests"] == 1
 
 
 
