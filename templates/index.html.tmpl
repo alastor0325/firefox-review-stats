@@ -3957,10 +3957,11 @@ function renderTestHealth() {
       for (const t of TASKS) {
         const x = tasks[t];
         if (x.state === 'absent') continue;
-        const bar = n => `<div class="th-track" style="width:90px;display:inline-block;vertical-align:middle"><div class="th-fill" style="width:${x.applicable ? 100 * n / x.applicable : 0}%"></div></div>`;
+        const bar = (n, of) => `<div class="th-track" style="width:90px;display:inline-block;vertical-align:middle"><div class="th-fill" style="width:${of ? 100 * n / of : 0}%"></div></div>`;
+        const ratio = (n, of) => `${fmt(n)} / ${fmt(of)}`;
         rows.push(`<tr class="th-group"><td colspan="4">${taskName(t)} · ${fmt(x.applicable)} tests apply here</td></tr>`);
         if (x.state === 'variants_only')
-          rows.push(`<tr><td class="th-indent">normal</td><td class="num">0</td><td>${bar(0)}</td><td class="th-bad">no normal job</td></tr>`);
+          rows.push(`<tr><td class="th-indent">normal</td><td class="num">${ratio(0, x.applicable)}</td><td>${bar(0, 1)}</td><td class="th-bad">no normal job</td></tr>`);
         for (const j of x.jobs) {
           if (!SHOWN_JOB(j.variant)) continue;
           let vs = '';
@@ -3969,7 +3970,7 @@ function renderTestHealth() {
             vs = (j.tags || []).length ? `<small>runs only tests tagged ${j.tags.map(esc).join(', ')}</small>`
               : d > 0 ? `<span class="th-bad">⚠ ${fmt(d)} more than normal</span>` : d < 0 ? `${fmt(-d)} fewer than normal` : 'same as normal';
           }
-          rows.push(`<tr><td class="th-indent">${j.variant ? '-' + esc(j.variant) : 'normal'}</td><td class="num">${fmt(j.run)}</td><td>${bar(j.run)}</td><td>${vs}</td></tr>`);
+          rows.push(`<tr><td class="th-indent">${j.variant ? '-' + esc(j.variant) : 'normal'}</td><td class="num">${ratio(j.run, j.scope)}</td><td>${bar(j.run, j.scope)}</td><td>${vs}</td></tr>`);
         }
       }
       document.getElementById('th-jobs').innerHTML = `<div class="table-wrap"><table class="th-list th-heat"><thead><tr><th>Job</th><th class="num">Tests run</th><th></th><th>vs normal</th></tr></thead><tbody>${rows.join('')}</tbody></table></div>

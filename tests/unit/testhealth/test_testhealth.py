@@ -1104,7 +1104,9 @@ class TestMediaTasks:
         assert (x["applicable"], x["normal"], x["disabled"], x["by_design"]) == (3, 2, 1, 1)
         assert x["rate"] == 66.7 and x["skipped_in_variant"] == 1
         wm = next(j for j in x["jobs"] if j["variant"] == "wmfme")
-        assert wm["tags"] == ["wmfme"] and wm["run"] == 1
+        assert wm["tags"] == ["wmfme"] and (wm["run"], wm["scope"]) == (1, 2)
+        nm = next(j for j in x["jobs"] if j["variant"] is None)
+        assert (nm["run"], nm["scope"]) == (x["normal"], x["applicable"])
         assert g["rate"] == 66.7
 
     def test_tag_limited_job_does_not_make_a_test_not_applicable(self):

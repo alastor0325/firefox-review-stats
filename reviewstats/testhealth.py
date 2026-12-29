@@ -966,6 +966,7 @@ def summarize_tasks(entries: list[dict], configs: list[dict], list_cap: int = 60
             has_normal = None in jobs
             counts = dict.fromkeys(tot, 0)
             run_by_job = {v: 0 for v in jobs}
+            scope_by_job = {v: 0 for v in jobs}
             only_variant, skipped_in_variant = [], []
             for e in (x for x in entries if x["task"] == task):
                 res = {}
@@ -983,10 +984,12 @@ def summarize_tasks(entries: list[dict], configs: list[dict], list_cap: int = 60
                     counts["applicable"] += 1
                     counts["unknown"] += 1
                     continue
+                normal = res.get(None)
+                by_design = normal == "na" and any(r == "run" for r in res.values())
                 for v, r in res.items():
                     run_by_job[v] += r == "run"
-                normal = res.get(None)
-                if normal == "na" and any(r == "run" for r in res.values()):
+                    scope_by_job[v] += r != "absent" and not (by_design and r == "na")
+                if by_design:
                     counts["by_design"] += 1
                     continue
                 counts["applicable"] += 1
@@ -1008,7 +1011,7 @@ def summarize_tasks(entries: list[dict], configs: list[dict], list_cap: int = 60
             tasks[task] = {
                 "state": "ok" if has_normal else "variants_only",
                 **counts, "rate": _pct(counts["normal"], counts["applicable"]),
-                "jobs": sorted(({"variant": v, "run": n,
+                "jobs": sorted(({"variant": v, "run": n, "scope": scope_by_job[v],
                                  "vs_normal": None if v is None else n - norm,
                                  "labels": sorted(jobs[v]["labels"]),
                                  "tags": jobs[v]["tags"],
