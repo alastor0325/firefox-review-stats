@@ -3859,7 +3859,6 @@ function renderTestHealth() {
   const notes = [];
   const shownMissing = (T.missing || []).filter(m => ['wpt', 'reftests', 'interop', 'coverage'].includes(m));
   if (shownMissing.length) notes.push(`Not fetched this time: ${shownMissing.map(esc).join(', ')}.`);
-  if (T.freshness && T.freshness.stale.length) notes.push(`Older than 8 days: ${T.freshness.stale.map(esc).join(', ')}.`);
   const pageAge = T.fetched_at ? Math.floor((Date.now() - Date.parse(T.fetched_at)) / 86400000) : 0;
   if (pageAge > 8) notes.push(`Fetched ${pageAge} days ago.`);
   if ((T.warnings || []).length) notes.push('Warnings: ' + T.warnings.map(esc).join(' · '));
