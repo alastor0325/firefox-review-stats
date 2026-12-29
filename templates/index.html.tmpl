@@ -3949,6 +3949,7 @@ function renderTestHealth() {
 
     // Jobs per platform: normal jobs first, then variants against the normal job.
     let pick = G[0];
+    const SHOWN_JOB = v => !v || /^(openh264|wmfme|mda-gpu|nogpu|java-media|eme.*)$/.test(v);
     const renderJobs = () => {
       document.querySelectorAll('#th-job-pick button').forEach(b => b.setAttribute('aria-selected', String(b.dataset.g === pick)));
       const tasks = TK.groups[pick].tasks;
@@ -3961,6 +3962,7 @@ function renderTestHealth() {
         if (x.state === 'variants_only')
           rows.push(`<tr><td class="th-indent">normal</td><td class="num">0</td><td>${bar(0)}</td><td class="th-bad">no normal job</td></tr>`);
         for (const j of x.jobs) {
+          if (!SHOWN_JOB(j.variant)) continue;
           let vs = '';
           if (j.variant && x.state !== 'variants_only') {
             const d = j.vs_normal;
@@ -3971,7 +3973,7 @@ function renderTestHealth() {
         }
       }
       document.getElementById('th-jobs').innerHTML = `<div class="table-wrap"><table class="th-list th-heat"><thead><tr><th>Job</th><th class="num">Tests run</th><th></th><th>vs normal</th></tr></thead><tbody>${rows.join('')}</tbody></table></div>
-        <p class="footer-note">Jobs of mozilla-central push <code>${esc((T.decision_revision || '').slice(0, 12))}</code>. Sanitizer and coverage jobs are not counted.</p>`;
+        <p class="footer-note">Jobs of mozilla-central push <code>${esc((T.decision_revision || '').slice(0, 12))}</code>. Only the normal job and media variants are listed. Sanitizer and coverage jobs are not counted.</p>`;
     };
     document.getElementById('th-job-pick').innerHTML = G.map(g => `<button type="button" role="tab" data-g="${g}">${esc(GL[g])}</button>`).join('');
     document.querySelectorAll('#th-job-pick button').forEach(b => b.addEventListener('click', () => { pick = b.dataset.g; renderJobs(); }));
