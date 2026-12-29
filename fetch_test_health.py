@@ -43,6 +43,8 @@ from reviewstats.commit_files import fetch_commit_files_cached
 from reviewstats.github_commits import _get_auth_token
 from reviewstats.github_http import NETWORK_ERRORS
 from reviewstats.testhealth import (
+    TASK_KINDS,
+    task_defs,
     TASK_WPT_DIRS,
     gecko_task_entries,
     summarize_tasks,
@@ -93,6 +95,8 @@ TARGET_TASKS = f"{TC_INDEX}/{DECISION_NS}/artifacts/public/target-tasks.json"
 RAW_MANIFEST = "https://raw.githubusercontent.com/mozilla-firefox/firefox/{rev}/{path}"
 WPT_ROOT = "testing/web-platform/tests/"
 COMMIT_FILES_CACHE = Path(".commit_files_cache")
+# Searchfox lags mozilla-central; a link to a newer revision does not load.
+SEARCHFOX_HEAD = "https://searchfox.org/firefox-main/commit-info/HEAD"
 BUGZILLA = "https://bugzilla.mozilla.org/rest/bug"
 TREEHERDER = "https://treeherder.mozilla.org/api"
 WPT_FYI = "https://wpt.fyi/api/runs"
@@ -475,10 +479,15 @@ def main(argv: list[str] | None = None) -> int:
             warnings.append(f"reftest lists parsed to {reftests['total']} tests; "
                             f"test-info lists {expected}")
 
-    kind_text = _get(RAW_MANIFEST.format(
-        rev=rev, path="taskcluster/kinds/mochitest/kind.yml"), timeout=60).decode()
+    # Links on the page use the revision Searchfox has indexed, and line
+    # numbers read at that revision.
+    link_rev = (_section("searchfox head", lambda: _json(SEARCHFOX_HEAD)[0]["rev"]) or rev)
+    kind_texts = {p: _get(RAW_MANIFEST.format(rev=link_rev, path=p), timeout=60).decode()
+                  for p in sorted(set(TASK_KINDS.values()))}
+    defs = task_defs(kind_texts)
     kind_rule = {"path": "taskcluster/kinds/mochitest/kind.yml",
-                 "line": rule_line(kind_text, "mochitest-media", "(?!.*-qr)"),
+                 "line": rule_line(kind_texts["taskcluster/kinds/mochitest/kind.yml"],
+                                   "mochitest-media", "(?!.*-qr)"),
                  "rule": "(?!.*-qr).*: []"}
     wpt_dirs = media_wpt_dirs(_get(RAW_MANIFEST.format(
         rev=rev, path="testing/web-platform/moz.build"), timeout=60).decode())
@@ -522,6 +531,8 @@ def main(argv: list[str] | None = None) -> int:
         "decision_revision": decision_rev,
         "wpt_dirs": wpt_dirs,
         "kind_rule": kind_rule,
+        "task_defs": defs,
+        "searchfox_rev": link_rev,
         "configs": configs,
         "sources": sources,
         "warnings": warnings,

@@ -1752,6 +1752,23 @@ def ci_jobs(configs: list[dict], suite_tests: dict[str, int]) -> dict:
             for p, v in out.items()}
 
 
+TASK_KINDS = {"mochitest-media": "taskcluster/kinds/mochitest/kind.yml",
+              "mochitest-browser-media": "taskcluster/kinds/mochitest/kind.yml",
+              "web-platform-tests-eme": "taskcluster/kinds/web-platform-tests/kind.yml",
+              "web-platform-tests-webcodecs": "taskcluster/kinds/web-platform-tests/kind.yml"}
+
+
+def task_defs(texts: dict[str, str]) -> dict[str, dict]:
+    """{task: {path, line}}: where each media task is defined in its kind file."""
+    out = {}
+    for task, path in TASK_KINDS.items():
+        for n, line in enumerate((texts.get(path) or "").splitlines(), 1):
+            if re.match(rf"^\s*{re.escape(task)}:\s*$", line):
+                out[task] = {"path": path, "line": n}
+                break
+    return out
+
+
 def rule_line(text: str, entry: str, needle: str) -> int | None:
     """Line number of the first `needle` after the `entry:` key in a YAML file."""
     inside = False
@@ -1878,5 +1895,7 @@ def build_testhealth_view(raw: dict | None) -> dict | None:
         "fuzz": raw.get("fuzz"),
         "mutation": raw.get("mutation"),
         "tasks": raw.get("tasks"),
+        "task_defs": raw.get("task_defs") or {},
+        "searchfox_rev": raw.get("searchfox_rev"),
         "tasks_history": raw.get("tasks_history") or [],
     }

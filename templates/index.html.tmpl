@@ -1254,6 +1254,7 @@
   .th-score-auto { grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); }
   .th-why-btn { font: inherit; background: none; border: 0; padding: 0; color: var(--red-deep); cursor: pointer; text-decoration: underline dotted; }
   td.th-bad { color: var(--red-deep); }
+  td.th-indent { padding-left: 22px; }
   .th-explain { font-size: 12.5px; line-height: 1.5; max-width: 900px; margin: 0 0 12px; padding: 8px 12px;
     border-left: 3px solid var(--rule); background: var(--card); }
   .th-jobs { margin-top: 10px; font-size: 11.5px; }
@@ -3843,7 +3844,7 @@ function renderTestHealth() {
   const PLATS = T.scorecard.map(s => s.platform);
   const LABEL = Object.fromEntries(T.scorecard.map(s => [s.platform, s.label]));
   const fmt = n => n == null ? '—' : Number(n).toLocaleString('en-US');
-  const rev = T.revision || 'main';
+  const rev = T.searchfox_rev || T.revision || 'main';
   const sfx = path => `<a href="https://searchfox.org/firefox-main/rev/${escA(rev)}/${escA(path)}" target="_blank" rel="noopener">${esc(path)}</a>`;
   const short = d => d.replace('html/semantics/embedded-content/', '');
 
@@ -3864,8 +3865,11 @@ function renderTestHealth() {
   const GCOL = {linux: '#257de0', win: '#f47230', mac1015: '#00b894', mac: '#f2a600', android: '#ee7fac'};
   if (TK) {
     const G = Object.keys(TK.groups), GL = TK.labels, SYM = TK.tasks, TASKS = Object.keys(SYM);
+    const DEFS = T.task_defs || {};
+    const defLink = (t, text) => DEFS[t] ? `<a href="https://searchfox.org/firefox-main/rev/${escA(rev)}/${escA(DEFS[t].path)}#${DEFS[t].line}" target="_blank" rel="noopener" title="Task definition in ${escA(DEFS[t].path)}">${text}</a>` : text;
+    const taskName = t => `${defLink(t, `<b>${esc(SYM[t])}</b> <small>${esc(t)}</small>`)}`;
     const total = Object.values(TK.tests).reduce((a, b) => a + b, 0);
-    document.getElementById('th-why').innerHTML = `The ${TASKS.length} CI tasks that run only media tests: ${TASKS.map(t => `<b>${esc(SYM[t])}</b> <small>(${esc(t)}, ${fmt(TK.tests[t])})</small>`).join(', ')}. ${fmt(total)} tests. A test counts when the platform's <b>normal job</b> (no variant suffix) runs it: the normal job has the settings users have.`;
+    document.getElementById('th-why').innerHTML = `The ${TASKS.length} CI tasks that run only media tests: ${TASKS.map(t => `${defLink(t, `<b>${esc(SYM[t])}</b>`)} <small>(${esc(t)}, ${fmt(TK.tests[t])})</small>`).join(', ')}. ${fmt(total)} tests. A test counts when the platform's <b>normal job</b> (no variant suffix) runs it: the normal job has the settings users have.`;
     document.getElementById('th-score').innerHTML = G.map(g => {
       const d = TK.groups[g];
       return `<div class="th-tile">
@@ -3916,7 +3920,7 @@ function renderTestHealth() {
     const why = (g, t) => {
       const x = TK.groups[g].tasks[t];
       const q = [...new Set(x.jobs.flatMap(j => j.searches))].slice(0, 2);
-      return `<p><b>${esc(SYM[t])} on ${esc(GL[g])}:</b> CI has only variant jobs here (${x.jobs.map(j => `<code>-${esc(j.variant)}</code>`).join(' ')}), so ${fmt(x.applicable)} tests never run with the default settings.
+      return `<p><b>${defLink(t, esc(SYM[t]))} on ${esc(GL[g])}:</b> CI has only variant jobs here (${x.jobs.map(j => `<code>-${esc(j.variant)}</code>`).join(' ')}), so ${fmt(x.applicable)} tests never run with the default settings.
         ${t === 'mochitest-media' && ruleLink ? `Cause: ${ruleLink} gives no branch to the normal job on platforms whose name has no <code>-qr</code>.` : ''}
         Check in Treeherder: ${q.map(s => `<a href="${escA(th(s))}" target="_blank" rel="noopener">${esc(s.replace(/^test-/, ''))}</a>`).join(', ')}.</p>`;
     };
@@ -3928,7 +3932,7 @@ function renderTestHealth() {
       return `<td class="num" style="background:color-mix(in srgb, var(--pm-behind) ${Math.round(Math.min(1, miss / 30) * 70)}%, transparent)" title="${x.normal} of ${x.applicable} run in the normal job">${x.rate}%</td>`;
     };
     document.getElementById('th-grid').innerHTML = `<thead><tr><th>Task</th><th class="num">Tests</th>${G.map(g => `<th class="num">${esc(GL[g])}</th>`).join('')}</tr></thead><tbody>
-      ${TASKS.map(t => `<tr><td><b>${esc(SYM[t])}</b> <small>${esc(t)}</small></td><td class="num">${fmt(TK.tests[t])}</td>${G.map(g => gcell(g, t)).join('')}</tr>`).join('')}</tbody>`;
+      ${TASKS.map(t => `<tr><td>${taskName(t)}</td><td class="num">${fmt(TK.tests[t])}</td>${G.map(g => gcell(g, t)).join('')}</tr>`).join('')}</tbody>`;
     const box = document.getElementById('th-why-box');
     document.querySelectorAll('.th-why-btn').forEach(b => b.addEventListener('click', () => {
       box.innerHTML = `<div class="th-explain">${why(b.dataset.g, b.dataset.t)}</div>`;
@@ -3939,29 +3943,26 @@ function renderTestHealth() {
     const renderJobs = () => {
       document.querySelectorAll('#th-job-pick button').forEach(b => b.setAttribute('aria-selected', String(b.dataset.g === pick)));
       const tasks = TK.groups[pick].tasks;
-      const rows = [], lists = [];
+      const rows = [];
       for (const t of TASKS) {
         const x = tasks[t];
         if (x.state === 'absent') continue;
         const bar = n => `<div class="th-track" style="width:90px;display:inline-block;vertical-align:middle"><div class="th-fill" style="width:${x.applicable ? 100 * n / x.applicable : 0}%"></div></div>`;
+        rows.push(`<tr class="th-group"><td colspan="4">${taskName(t)} · ${fmt(x.applicable)} tests apply here</td></tr>`);
         if (x.state === 'variants_only')
-          rows.push(`<tr><td>normal</td><td><b>${esc(SYM[t])}</b></td><td class="num">0 / ${fmt(x.applicable)}</td><td>${bar(0)}</td><td class="th-bad">no normal job</td></tr>`);
+          rows.push(`<tr><td class="th-indent">normal</td><td class="num">0</td><td>${bar(0)}</td><td class="th-bad">no normal job</td></tr>`);
         for (const j of x.jobs) {
-          const link = j.labels[0] ? `<a href="${escA(th(j.searches[0] || j.labels[0]))}" target="_blank" rel="noopener">${j.variant ? '-' + esc(j.variant) : 'normal'}</a>` : (j.variant || 'normal');
           let vs = '';
-          if (j.variant) {
+          if (j.variant && x.state !== 'variants_only') {
             const d = j.vs_normal;
-            vs = (j.tags || []).length ? `<small>only tests tagged ${j.tags.map(esc).join(', ')}</small>`
-              : d > 0 ? `<span class="th-bad">⚠ +${fmt(d)} more than normal</span>` : d < 0 ? `${fmt(d)}` : '=';
+            vs = (j.tags || []).length ? `<small>runs only tests tagged ${j.tags.map(esc).join(', ')}</small>`
+              : d > 0 ? `<span class="th-bad">⚠ ${fmt(d)} more than normal</span>` : d < 0 ? `${fmt(-d)} fewer than normal` : 'same as normal';
           }
-          rows.push(`<tr><td>${link}</td><td><b>${esc(SYM[t])}</b></td><td class="num">${fmt(j.run)} / ${fmt(x.applicable)}</td><td>${bar(j.run)}</td><td>${vs}</td></tr>`);
+          rows.push(`<tr><td class="th-indent">${j.variant ? '-' + esc(j.variant) : 'normal'}</td><td class="num">${fmt(j.run)}</td><td>${bar(j.run)}</td><td>${vs}</td></tr>`);
         }
-        const li = arr => arr.map(p => `<li>${sfx(p.startsWith('dom/') ? p : 'testing/web-platform/tests/' + p)}</li>`).join('');
-        if (x.only_variant) lists.push(`<details class="sub-details"><summary>${esc(SYM[t])}: tests a variant runs but the normal job does not (${fmt(x.only_variant)})</summary><ul>${li(x.only_variant_list)}</ul>${x.only_variant > x.only_variant_list.length ? '<small>First ' + x.only_variant_list.length + ' shown.</small>' : ''}</details>`);
-        if (x.skipped_in_variant) lists.push(`<details class="sub-details"><summary>${esc(SYM[t])}: tests a variant skips but the normal job runs (${fmt(x.skipped_in_variant)})</summary><ul>${li(x.skipped_in_variant_list)}</ul>${x.skipped_in_variant > x.skipped_in_variant_list.length ? '<small>First ' + x.skipped_in_variant_list.length + ' shown.</small>' : ''}</details>`);
       }
-      document.getElementById('th-jobs').innerHTML = `<div class="table-wrap"><table class="th-list"><thead><tr><th>Job</th><th>Task</th><th class="num">Tests run</th><th></th><th>vs normal</th></tr></thead><tbody>${rows.join('')}</tbody></table></div>${lists.join('')}
-        <p class="footer-note">Jobs of mozilla-central push <a href="https://treeherder.mozilla.org/jobs?repo=mozilla-central&revision=${encodeURIComponent(T.decision_revision || '')}" target="_blank" rel="noopener"><code>${esc((T.decision_revision || '').slice(0, 12))}</code></a>. Sanitizer and coverage jobs are not counted. "vs normal": tests the variant runs minus tests the normal job runs.</p>`;
+      document.getElementById('th-jobs').innerHTML = `<div class="table-wrap"><table class="th-list th-heat"><thead><tr><th>Job</th><th class="num">Tests run</th><th></th><th>vs normal</th></tr></thead><tbody>${rows.join('')}</tbody></table></div>
+        <p class="footer-note">Jobs of mozilla-central push <code>${esc((T.decision_revision || '').slice(0, 12))}</code>. Sanitizer and coverage jobs are not counted.</p>`;
     };
     document.getElementById('th-job-pick').innerHTML = G.map(g => `<button type="button" role="tab" data-g="${g}">${esc(GL[g])}</button>`).join('');
     document.querySelectorAll('#th-job-pick button').forEach(b => b.addEventListener('click', () => { pick = b.dataset.g; renderJobs(); }));

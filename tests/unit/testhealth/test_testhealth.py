@@ -1131,3 +1131,14 @@ class TestMediaTasks:
                                                                     "applicable": 4, "x": 0}}})
         assert p == {"date": "2026-12-28", "rev": "abc",
                      "groups": {"linux": {"rate": 26.5, "normal": 1, "applicable": 4}}}
+
+
+def test_task_defs_finds_the_task_key():
+    from reviewstats.testhealth import task_defs
+    m = "tasks:\n    mochitest-browser-media:\n        x: 1\n    mochitest-media:\n"
+    w = "tasks:\n    web-platform-tests-eme-x:\n    web-platform-tests-eme:\n"
+    d = task_defs({"taskcluster/kinds/mochitest/kind.yml": m,
+                   "taskcluster/kinds/web-platform-tests/kind.yml": w})
+    assert d["mochitest-media"]["line"] == 4 and d["mochitest-browser-media"]["line"] == 2
+    assert d["web-platform-tests-eme"]["line"] == 3
+    assert "web-platform-tests-webcodecs" not in d
