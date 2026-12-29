@@ -1293,9 +1293,6 @@
   .th-pick button { font: inherit; font-size: 12px; padding: 4px 10px; border-radius: 12px;
     border: 1px solid var(--rule); background: var(--pill); cursor: pointer; }
   .th-pick button[aria-selected="true"] { background: var(--pill-active); color: var(--pill-active-fg); }
-  .th-ibar { position: relative; height: 10px; min-width: 160px; background: var(--rule-soft); border-radius: 0 4px 4px 0; }
-  .th-ibar-ff { height: 10px; background: #257de0; border-radius: 0 4px 4px 0; }
-  .th-ibar-best { position: absolute; top: -3px; width: 2px; height: 16px; background: var(--ink); }
   table.th-interop details summary { cursor: pointer; }
   /* Media Health's own axis: data-health ∈ {metrics, tests, roadmap}. */
   body:not([data-health="roadmap"]) .roadmap-only,
@@ -4094,22 +4091,23 @@ function renderTestHealth() {
   const io = T.interop;
   if (io) {
     const runs = io.runs || {};
-    const owner = T.wpt_dirs || {};
+    const NAMES = {chrome: 'Chrome', safari: 'Safari', edge: 'Edge'};
     const rows = Object.entries(io.dirs).filter(([, r]) => r.firefox != null && r.tests).map(([d, r]) => {
-      const best = Math.max(r.chrome ?? -1, r.safari ?? -1);
-      return {d, r, best, gap: best >= 0 ? +(best - r.firefox).toFixed(1) : null};
+      const other = Object.keys(NAMES).filter(b => r[b] != null).sort((a, b) => r[b] - r[a])[0];
+      return {d, r, other, diff: other ? +(r.firefox - r[other]).toFixed(1) : null};
     }).sort((x, y) => y.r.firefox - x.r.firefox || x.d.localeCompare(y.d));
-    const bar = (ff, best) => `<div class="th-ibar" title="Firefox ${ff}%, higher other engine ${best}%"><div class="th-ibar-ff" style="width:${ff}%"></div>${best >= 0 ? `<div class="th-ibar-best" style="left:${best}%"></div>` : ''}</div>`;
+    const st = r => r.subtests && r.subtests.firefox ? `${fmt(r.subtests.firefox[0])} / ${fmt(r.subtests.firefox[1])}` : `${r.firefox}%`;
+    const diff = x => x.diff == null ? '—'
+      : `<span${x.diff < 0 ? ' class="th-bad"' : ''} title="Firefox ${x.r.firefox}%, ${NAMES[x.other]} ${x.r[x.other]}%">${x.diff > 0 ? '+' : x.diff < 0 ? '−' : ''}${Math.abs(x.diff)}</span> <small>${NAMES[x.other]}</small>`;
     const ffOnly = ({d, r}) => r.firefox_only ? `<details><summary>${r.firefox_only}</summary><small>${(r.firefox_only_tests || []).slice(0, 30).map(t => `<a href="https://wpt.fyi/results${escA(t)}?label=experimental&label=master&aligned" target="_blank" rel="noopener">${esc(t.replace('/' + d + '/', ''))}</a>`).join('<br>')}</small></details>` : '0';
     document.getElementById('th-interop').innerHTML = `
       <h2>Media WPT: Firefox and other engines</h2>
-      <p class="th-why">Subtest pass rate on wpt.fyi. Bar: Firefox. Tick: the higher of Chrome and Safari. <b>Only Firefox fails</b>: tests that pass in both other engines. Areas: every WPT directory that <code>testing/web-platform/moz.build</code> files under a media component.</p>
-      <div class="table-wrap"><table class="th-list th-interop"><thead><tr><th>Area</th><th>Component</th><th class="num">Tests</th><th>Firefox vs other engines</th><th class="num">Firefox</th><th class="num">Gap</th><th class="num">Only Firefox fails</th></tr></thead><tbody>
-      ${rows.map(x => `<tr><td><a href="https://wpt.fyi/results/${x.d.split('/').map(encodeURIComponent).join('/')}?label=master&label=experimental&aligned" target="_blank" rel="noopener">${esc(short(x.d))}</a></td><td><small>${esc(owner[x.d] || '')}</small></td><td class="num">${fmt(x.r.tests)}</td>
-        <td>${bar(x.r.firefox, x.best)}</td><td class="num">${x.r.firefox}%</td>
-        <td class="num">${x.gap == null ? '—' : x.gap > 0 ? '−' + x.gap : '+' + Math.abs(x.gap)}</td><td class="num">${ffOnly(x)}</td></tr>`).join('')}
+      <p class="th-why"><b>Firefox</b>: subtests that pass on wpt.fyi. <b>vs top engine</b>: Firefox pass rate minus the highest of Chrome, Safari and Edge, in percentage points; <b>+</b> Firefox is better, <b>−</b> Firefox is worse. <b>Only Firefox fails</b>: tests that pass in every other engine.</p>
+      <div class="table-wrap"><table class="th-list th-interop"><thead><tr><th>Area</th><th class="num">Firefox</th><th class="num">vs top engine</th><th class="num">Only Firefox fails</th></tr></thead><tbody>
+      ${rows.map(x => `<tr><td><a href="https://wpt.fyi/results/${x.d.split('/').map(encodeURIComponent).join('/')}?label=master&label=experimental&aligned" target="_blank" rel="noopener">${esc(short(x.d))}</a></td>
+        <td class="num">${st(x.r)}</td><td class="num">${diff(x)}</td><td class="num">${ffOnly(x)}</td></tr>`).join('')}
       </tbody></table></div>
-      <p class="footer-note">${['firefox', 'chrome', 'safari'].filter(b => runs[b]).map(b => `${esc(b[0].toUpperCase() + b.slice(1))} ${esc(runs[b].version)} (${esc(runs[b].os)}, ${esc(runs[b].date)})`).join(' · ')}. Only tests that all three ran.</p>`;
+      <p class="footer-note">${['firefox', 'chrome', 'safari', 'edge'].filter(b => runs[b]).map(b => `${esc(b[0].toUpperCase() + b.slice(1))} ${esc(runs[b].version)} (${esc(runs[b].os)}, ${esc(runs[b].date)})`).join(' · ')}. Only tests that every engine ran.</p>`;
   }
 
   const src = T.sources || {};

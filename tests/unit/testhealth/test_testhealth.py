@@ -205,6 +205,15 @@ class TestInterop:
         assert s["webcodecs"]["firefox_only"] == 0  # absent in safari
         assert s["webcodecs"]["firefox"] is None
         assert s["webcodecs"]["tests"] == 0
+        assert ms["subtests"]["firefox"] == [3, 4]
+
+    def test_edge_counts_as_another_engine(self):
+        res = {"firefox": {"/d/a.html": [0, 1], "/d/b.html": [0, 1]},
+               "chrome": {"/d/a.html": [1, 1], "/d/b.html": [1, 1]},
+               "safari": {"/d/a.html": [1, 1], "/d/b.html": [1, 1]},
+               "edge": {"/d/a.html": [1, 1], "/d/b.html": [0, 1]}}
+        d = interop_by_dir(res, ["d"])["d"]
+        assert d["edge"] == 50.0 and d["firefox_only_tests"] == ["/d/a.html"]
 
     def test_rates_ignore_tests_missing_from_one_run(self):
         res = {"firefox": {"/d/a.html": [1, 1], "/d/x.html": [0, 9]},

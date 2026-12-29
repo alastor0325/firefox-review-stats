@@ -255,7 +255,7 @@ def fetch_intermittents(now):
 
 def fetch_interop(dirs):
     runs = _json(WPT_FYI, {"label": ["master", "experimental"],
-                           "product": ["firefox", "chrome", "safari"],
+                           "product": ["firefox", "chrome", "safari", "edge"],
                            "aligned": "true", "max-count": 1})
     results = {}
     for r in runs:

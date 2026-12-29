@@ -1334,28 +1334,30 @@ def interop_by_dir(results: dict[str, dict[str, list[int]]], dirs) -> dict:
     """Subtest pass rate per browser and Firefox-only failing tests per dir.
 
     `results` maps browser -> wpt.fyi summary (`{"/dir/test.html": [pass, total]}`).
-    Rates and the test count cover only tests present in all three runs. A
-    Firefox-only failure is one of those that fully passes in Chrome and
-    Safari but not in Firefox.
+    Rates and the test count cover only tests present in every run. A
+    Firefox-only failure is one of those that fully passes in every other
+    engine in `results` but not in Firefox.
     """
     out = {}
-    browsers = ("firefox", "chrome", "safari")
+    others = [b for b in ("chrome", "safari", "edge") if b in results]
+    browsers = ("firefox", *others)
     for d in dirs:
         prefix = f"/{d}/"
         sets = {b: {k: v for k, v in (results.get(b) or {}).items()
                     if k.startswith(prefix)} for b in browsers}
         # Rates over tests every browser ran: harness errors drop tests from
         # one browser's run, which would otherwise shift its denominator.
-        common = set(sets["firefox"]).intersection(sets["chrome"], sets["safari"])
-        rates = {}
+        common = set(sets["firefox"]).intersection(*(sets[b] for b in others))
+        rates, subtests = {}, {}
         for b in browsers:
             passed = sum(sets[b][t][0] for t in common)
             total = sum(sets[b][t][1] for t in common)
             rates[b] = round(100 * passed / total, 1) if total else None
+            subtests[b] = [passed, total]
         full = lambda v: v[1] > 0 and v[0] == v[1]  # noqa: E731
         ff_only = [t for t in common if not full(sets["firefox"][t])
-                   and full(sets["chrome"][t]) and full(sets["safari"][t])]
-        out[d] = {**rates, "tests": len(common),
+                   and all(full(sets[b][t]) for b in others)]
+        out[d] = {**rates, "subtests": subtests, "tests": len(common),
                   "firefox_only": len(ff_only), "firefox_only_tests": sorted(ff_only)}
     return out
 
