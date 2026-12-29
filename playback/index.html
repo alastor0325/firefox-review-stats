@@ -368,6 +368,9 @@
   .th-why-list-h { margin: 10px 0 4px; font-weight: 600; }
   .th-why-list { margin: 0; padding-left: 18px; columns: 2; column-gap: 24px; font-size: 12px; }
   .th-why-list li { break-inside: avoid; }
+  /* Width 0 keeps the list out of the column-width calculation, so opening
+     it does not move the table's columns; min-width fills the row. */
+  .th-lists-box { width: 0; min-width: 100%; overflow-wrap: anywhere; }
   .sub-details table {
     width: 100%;
     border-collapse: collapse;
@@ -3984,7 +3987,7 @@ function renderTestHealth() {
           const id = `th-normal-${pick}-${t}`;
           const label = lists ? `<button type="button" class="th-expand" aria-expanded="false" aria-controls="${id}">normal</button>` : 'normal';
           return `<tr><td class="th-indent">${label}</td><td class="num">${ratio(run, scope)}</td><td>${bar(run, scope)}</td><td>${note}</td></tr>`
-            + (lists ? `<tr id="${id}" class="th-lists" hidden><td colspan="4" class="th-indent">${lists}</td></tr>` : '');
+            + (lists ? `<tr id="${id}" class="th-lists" hidden><td colspan="4" class="th-indent"><div class="th-lists-box">${lists}</div></td></tr>` : '');
         };
         rows.push(`<tr class="th-group"><td colspan="4">${taskName(t)} · ${fmt(x.applicable)} tests apply here</td></tr>`);
         if (x.state === 'variants_only') rows.push(normalRow(0, x.applicable));
@@ -4026,7 +4029,7 @@ function renderTestHealth() {
     const diff = x => x.diff == null ? '—'
       : `<span class="${x.diff < 0 ? 'th-worse' : x.diff > 0 ? 'th-better' : ''}" title="Firefox ${x.r.firefox}%, ${NAMES[x.other]} ${x.r[x.other]}%">${x.diff > 0 ? '+' : x.diff < 0 ? '−' : ''}${Math.abs(x.diff)}</span> <small>${NAMES[x.other]}</small>`;
     const ffOnly = (x, i) => x.r.firefox_only ? `<button type="button" class="th-expand" aria-expanded="false" aria-controls="th-ffonly-${i}">${fmt(x.r.firefox_only)}</button>` : '0';
-    const ffList = (x, i) => x.r.firefox_only ? `<tr id="th-ffonly-${i}" class="th-lists" hidden><td colspan="4"><ul class="th-why-list">${(x.r.firefox_only_tests || []).map(t => `<li><a href="https://wpt.fyi/results${escA(t)}?label=master&label=experimental&aligned" target="_blank" rel="noopener"><code>${esc(t.replace('/' + x.d + '/', ''))}</code></a></li>`).join('')}</ul></td></tr>` : '';
+    const ffList = (x, i) => x.r.firefox_only ? `<tr id="th-ffonly-${i}" class="th-lists" hidden><td colspan="4"><div class="th-lists-box"><ul class="th-why-list">${(x.r.firefox_only_tests || []).map(t => `<li><a href="https://wpt.fyi/results${escA(t)}?label=master&label=experimental&aligned" target="_blank" rel="noopener"><code>${esc(t.replace('/' + x.d + '/', ''))}</code></a></li>`).join('')}</ul></div></td></tr>` : '';
     document.getElementById('th-interop').innerHTML = `
       <h2>Media WPT: Firefox and other engines</h2>
       <p class="th-why"><b>Firefox</b>: subtests that pass on wpt.fyi. <b>vs top engine</b>: Firefox pass rate minus the highest of Chrome, Safari and Edge, in percentage points; <b class="th-better">+</b> Firefox is better, <b class="th-worse">−</b> Firefox is worse. <b>Only Firefox fails</b>: tests that pass in every other engine.</p>
