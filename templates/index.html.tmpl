@@ -351,8 +351,11 @@
     width: 1em;
   }
   .sub-details[open] > summary::before { content: "▾ "; }
-  .th-why-details { margin: 0; padding: 0; border-top: 0; }
-  .th-why-details > summary { text-transform: none; letter-spacing: 0; font-weight: 500; }
+  .th-expand { all: unset; cursor: pointer; color: var(--link); }
+  .th-expand::before { content: "▸ "; color: var(--red); }
+  .th-expand[aria-expanded="true"]::before { content: "▾ "; }
+  .th-expand:hover, .th-expand:focus-visible { color: var(--red-deep); }
+  .th-expand:focus-visible { outline: 2px solid var(--red-deep); outline-offset: 2px; }
   .th-why-list-h { margin: 10px 0 4px; font-weight: 600; }
   .th-why-list { margin: 0; padding-left: 18px; columns: 2; column-gap: 24px; font-size: 12px; }
   .th-why-list li { break-inside: avoid; }
@@ -3970,32 +3973,40 @@ function renderTestHealth() {
           return d ? `<a href="https://searchfox.org/firefox-main/rev/${escA(rev)}/${escA(d.path)}${d.line ? '#' + d.line : ''}" target="_blank" rel="noopener">${text}</a>` : text;
         };
         const part = (label, items) => items.length ? `<p class="th-why-list-h">${label}: ${fmt(items.length)}</p><ul class="th-why-list">${items.map(i => `<li>${i}</li>`).join('')}</ul>` : '';
-        const explain = () => {
-          const sum = [`${fmt(x.normal)} run`, x.disabled && `${fmt(x.disabled)} disabled`,
-            x.not_scheduled && `${fmt(x.not_scheduled)} with no normal job`, x.unknown && `${fmt(x.unknown)} unknown`,
-            x.by_design && `${fmt(x.by_design)} only in a variant job`, x.not_here && `${fmt(x.not_here)} not for this platform`].filter(Boolean);
-          return `<tr><td colspan="4" class="th-indent"><details class="sub-details th-why-details"><summary>${fmt(TK.tests[t])} in the task: ${sum.join(' · ')}</summary>
-            ${part('Disabled', (x.disabled_list || []).map(tlink))}
-            ${part('Only in a variant job', (x.by_design_list || []).map(d => `${tlink(d.test)} <small>${d.variants.map(v => '-' + esc(v)).join(' ')}</small>`))}
-            ${part('Not for this platform', (x.not_here_list || []).map(tlink))}</details></td></tr>`;
+        const lists = [part('Disabled', (x.disabled_list || []).map(tlink)),
+          part('Only in a variant job', (x.by_design_list || []).map(d => `${tlink(d.test)} <small>${d.variants.map(v => '-' + esc(v)).join(' ')}</small>`)),
+          part('Not for this platform', (x.not_here_list || []).map(tlink))].join('');
+        const normalRow = (run, scope) => {
+          const note = [x.state === 'variants_only' && '<span class="th-bad">no normal job</span>',
+            x.disabled && `${fmt(x.disabled)} disabled`, x.unknown && `${fmt(x.unknown)} unknown`,
+            x.by_design && `${fmt(x.by_design)} only in a variant job`,
+            x.not_here && `${fmt(x.not_here)} not for this platform`].filter(Boolean).join(' · ');
+          const id = `th-normal-${pick}-${t}`;
+          const label = lists ? `<button type="button" class="th-expand" aria-expanded="false" aria-controls="${id}">normal</button>` : 'normal';
+          return `<tr><td class="th-indent">${label}</td><td class="num">${ratio(run, scope)}</td><td>${bar(run, scope)}</td><td>${note}</td></tr>`
+            + (lists ? `<tr id="${id}" class="th-lists" hidden><td colspan="4" class="th-indent">${lists}</td></tr>` : '');
         };
         rows.push(`<tr class="th-group"><td colspan="4">${taskName(t)} · ${fmt(x.applicable)} tests apply here</td></tr>`);
-        if (x.state === 'variants_only')
-          rows.push(`<tr><td class="th-indent">normal</td><td class="num">${ratio(0, x.applicable)}</td><td>${bar(0, 1)}</td><td class="th-bad">no normal job</td></tr>`, explain());
+        if (x.state === 'variants_only') rows.push(normalRow(0, x.applicable));
         for (const j of x.jobs) {
           if (!SHOWN_JOB(j.variant)) continue;
+          if (!j.variant) { rows.push(normalRow(j.run, j.scope)); continue; }
           let vs = '';
-          if (j.variant && x.state !== 'variants_only') {
+          if (x.state !== 'variants_only') {
             const d = j.vs_normal;
             vs = (j.tags || []).length ? `<small>runs only tests tagged ${j.tags.map(esc).join(', ')}</small>`
               : d > 0 ? `<span class="th-bad">⚠ ${fmt(d)} more than normal</span>` : d < 0 ? `${fmt(-d)} fewer than normal` : 'same as normal';
           }
-          rows.push(`<tr><td class="th-indent">${j.variant ? '-' + esc(j.variant) : 'normal'}</td><td class="num">${ratio(j.run, j.scope)}</td><td>${bar(j.run, j.scope)}</td><td>${vs}</td></tr>`);
-          if (!j.variant) rows.push(explain());
+          rows.push(`<tr><td class="th-indent">-${esc(j.variant)}</td><td class="num">${ratio(j.run, j.scope)}</td><td>${bar(j.run, j.scope)}</td><td>${vs}</td></tr>`);
         }
       }
-      document.getElementById('th-jobs').innerHTML = `<div class="table-wrap"><table class="th-list th-heat"><thead><tr><th>Job</th><th class="num">Tests run</th><th></th><th>vs normal</th></tr></thead><tbody>${rows.join('')}</tbody></table></div>
+      document.getElementById('th-jobs').innerHTML = `<div class="table-wrap"><table class="th-list th-heat"><thead><tr><th>Job</th><th class="num">Tests run</th><th></th><th>Note</th></tr></thead><tbody>${rows.join('')}</tbody></table></div>
         <p class="footer-note">Jobs of mozilla-central push <code>${esc((T.decision_revision || '').slice(0, 12))}</code>. Only the normal job and media variants are listed. Sanitizer and coverage jobs are not counted.</p>`;
+      document.querySelectorAll('#th-jobs .th-expand').forEach(b => b.addEventListener('click', () => {
+        const open = b.getAttribute('aria-expanded') !== 'true';
+        b.setAttribute('aria-expanded', String(open));
+        document.getElementById(b.getAttribute('aria-controls')).hidden = !open;
+      }));
     };
     document.getElementById('th-job-pick').innerHTML = G.map(g => `<button type="button" role="tab" data-g="${g}">${esc(GL[g])}</button>`).join('');
     document.querySelectorAll('#th-job-pick button').forEach(b => b.addEventListener('click', () => { pick = b.dataset.g; renderJobs(); }));
