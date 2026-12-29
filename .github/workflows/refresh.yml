@@ -2,9 +2,16 @@ name: Weekly refresh
 
 on:
   schedule:
-    # Mon 09:00 Pacific, DST-aware.
-    - cron: '0 9 * * 1'
-      timezone: "America/Los_Angeles"
+    # Fresh by Mon 09:00 Pacific. GitHub starts scheduled runs hours
+    # late, so several slots fire from Sunday evening on; the `gate` job
+    # lets the first refresh and later ones skip once the week's
+    # `weekly:` commit is on main. Plain UTC crons (a timezone key
+    # stopped all runs); times below are PST, PDT is one hour later.
+    # Why: reviewstats/refresh_gate.py.
+    - cron: '17 4 * * 1'   # Sun 20:17
+    - cron: '17 8 * * 1'   # Mon 00:17
+    - cron: '17 12 * * 1'  # Mon 04:17
+    - cron: '17 15 * * 1'  # Mon 07:17
   workflow_dispatch:  # allow manual runs from the Actions tab
 
 # One refresh at a time: two runs would rebase their regenerated outputs
@@ -19,7 +26,31 @@ permissions:
   copilot-requests: write  # lets the workflow token drive Copilot CLI for overviews
 
 jobs:
+  gate:
+    runs-on: ubuntu-latest
+    outputs:
+      run: ${{ steps.decide.outputs.run }}
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5  # v4
+        with:
+          sparse-checkout: reviewstats  # the gate needs only its own code
+      - id: decide
+        # Subjects of live main from the API: this run's checkout is the
+        # SHA from when it was queued, and a slot queued behind a running
+        # refresh would not see that refresh's commit. If the API call
+        # fails the gate sees no subjects and refreshes (fail open: a
+        # second refresh beats a stale page).
+        run: |
+          since=$(date -u -d '8 days ago' +%FT%TZ)
+          gh api "repos/$GITHUB_REPOSITORY/commits?sha=$GITHUB_REF_NAME&since=$since&per_page=100" \
+              --jq '.[].commit.message | split("\n")[0]' \
+            | python3 -m reviewstats.refresh_gate >> "$GITHUB_OUTPUT"
+        env:
+          GH_TOKEN: ${{ github.token }}
+
   refresh:
+    needs: gate
+    if: needs.gate.outputs.run == 'true'
     runs-on: ubuntu-latest
     # Summaries are batched (~12 feature areas per Copilot call) but
     # batched PER TEAM, so each team rounds up to its own partial call.
