@@ -96,7 +96,7 @@ scope, and so are WebRTC and capture (`dom/media/webrtc`,
 `dom/media/systemservices`, `dom/media/tests`). The task graph and the test list
 come from two nightly tasks, so their revisions differ by up to a day.
 
-## 2. Where the disabled tests are
+## 2. Where the disabled tests are (not on the page in v1)
 
 **Question.** Which suite or spec area holds the loss?
 
@@ -263,7 +263,7 @@ view, and the "% marked intermittent" view in `atrain-fenix-unit-job-health`.
 **Limits.** Only failures that sheriffs classified count. Media tests whose bugs
 are filed outside the media components are missed.
 
-## 8. Code the tests do not reach
+## 8. Code the tests do not reach (not on the page in v1)
 
 **Question.** Which code has no test at all, on which platform?
 
@@ -343,7 +343,7 @@ Firefox and Chrome on Linux and Safari on macOS.
 
 ---
 
-## 10. How strong the tests are
+## 10. How strong the tests are (not on the page in v1)
 
 Coverage says a line ran. It does not say a test would fail if the line were
 wrong. This section asks that question four ways. The plan for the parts that

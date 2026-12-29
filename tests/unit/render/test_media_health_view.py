@@ -2200,6 +2200,8 @@ class TestTestsSubview:
 
     def test_panel_markup_present(self):
         html = _render(_ROADMAP)
-        for el in ("th-score", "th-heat", "th-trend",
-                   "th-interop", "th-gap"):
+        for el in ("th-score", "th-trend", "th-grid", "th-jobs", "th-interop"):
             assert f'id="{el}"' in html
+        # Deferred past v1: disabled-tests heat table, coverage, test strength.
+        for el in ("th-heat", "th-gap", "th-strength"):
+            assert f'id="{el}"' not in html

@@ -1827,13 +1827,6 @@ __GH_CORNER__
     <div id="th-jobs"></div>
   </section>
   <section id="th-interop"></section>
-  <section>
-    <h2>Where the disabled tests are</h2>
-    <p class="th-why">Disabled tests per suite or WPT area. <b>0</b>: none disabled. <b>n/a</b>: the suite does not run on that platform.</p>
-    <div class="table-wrap"><table class="th-heat" id="th-heat"></table></div>
-  </section>
-  <section id="th-gap"></section>
-  <section id="th-strength"></section>
   <p class="footer-note" id="th-sources"></p>
 </div>
 
@@ -4012,83 +4005,6 @@ function renderTestHealth() {
     renderJobs();
   }
 
-  // Heat table: disabled count per suite or area; shade = share disabled.
-  const cell = r => {
-    if (!r || !r.counted) return '<td class="num th-na">n/a</td>';
-    if (!r.disabled) return `<td class="num th-zero">0</td>`;
-    const pct = 100 * r.disabled / r.counted;
-    const a = Math.round(15 + Math.min(1, pct / 50) * 70);
-    return `<td class="num" style="background:color-mix(in srgb, var(--pm-behind) ${a}%, transparent)" title="${r.disabled} of ${r.counted} disabled (${pct.toFixed(1)}%)">${r.disabled} <small>${pct < 1 ? '<1' : Math.round(pct)}%</small></td>`;
-  };
-  let heat = `<thead><tr><th>Suite or area</th><th class="num">Tests</th>${PLATS.map(p => `<th class="num">${esc(LABEL[p])}</th>`).join('')}</tr></thead><tbody>`;
-  let fam = null;
-  for (const r of T.rows.filter(r => r.tests)) {
-    if (r.family !== fam) { fam = r.family; heat += `<tr class="th-group"><td colspan="${PLATS.length + 2}">${esc(fam)}</td></tr>`; }
-    heat += `<tr><td>${esc(short(r.name))}</td><td class="num">${fmt(r.tests)}</td>${PLATS.map(p => cell(r.by_platform[p])).join('')}</tr>`;
-  }
-  document.getElementById('th-heat').innerHTML = heat + `</tbody>`;
-
-  // Line coverage by area.
-  const cv = T.coverage;
-  if (cv) {
-    const CP = ['all', 'linux', 'win', 'android'];
-    const CL = {all: 'All', linux: 'Linux', win: 'Windows', android: 'Android'};
-    const pc = v => v == null ? '<td class="num th-na">—</td>'
-      : `<td class="num" style="background:color-mix(in srgb, var(--pm-behind) ${Math.round(Math.max(0, 70 - v) * 1.2)}%, transparent)">${v}%</td>`;
-    const areaRows = Object.entries(cv.areas).filter(([, a]) => a.lines >= 200).map(([n, a]) =>
-      `<tr><td>${esc(n)}</td><td class="num">${fmt(a.lines)}</td>${CP.map(k => pc(a[k])).join('')}</tr>`).join('');
-    const lowRows = cv.low_coverage.map(f =>
-      `<tr><td>${sfx(f.path)}</td><td class="num">${fmt(f.covered)} / ${fmt(f.total)}</td><td class="num">${f.pct}%</td></tr>`).join('');
-    const noMda = ['linux', 'win', 'android'].filter(p => cv.suites && !(cv.suites[p] || {})['mochitest-media']).map(p => CL[p]);
-    const caveats = ['No macOS build.'];
-    if (noMda.length) caveats.push(`${noMda.join(', ')} coverage runs no mochitest-media.`);
-    if ((cv.never_run_areas || []).length) caveats.push(`Not built: ${cv.never_run_areas.map(esc).join(', ')}.`);
-    document.getElementById('th-gap').innerHTML = `
-      <h2>Line coverage by area</h2>
-      <p class="th-why">Share of lines that CI coverage builds run. ${esc(cv.uploaded.slice(0, 10))}: ${CP.map(k => cv.platforms[k] ? `${CL[k]} <b>${cv.platforms[k].pct}%</b>` : '').filter(Boolean).join(' · ')}. ${caveats.join(' ')}</p>
-      <div class="table-wrap"><table class="th-heat"><thead><tr><th>Area</th><th class="num">Lines</th>${CP.map(k => `<th class="num">${CL[k]}</th>`).join('')}</tr></thead><tbody>${areaRows}</tbody></table></div>
-      <details class="sub-details"><summary>Largest files under 20% (${fmt(cv.low_coverage_count)})</summary>
-        <div class="table-wrap"><table class="th-list"><thead><tr><th>File</th><th class="num">Lines run</th><th class="num">%</th></tr></thead><tbody>${lowRows}</tbody></table></div></details>`;
-  }
-
-  // How strong the tests are: what runs but is not checked, what one
-  // suite alone guards, what got past CI, and (local pilot) planted bugs.
-  const cd = T.coverage_depth, rg = T.regressions, fz = T.fuzz, mu = T.mutation;
-  if (cd || rg || mu) {
-    const tile = (big, label, why) => `<div class="th-tile"><div class="th-tile-h">${label}</div><div class="th-tile-v">${big}</div><small>${why}</small></div>`;
-    const tiles = [];
-    if (mu && mu.functions) tiles.push(tile(`${mu.survived_pct}%`, 'Emptied, no test failed',
-      `${fmt(mu.survived)} of ${fmt(mu.functions)} functions that gtest runs in the H.264/H.265/ADTS parsers (<code>${esc(mu.scope.split('/').pop())}</code>). ${fmt(mu.counts.partial)} more were partly caught. Local run, ${esc(mu.date)}.`));
-    if (cd) {
-      tiles.push(tile(`${cd.total.no_check_pct}%`, 'Run, never checked', `${fmt(cd.total.no_check)} of ${fmt(cd.total.covered)} covered lines run only in crash tests or the build.`));
-      tiles.push(tile(`${cd.total.one_suite_pct}%`, 'One suite only', `${fmt(cd.total.one_suite)} covered lines. If that suite stops, they lose coverage.`));
-    }
-    if (rg) {
-      const fb = rg.found_by || {};
-      tiles.push(tile(`${fmt(rg.escaped)}`, 'Regressions past CI', `of ${fmt(rg.filed - (fb.build || 0))} fixed or open, filed in 12 months. Found by people ${fmt(fb.report || 0)}, fuzzing and sanitizers ${fmt(fb.fuzzing || 0)}, crash reports ${fmt(fb.crash || 0)}.`));
-      tiles.push(tile(`${rg.with_test_pct}%`, 'Fix added a test', `${fmt(rg.with_test)} of ${fmt(rg.with_test + rg.without_test)} fixed escapes changed a test file (a crash test counts).`));
-    }
-    const missing = cd ? Object.entries(cd.areas).filter(([, a]) => a.missing_suite) : [];
-    const areaRows = cd ? Object.entries(cd.areas).filter(([, a]) => a.covered >= 500 && !a.missing_suite)
-      .sort((x, y) => y[1].no_check_pct - x[1].no_check_pct).slice(0, 12).map(([n, a]) =>
-      `<tr><td>${esc(n)}</td><td class="num">${fmt(a.covered)}</td><td class="num">${a.no_check_pct}%</td><td class="num">${a.one_suite_pct}%</td></tr>`).join('')
-      + missing.map(([n, a]) => `<tr><td>${esc(n)}</td><td class="num">${fmt(a.covered)}</td><td class="num th-na" colspan="2">No data: no coverage file for <code>${esc(a.missing_suite)}</code></td></tr>`).join('') : '';
-    const sole = cd ? Object.entries(cd.sole_suite).slice(0, 6).map(([s, n]) => `${esc(s)} ${fmt(n)}`).join(' · ') : '';
-    const ncFiles = cd ? cd.no_check_files.map(f => `<tr><td>${sfx(f.path)}</td><td class="num">${fmt(f.no_check)}</td><td class="num">${fmt(f.covered)}</td></tr>`).join('') : '';
-    const noTest = rg ? rg.without_list.map(b => `<tr><td><a href="https://bugzilla.mozilla.org/show_bug.cgi?id=${b.id}" target="_blank" rel="noopener">${b.id}</a></td><td>${esc(b.summary)}</td><td><small>${esc(b.found_by)}</small></td></tr>`).join('') : '';
-    const muRows = mu ? (mu.rows || []).filter(m => m.state === 'pseudo' || m.state === 'survived').map(m => `<tr><td>${sfx(m.path)}</td><td><code>${esc(m.function)}</code></td></tr>`).join('') : '';
-    document.getElementById('th-strength').innerHTML = `
-      <h2>How strong the tests are</h2>
-      <p class="th-why">Coverage says code runs. These checks ask if a test would notice a bug in it.</p>
-      <div class="th-score th-score-auto">${tiles.join('')}</div>
-      ${areaRows ? `<div class="table-wrap"><table class="th-heat"><thead><tr><th>Area</th><th class="num">Covered lines</th><th class="num">Crash tests only</th><th class="num">One suite only</th></tr></thead><tbody>${areaRows}</tbody></table></div>
-      <p class="footer-note">Lines that only one suite runs, by suite: ${sole}.</p>` : ''}
-      ${mu ? `<details class="sub-details"><summary>Functions no test caught when emptied (${fmt(mu.survived)})</summary><div class="table-wrap"><table class="th-list"><thead><tr><th>File</th><th>Function</th></tr></thead><tbody>${muRows}</tbody></table></div></details>` : ''}
-      ${ncFiles ? `<details class="sub-details"><summary>Files with most lines that only crash tests run</summary><div class="table-wrap"><table class="th-list"><thead><tr><th>File</th><th class="num">Crash tests only</th><th class="num">Covered</th></tr></thead><tbody>${ncFiles}</tbody></table></div></details>` : ''}
-      ${noTest ? `<details class="sub-details"><summary>Fixed escapes with no test change (${fmt(rg.without_test)})</summary><div class="table-wrap"><table class="th-list"><thead><tr><th>Bug</th><th>Summary</th><th>Found by</th></tr></thead><tbody>${noTest}</tbody></table></div><p class="footer-note">A security fix often lands its test later in another bug, so this list can overcount.</p></details>` : ''}
-      ${fz ? `<p class="footer-note">Known libFuzzer targets: ${fz.targets.map(t => esc(t.name)).join(', ')}. Mozilla's DOM fuzzers also reach media, but their coverage is not public.</p>` : ''}`;
-  }
-
   // Media WPT across engines, sorted by Firefox's pass rate, highest first.
   const io = T.interop;
   if (io) {
@@ -4119,7 +4035,7 @@ function renderTestHealth() {
   }
 
   const src = T.sources || {};
-  document.getElementById('th-sources').innerHTML = `Fetched ${esc((T.fetched_at || '').slice(0, 10))} at <code>${esc((T.revision || '').slice(0, 12))}</code>. Sources: test-info, the CI task graph, WPT metadata, wpt.fyi and the code-coverage bucket. Method: <code>docs/test-health-rationale.md</code>.`;
+  document.getElementById('th-sources').innerHTML = `Fetched ${esc((T.fetched_at || '').slice(0, 10))} at <code>${esc((T.revision || '').slice(0, 12))}</code>. Sources: test-info, the CI task graph, WPT metadata and wpt.fyi. Method: <code>docs/test-health-rationale.md</code>.`;
 }
 renderTestHealth();
 
