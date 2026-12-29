@@ -175,3 +175,10 @@ jobs:
             git pull --rebase -X theirs --autostash origin "${GITHUB_REF_NAME}"
             git push origin "HEAD:${GITHUB_REF_NAME}"
           fi
+
+      # The test-health fetch runs with continue-on-error, so a failed fetch
+      # leaves last week's Tests subview in place under a green build. This
+      # check runs after the push, so every other page still updates, and
+      # turns the run red when the Tests subview did not.
+      - name: Check media test health is current
+        run: python check_test_health.py
