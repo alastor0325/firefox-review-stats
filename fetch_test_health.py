@@ -34,6 +34,7 @@ import re
 import subprocess
 import sys
 import time
+import urllib.error
 import urllib.parse
 import urllib.request
 from datetime import datetime, timedelta, timezone
@@ -76,6 +77,7 @@ from reviewstats.testhealth import (
     STOCKWELL_WINDOW_DAYS,
     in_playback_scope,
     interop_by_dir,
+    drop_foreign_dir_disables,
     wpt_fyi_counts,
     skip_annotations,
     stale_skips,
@@ -403,6 +405,25 @@ def media_tasks(tests, texts, configs, wpt_summary):
     return summarize_tasks(entries, configs)
 
 
+def upstream_dir_ini(summary, dirs, rev):
+    """{dir: text of testing/web-platform/meta/<dir>/__dir__.ini} for every
+    summary directory under or above `dirs` that has a `disabled` entry."""
+    def related(k):
+        return any(k == d or k.startswith(d + "/") or d.startswith(k + "/") for d in dirs)
+    out = {}
+    for k in sorted(k for k, v in summary.items() if v.get("disabled") and related(k)):
+        url = RAW_MANIFEST.format(rev=rev, path=f"testing/web-platform/meta/{k}/__dir__.ini")
+        try:
+            with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": UA}),
+                                        timeout=60) as r:
+                out[k] = r.read().decode()
+        except urllib.error.HTTPError as e:
+            if e.code != 404:
+                raise
+            out[k] = ""
+    return out
+
+
 def fetch_test_defs(tasks, tests, texts, link_rev):
     """Where each test in the per-platform lists is defined, at `link_rev`."""
     wanted = set()
@@ -515,6 +536,11 @@ def main(argv: list[str] | None = None) -> int:
     wpt_task = _section("wpt task", _task, WPT_SUMMARY_NS)
     wpt_summary = _section("wpt summary", _cached_json, WPT_SUMMARY, "wpt-summary.json",
                            a.refresh)
+    if wpt_summary:
+        dir_ini = upstream_dir_ini(wpt_summary, list(wpt_dirs), rev)
+        wpt_summary = drop_foreign_dir_disables(wpt_summary, dir_ini)
+        print("WPT dirs with a _mozilla-only disable: "
+              f"{sorted(k for k, t in dir_ini.items() if not re.search(r'(?m)^disabled\s*:', t))}", file=sys.stderr)
     wpt = _section("wpt metadata", lambda: summarize_wpt_metadata(
         wpt_summary, wpt_files, configs)) if wpt_summary else None
     if wpt_summary:

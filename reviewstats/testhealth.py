@@ -502,8 +502,12 @@ def manifest_kind(manifest: str) -> str:
 
 
 def manifest_meta(text: str) -> dict:
-    """`subsuite` and per-section `tags` of a TOML manifest (DEFAULT included)."""
-    subsuite, tags, section = None, {}, "DEFAULT"
+    """`subsuite` and per-section `subsuites` and `tags` of a TOML manifest.
+
+    A section's own `subsuite` overrides the DEFAULT one: such a test runs
+    in another task.
+    """
+    subsuite, subsuites, tags, section = None, {}, {}, "DEFAULT"
     for line in text.splitlines():
         s = line.split("#", 1)[0].strip()
         if m := re.match(r"^\[(.*)\]$", s):
@@ -511,10 +515,52 @@ def manifest_meta(text: str) -> dict:
         elif m := re.match(r'^subsuite\s*=\s*"([^"]*)"', s):
             if section == "DEFAULT":
                 subsuite = m.group(1)
+            else:
+                subsuites[section] = m.group(1)
         elif m := re.match(r"^tags\s*=\s*(.*)$", s):
             words = " ".join(re.findall(r'"([^"]*)"', m.group(1))).split()
             tags.setdefault(section, set()).update(words)
-    return {"subsuite": subsuite, "tags": tags}
+    return {"subsuite": subsuite, "subsuites": subsuites, "tags": tags}
+
+
+def _subsuite(meta: dict, section: str) -> str | None:
+    return (meta.get("subsuites") or {}).get(section, meta.get("subsuite"))
+
+
+# Test directories that the build leaves out on some platforms, as the
+# run-if that the moz.build condition amounts to.
+NOT_BUILT = {
+    # dom/media/webspeech/moz.build: DIRS += ["recognition"] only when
+    # MOZ_WIDGET_TOOLKIT != "android".
+    "dom/media/webspeech/recognition/": "os != 'android'",
+}
+
+
+def build_scoping(path: str) -> list[str]:
+    return [c for prefix, c in NOT_BUILT.items() if path.startswith(prefix)]
+
+
+def is_wpt_crashtest(path: str) -> bool:
+    """A WPT crashtest: `-crash` in the file name, or under a `crashtests` dir."""
+    base = path.rsplit("/", 1)[-1]
+    return "-crash." in base or "/crashtests/" in f"/{path}"
+
+
+def drop_foreign_dir_disables(summary: dict, upstream_dir_ini: dict[str, str]) -> dict:
+    """Remove a directory `disabled` that the upstream metadata does not have.
+
+    The WPT metadata summary merges `testing/web-platform/meta/<dir>` and
+    `testing/web-platform/mozilla/meta/<dir>` under one key, so a
+    `__dir__.ini` of the `_mozilla` tree reads as if it disabled the
+    upstream directory. `upstream_dir_ini` maps a directory to the text of
+    its upstream `__dir__.ini` ("" when there is none).
+    """
+    out = dict(summary)
+    for d, text in upstream_dir_ini.items():
+        node = out.get(d)
+        if node and node.get("disabled") and not re.search(r"(?m)^disabled\s*:", text):
+            out[d] = {k: v for k, v in node.items() if k != "disabled"}
+    return out
 
 
 def _test_tags(meta: dict, section: str) -> frozenset:
@@ -578,7 +624,7 @@ def summarize_manifest_tests(tests: list[dict], configs: list[dict],
         kind = manifest_kind(manifest)
         meta = metas.get(manifest) or {}
         section = t["test"][len(manifest.rsplit("/", 1)[0]) + 1:]
-        suites = harness_suites(kind, meta.get("subsuite"))
+        suites = harness_suites(kind, _subsuite(meta, section))
         tags = _test_tags(meta, section)
         k = by_kind.setdefault(kind, {"tests": 0, **{p: _empty_counts() for p in PLATFORMS}})
         k["tests"] += 1
@@ -586,6 +632,7 @@ def summarize_manifest_tests(tests: list[dict], configs: list[dict],
             by_suite[su] = by_suite.get(su, 0) + 1
         skip_if, run_if = _conds(t.get("skip-if")), _conds(t.get("run-if"))
         skip_if, scoping = split_scoping(skip_if)
+        scoping += build_scoping(t["test"])
         if scoping:
             # Both must hold: the manifest's run-if and the scoping skip-ifs.
             run_if = [" && ".join(f"({c})" for c in (
@@ -887,13 +934,14 @@ def gecko_task_entries(tests: list[dict], metas: dict[str, dict]) -> list[dict]:
         if not (in_playback_scope(t.get("test", "")) and manifest.endswith(".toml")):
             continue
         meta = metas.get(manifest) or {}
-        task = next((s for s in harness_suites(manifest_kind(manifest), meta.get("subsuite"))
+        section = t["test"][len(manifest.rsplit("/", 1)[0]) + 1:]
+        task = next((s for s in harness_suites(manifest_kind(manifest), _subsuite(meta, section))
                      if s in MEDIA_TASKS), None)
         if not task:
             continue
-        section = t["test"][len(manifest.rsplit("/", 1)[0]) + 1:]
         skip_if, run_if = _conds(t.get("skip-if")), _conds(t.get("run-if"))
         skip_if, scoping = split_scoping(skip_if)
+        scoping += build_scoping(t["test"])
         if scoping:
             run_if = [" && ".join(f"({c})" for c in (
                 [" || ".join(f"({r})" for r in run_if)] if run_if else []) + scoping)]
@@ -908,6 +956,9 @@ def wpt_task_entries(summary: dict, files: dict[str, list[str]]) -> list[dict]:
     out = []
     for d, task in TASK_WPT_DIRS.items():
         for path in sorted(files.get(d) or []):
+            # The task runs testharness tests only; crashtests have their own task.
+            if is_wpt_crashtest(path):
+                continue
             parent, base = path.rsplit("/", 1)
             node = summary.get(parent) or {}
             variants = [t for t in (node.get("_tests") or {}).values()

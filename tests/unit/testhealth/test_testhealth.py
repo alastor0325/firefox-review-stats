@@ -498,8 +498,37 @@ class TestSummarizeManifestTests:
     def test_manifest_meta(self):
         meta = manifest_meta('[DEFAULT]\nsubsuite = "media"\ntags = "a b"\n'
                              '["x.html"]\ntags = "media-gpu"  # why\n')
-        assert meta == {"subsuite": "media", "tags": {"DEFAULT": {"a", "b"},
-                                                      "x.html": {"media-gpu"}}}
+        assert meta == {"subsuite": "media", "subsuites": {},
+                        "tags": {"DEFAULT": {"a", "b"}, "x.html": {"media-gpu"}}}
+
+    def test_section_subsuite_moves_the_test_to_another_task(self):
+        from reviewstats.testhealth import gecko_task_entries
+        text = ('[DEFAULT]\nsubsuite = "media"\n\n["a.html"]\n\n'
+                '["b.html"]\nsubsuite = "speech-recognition"\n')
+        m = "dom/media/webspeech/recognition/test/mochitest.toml"
+        tests = [{"test": f"dom/media/webspeech/recognition/test/{n}", "manifest": [m]}
+                 for n in ("a.html", "b.html")]
+        (e,) = gecko_task_entries(tests, {m: manifest_meta(text)})
+        assert e["test"].endswith("a.html") and e["task"] == "mochitest-media"
+        # The directory is not built on Android.
+        assert e["run_if"] == ["(os != 'android')"]
+
+    def test_wpt_crashtests_and_foreign_dir_disables(self):
+        from reviewstats.testhealth import (drop_foreign_dir_disables, is_wpt_crashtest,
+                                            wpt_task_entries)
+        assert is_wpt_crashtest("webcodecs/imagedecoder-zero-length-crash.https.html")
+        assert is_wpt_crashtest("webcodecs/crashtests/a.html")
+        assert not is_wpt_crashtest("webcodecs/videoFrame-close.any.js")
+        summary = {"encrypted-media": {"disabled": [["os == 'mac'", "bug 1"]],
+                                       "_tests": {}}}
+        fixed = drop_foreign_dir_disables(summary, {"encrypted-media": "tags: [eme]\n"})
+        assert "disabled" not in fixed["encrypted-media"]
+        kept = drop_foreign_dir_disables(summary, {"encrypted-media": "disabled:\n  if os == 'mac': bug\n"})
+        assert kept["encrypted-media"]["disabled"]
+        es = wpt_task_entries(fixed, {"webcodecs": ["webcodecs/a-crash.html", "webcodecs/b.any.js"],
+                                      "encrypted-media": ["encrypted-media/c.html"]})
+        assert [e["test"] for e in es] == ["encrypted-media/c.html", "webcodecs/b.any.js"]
+        assert es[0]["wpt"][1] == []
 
 
 class TestReftests:
