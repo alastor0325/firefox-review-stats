@@ -3877,7 +3877,7 @@ function renderTestHealth() {
     const defLink = (t, text) => DEFS[t] ? `<a href="https://searchfox.org/firefox-main/rev/${escA(rev)}/${escA(DEFS[t].path)}#${DEFS[t].line}" target="_blank" rel="noopener" title="Task definition in ${escA(DEFS[t].path)}">${text}</a>` : text;
     const taskName = t => `${defLink(t, `<b>${esc(SYM[t])}</b> <small>${esc(t)}</small>`)}`;
     const total = Object.values(TK.tests).reduce((a, b) => a + b, 0);
-    document.getElementById('th-why').innerHTML = `Cards: share of the ${fmt(total)} tests in ${TASKS.map(t => defLink(t, `<b>${esc(SYM[t])}</b>`)).join(', ')} that the normal job runs, on mozilla-central of ${esc((T.fetched_at || '').slice(0, 10))}. Not an average.`;
+    document.getElementById('th-why').innerHTML = `Cards: share of the ${fmt(total)} tests in ${TASKS.map(t => defLink(t, `<b>${esc(SYM[t])}</b>`)).join(', ')} that the normal job runs, on mozilla-central of ${esc((T.fetched_at || '').slice(0, 10))}.`;
     document.getElementById('th-score').innerHTML = G.map(g => {
       const d = TK.groups[g];
       return `<div class="th-tile">
