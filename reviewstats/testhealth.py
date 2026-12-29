@@ -860,6 +860,171 @@ def summarize_wpt_metadata(summary: dict, files: dict[str, list[str]],
     return out
 
 
+# ------------------------------------------------------- media tasks
+
+# The CI tasks that run only media tests, with their Treeherder symbol.
+MEDIA_TASKS = {"mochitest-media": "mda", "mochitest-browser-media": "mda-bc",
+               "web-platform-tests-eme": "eme", "web-platform-tests-webcodecs": "codecs"}
+TASK_WPT_DIRS = {"encrypted-media": "web-platform-tests-eme",
+                 "webcodecs": "web-platform-tests-webcodecs"}
+# macOS 10.15 (Intel) and macOS 15 (Apple Silicon) have different jobs.
+GROUPS = ("linux", "win", "mac1015", "mac", "android")
+GROUP_LABELS = {"linux": "Linux", "win": "Windows", "mac1015": "macOS 10.15",
+                "mac": "macOS 15 (Apple Silicon)", "android": "Android"}
+
+
+def platform_group(config: dict) -> str:
+    if config["platform"] == "mac":
+        return "mac1015" if config["name"].startswith("macosx1015") else "mac"
+    return config["platform"]
+
+
+def gecko_task_entries(tests: list[dict], metas: dict[str, dict]) -> list[dict]:
+    """In-scope TOML-manifest tests that a media task runs."""
+    out = []
+    for t in tests:
+        manifest = (t.get("manifest") or [""])[0]
+        if not (in_playback_scope(t.get("test", "")) and manifest.endswith(".toml")):
+            continue
+        meta = metas.get(manifest) or {}
+        task = next((s for s in harness_suites(manifest_kind(manifest), meta.get("subsuite"))
+                     if s in MEDIA_TASKS), None)
+        if not task:
+            continue
+        section = t["test"][len(manifest.rsplit("/", 1)[0]) + 1:]
+        skip_if, run_if = _conds(t.get("skip-if")), _conds(t.get("run-if"))
+        skip_if, scoping = split_scoping(skip_if)
+        if scoping:
+            run_if = [" && ".join(f"({c})" for c in (
+                [" || ".join(f"({r})" for r in run_if)] if run_if else []) + scoping)]
+        out.append({"test": t["test"], "task": task, "tags": _test_tags(meta, section),
+                    "skip_if": skip_if, "run_if": run_if})
+    return out
+
+
+def wpt_task_entries(summary: dict, files: dict[str, list[str]]) -> list[dict]:
+    """WPT files that a media task runs, with the metadata that disables them."""
+    out = []
+    for d, task in TASK_WPT_DIRS.items():
+        for path in sorted(files.get(d) or []):
+            parent, base = path.rsplit("/", 1)
+            node = summary.get(parent) or {}
+            variants = [t for t in (node.get("_tests") or {}).values()
+                        if t.get("_filename") == base] or [{}]
+            parents, cur = [], parent
+            while cur:
+                e = (summary.get(cur) or {}).get("disabled")
+                if e:
+                    parents.append(e)
+                cur = cur.rsplit("/", 1)[0] if "/" in cur else ""
+            out.append({"test": path, "task": task, "tags": frozenset(),
+                        "wpt": (variants, parents)})
+    return out
+
+
+def entry_result(entry: dict, env: dict) -> str:
+    """`run`, `skip` or `na` for one test in one configuration."""
+    if "wpt" in entry:
+        variants, parents = entry["wpt"]
+        disabled = all(_matching_entry(v.get("disabled"), env)
+                       or any(_matching_entry(p, env) for p in parents) for v in variants)
+        return "skip" if disabled else "run"
+    return _config_result(entry["skip_if"], entry["run_if"], env)
+
+
+def summarize_tasks(entries: list[dict], configs: list[dict], list_cap: int = 60) -> dict:
+    """Per platform group: how many media-task tests run in the normal job.
+
+    A test applies to a group when some job of its task there could run it
+    (not excluded by run-if everywhere). It runs in the normal job when a
+    no-variant job runs it. Otherwise it is disabled (a skip-if or WPT
+    metadata stops it in the normal job), not scheduled (the task has only
+    variant jobs here), variant by design (run-if keeps it out of the
+    normal job) or unknown (a condition the evaluator cannot read).
+    """
+    by_group: dict[str, dict] = {}
+    for g in GROUPS:
+        gcfg = [c for c in configs if platform_group(c) == g and c["suite"] in MEDIA_TASKS]
+        tasks, tot = {}, dict.fromkeys(
+            ("applicable", "normal", "disabled", "not_scheduled", "by_design", "unknown"), 0)
+        for task in MEDIA_TASKS:
+            tcfg = [c for c in gcfg if c["suite"] == task]
+            if not tcfg:
+                tasks[task] = {"state": "absent"}
+                continue
+            jobs: dict = {}
+            for c in tcfg:
+                j = jobs.setdefault(c["variant"], {"variant": c["variant"], "configs": [],
+                                                   "labels": set(), "searches": set(),
+                                                   "tags": c["tags"]})
+                j["configs"].append(c)
+                j["labels"].update(c.get("labels") or [])
+                for lb in c.get("labels") or []:
+                    i = lb.find(task)
+                    if i > 0:
+                        j["searches"].add(lb[:i + len(task)])
+            has_normal = None in jobs
+            counts = dict.fromkeys(tot, 0)
+            run_by_job = {v: 0 for v in jobs}
+            only_variant, skipped_in_variant = [], []
+            for e in (x for x in entries if x["task"] == task):
+                res = {}
+                try:
+                    # The manifest decides if the test applies here; a job
+                    # limited to a tag (mda-gpu, wmfme) does not.
+                    if all(entry_result(e, c["env"]) == "na" for c in tcfg):
+                        continue
+                    for v, j in jobs.items():
+                        rs = [entry_result(e, c["env"]) for c in j["configs"]
+                              if all(t in e["tags"] for t in c["tags"])]
+                        res[v] = ("run" if "run" in rs else "skip" if "skip" in rs
+                                  else "na" if rs else "absent")
+                except ValueError:
+                    counts["applicable"] += 1
+                    counts["unknown"] += 1
+                    continue
+                for v, r in res.items():
+                    run_by_job[v] += r == "run"
+                normal = res.get(None)
+                if normal == "na" and any(r == "run" for r in res.values()):
+                    counts["by_design"] += 1
+                    continue
+                counts["applicable"] += 1
+                if normal == "run":
+                    counts["normal"] += 1
+                    if any(r == "skip" for v, r in res.items() if v is not None):
+                        skipped_in_variant.append(e["test"])
+                elif has_normal and normal == "skip":
+                    counts["disabled"] += 1
+                elif has_normal:
+                    # Excluded from the normal job by run-if, and no variant
+                    # runs it either: nothing on this platform runs it.
+                    counts["disabled"] += 1
+                else:
+                    counts["not_scheduled"] += 1
+                if normal != "run" and any(r == "run" for v, r in res.items() if v is not None):
+                    only_variant.append(e["test"])
+            norm = run_by_job.get(None, 0)
+            tasks[task] = {
+                "state": "ok" if has_normal else "variants_only",
+                **counts, "rate": _pct(counts["normal"], counts["applicable"]),
+                "jobs": sorted(({"variant": v, "run": n,
+                                 "vs_normal": None if v is None else n - norm,
+                                 "labels": sorted(jobs[v]["labels"]),
+                                 "tags": jobs[v]["tags"],
+                                 "searches": sorted(jobs[v]["searches"])}
+                                for v, n in run_by_job.items()),
+                               key=lambda j: (j["variant"] is not None, j["variant"] or "")),
+                "only_variant": len(only_variant), "only_variant_list": only_variant[:list_cap],
+                "skipped_in_variant": len(skipped_in_variant),
+                "skipped_in_variant_list": skipped_in_variant[:list_cap]}
+            for k in tot:
+                tot[k] += counts[k]
+        by_group[g] = {**tot, "rate": _pct(tot["normal"], tot["applicable"]), "tasks": tasks}
+    return {"tasks": MEDIA_TASKS, "groups": by_group, "labels": GROUP_LABELS,
+            "tests": {t: sum(1 for e in entries if e["task"] == t) for t in MEDIA_TASKS}}
+
+
 # ---------------------------------------------------------------- staleness
 
 def _quoted(s: str) -> list[str]:
@@ -1631,6 +1796,13 @@ def gecko_point(date: str, rev: str, manifest: dict, reftests: dict | None) -> d
     return {"date": date, "rev": rev, "platforms": plats}
 
 
+def tasks_point(date: str, rev: str, tasks: dict) -> dict:
+    """One trend point: the normal-job run rate per platform group."""
+    return {"date": date, "rev": rev, "groups": {
+        g: {"rate": d["rate"], "normal": d["normal"], "applicable": d["applicable"]}
+        for g, d in tasks["groups"].items()}}
+
+
 def upsert_point(history: list[dict], point: dict) -> list[dict]:
     """Add or replace the point for its date; keep the list sorted by date."""
     out = [h for h in history if h["date"] != point["date"]] + [point]
@@ -1705,4 +1877,6 @@ def build_testhealth_view(raw: dict | None) -> dict | None:
         "regressions": raw.get("regressions"),
         "fuzz": raw.get("fuzz"),
         "mutation": raw.get("mutation"),
+        "tasks": raw.get("tasks"),
+        "tasks_history": raw.get("tasks_history") or [],
     }

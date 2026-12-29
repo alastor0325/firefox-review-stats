@@ -54,8 +54,10 @@ def point_for(day: date, team: str) -> str | None:
     labels = _labels(rev)
     tests = [t for group in info["tests"].values() for t in group]
     grev = git_rev(rev)
-    _, manifest, reftests = F.gecko_snapshot(tests, grev, labels)
+    texts, manifest, reftests, configs = F.gecko_snapshot(tests, grev, labels)
     F.update_history(day.isoformat(), grev, manifest, reftests, Path(team) / F.HISTORY.name)
+    F.update_tasks_history(day.isoformat(), grev, F.media_tasks(tests, texts, configs, None),
+                           Path(team) / F.TASKS_HISTORY.name)
     return grev
 
 
@@ -68,7 +70,7 @@ def main(argv=None) -> int:
     # Mondays, oldest first; the weekly refresh adds the newest point.
     start = date.today() - timedelta(days=date.today().weekday())
     failed = 0
-    hist = Path(a.team) / F.HISTORY.name
+    hist = Path(a.team) / F.TASKS_HISTORY.name
     done = {h["date"] for h in F.json.loads(hist.read_text())} if hist.exists() else set()
     for w in range(a.weeks, 0, -1):
         day = start - timedelta(weeks=w)

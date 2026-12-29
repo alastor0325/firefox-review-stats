@@ -414,6 +414,9 @@ def _generate_for_team(
         history_path = team_dir / "data_testhealth_history.json"
         if history_path.exists():
             raw["history"] = json.loads(history_path.read_text(encoding="utf-8"))
+        tasks_path = team_dir / "data_tasks_history.json"
+        if tasks_path.exists():
+            raw["tasks_history"] = json.loads(tasks_path.read_text(encoding="utf-8"))
         mutation_path = team_dir / "data_mutation.json"
         if mutation_path.exists():
             raw["mutation"] = json.loads(mutation_path.read_text(encoding="utf-8"))

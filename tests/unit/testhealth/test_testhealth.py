@@ -1055,3 +1055,79 @@ class TestMutationPilot:
         assert m.mutants({"ret": "Result<Ok, MediaResult>"})[1][1] == "  return Ok();"
         assert m.classify(None, "TEST_START") == "timeout"
         assert m.classify(1, "error: no build") == "invalid"
+
+
+class TestMediaTasks:
+    @staticmethod
+    def _cfg(name, platform, suite, variant=None, tags=(), **env):
+        from reviewstats.testhealth import _BASE_ENV
+        os_ = {"linux": "linux", "win": "win", "mac": "mac", "android": "android"}[platform]
+        e = {**_BASE_ENV, "os": os_, "os_version": "1", "arch": "x86_64", "processor": "x86_64",
+             "bits": 64, "debug": True, "opt": False, "fission": True, **env}
+        lb = f"test-{name}/debug-{suite}" + (f"-{variant}" if variant else "")
+        return {"platform": platform, "name": name, "build": "debug", "suite": suite,
+                "variant": variant, "tags": list(tags), "labels": [lb], "env": e}
+
+    @staticmethod
+    def _entry(test, skip_if=(), run_if=(), task="mochitest-media", tags=()):
+        return {"test": test, "task": task, "tags": frozenset(tags),
+                "skip_if": list(skip_if), "run_if": list(run_if)}
+
+    def test_platform_group_splits_macos(self):
+        from reviewstats.testhealth import platform_group
+        assert platform_group({"platform": "mac", "name": "macosx1015-64"}) == "mac1015"
+        assert platform_group({"platform": "mac", "name": "macosx1500-aarch64"}) == "mac"
+        assert platform_group({"platform": "linux", "name": "linux2404-64"}) == "linux"
+
+    def test_variants_only_task_counts_as_not_scheduled(self):
+        from reviewstats.testhealth import summarize_tasks
+        cfgs = [self._cfg("linux2404-64", "linux", "mochitest-media", "nofis", fission=False)]
+        out = summarize_tasks([self._entry("a.html"), self._entry("b.html")], cfgs)
+        x = out["groups"]["linux"]["tasks"]["mochitest-media"]
+        assert x["state"] == "variants_only" and x["not_scheduled"] == 2 and x["rate"] == 0.0
+        assert x["only_variant"] == 2
+        assert x["jobs"][0]["vs_normal"] == 2
+        assert out["groups"]["linux"]["tasks"]["mochitest-browser-media"]["state"] == "absent"
+
+    def test_normal_job_rate_disabled_and_run_if(self):
+        from reviewstats.testhealth import summarize_tasks
+        cfgs = [self._cfg("windows11-64", "win", "mochitest-media"),
+                self._cfg("windows11-64", "win", "mochitest-media", "wmfme", tags=["wmfme"], wmfme=True)]
+        entries = [self._entry("run.html"),
+                   self._entry("skip.html", skip_if=["os == 'win'"]),
+                   self._entry("linux_only.html", run_if=["os == 'linux'"]),
+                   self._entry("engine.html", run_if=["wmfme"], tags=["wmfme"]),
+                   self._entry("var_skip.html", skip_if=["wmfme"], tags=["wmfme"])]
+        g = summarize_tasks(entries, cfgs)["groups"]["win"]
+        x = g["tasks"]["mochitest-media"]
+        # linux_only does not apply; engine runs only in the wmfme job by design.
+        assert (x["applicable"], x["normal"], x["disabled"], x["by_design"]) == (3, 2, 1, 1)
+        assert x["rate"] == 66.7 and x["skipped_in_variant"] == 1
+        wm = next(j for j in x["jobs"] if j["variant"] == "wmfme")
+        assert wm["tags"] == ["wmfme"] and wm["run"] == 1
+        assert g["rate"] == 66.7
+
+    def test_tag_limited_job_does_not_make_a_test_not_applicable(self):
+        from reviewstats.testhealth import summarize_tasks
+        cfgs = [self._cfg("macosx1500-aarch64", "mac", "mochitest-media", "mda-gpu",
+                          tags=["media-gpu"], mda_gpu=True)]
+        out = summarize_tasks([self._entry("untagged.html"),
+                               self._entry("gpu.html", tags=["media-gpu"])], cfgs)
+        x = out["groups"]["mac"]["tasks"]["mochitest-media"]
+        assert x["applicable"] == 2 and x["not_scheduled"] == 2 and x["jobs"][0]["run"] == 1
+
+    def test_wpt_entry_uses_metadata(self):
+        from reviewstats.testhealth import entry_result, wpt_task_entries
+        summary = {"encrypted-media": {"disabled": [["os == 'win'", "bug 1"]],
+                                       "_tests": {"a": {"_filename": "a.html"}}}}
+        (e,) = wpt_task_entries(summary, {"encrypted-media": ["encrypted-media/a.html"]})
+        assert e["task"] == "web-platform-tests-eme"
+        assert entry_result(e, {"os": "win"}) == "skip"
+        assert entry_result(e, {"os": "linux"}) == "run"
+
+    def test_tasks_point(self):
+        from reviewstats.testhealth import tasks_point
+        p = tasks_point("2026-12-28", "abc", {"groups": {"linux": {"rate": 26.5, "normal": 1,
+                                                                    "applicable": 4, "x": 0}}})
+        assert p == {"date": "2026-12-28", "rev": "abc",
+                     "groups": {"linux": {"rate": 26.5, "normal": 1, "applicable": 4}}}

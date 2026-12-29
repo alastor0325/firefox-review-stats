@@ -1252,6 +1252,8 @@
   .th-kv dd.th-bad { color: var(--red-deep); }
   .th-chart { position: relative; height: 260px; }
   .th-score-auto { grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); }
+  .th-why-btn { font: inherit; background: none; border: 0; padding: 0; color: var(--red-deep); cursor: pointer; text-decoration: underline dotted; }
+  td.th-bad { color: var(--red-deep); }
   .th-explain { font-size: 12.5px; line-height: 1.5; max-width: 900px; margin: 0 0 12px; padding: 8px 12px;
     border-left: 3px solid var(--rule); background: var(--card); }
   .th-jobs { margin-top: 10px; font-size: 11.5px; }
@@ -1794,14 +1796,19 @@ __GH_CORNER__
   <div id="th-banner"></div>
   <section>
     <h2>Tests that run, per platform</h2>
-    <p class="th-why">Share of dom/media Gecko-harness tests (mochitest, browser-chrome, reftest, crashtest, xpcshell) that CI runs on each platform.</p>
-    <div class="th-pick" id="th-trend-pick" role="tablist" aria-label="Which CI jobs count"></div>
-    <div class="th-explain" id="th-explain"></div>
-    <div class="th-score" id="th-score"></div>
+    <p class="th-why" id="th-why"></p>
+    <div class="th-score th-score-auto" id="th-score"></div>
     <div id="th-trend-wrap">
-      <div class="th-chart"><canvas id="th-trend" aria-label="Weekly share of Gecko-harness tests that run, per platform"></canvas></div>
+      <h3>Normal-job run rate, weekly</h3>
+      <div class="th-chart"><canvas id="th-trend" aria-label="Weekly normal-job run rate of the media mochitest tasks, per platform"></canvas></div>
       <p class="footer-note" id="th-trend-note"></p>
     </div>
+    <h3>Normal job per task</h3>
+    <div class="table-wrap"><table class="th-heat th-grid" id="th-grid"></table></div>
+    <div id="th-why-box"></div>
+    <h3>Jobs per platform</h3>
+    <div class="th-pick" id="th-job-pick" role="tablist" aria-label="Platform"></div>
+    <div id="th-jobs"></div>
   </section>
   <section>
     <h2>Where the disabled tests are</h2>
@@ -3835,9 +3842,6 @@ function renderTestHealth() {
   const escA = s => escAttr(s == null ? '' : String(s));
   const PLATS = T.scorecard.map(s => s.platform);
   const LABEL = Object.fromEntries(T.scorecard.map(s => [s.platform, s.label]));
-  // Validated categorical order (blue, orange, aqua, violet); identity is
-  // also carried by the legend and the end-of-line labels.
-  const PCOL = {linux: '#257de0', win: '#f47230', mac: '#00b894', android: '#6a4ce2'};
   const fmt = n => n == null ? '—' : Number(n).toLocaleString('en-US');
   const rev = T.revision || 'main';
   const sfx = path => `<a href="https://searchfox.org/firefox-main/rev/${escA(rev)}/${escA(path)}" target="_blank" rel="noopener">${esc(path)}</a>`;
@@ -3852,99 +3856,117 @@ function renderTestHealth() {
   if ((T.warnings || []).length) notes.push('Warnings: ' + T.warnings.map(esc).join(' · '));
   document.getElementById('th-banner').innerHTML = notes.length ? `<div class="th-banner">${notes.join('<br>')}</div>` : '';
 
-  // One switch drives the explanation, the cards and the trend.
-  const MEAS = {share: 'Any CI job', default_share: 'Normal job only'};
-  const OTHER = {share: 'default_share', default_share: 'share'};
+  // Media-only tasks: one normal-job run rate per platform group.
+  const TK = T.tasks;
   const th = r => `https://treeherder.mozilla.org/jobs?repo=mozilla-central&revision=${encodeURIComponent(T.decision_revision || '')}&searchStr=${encodeURIComponent(r)}`;
   const kr = T.kind_rule;
   const ruleLink = kr && kr.line ? `<a href="https://searchfox.org/firefox-main/rev/${escA(rev)}/${escA(kr.path)}#${kr.line}" target="_blank" rel="noopener"><code>${esc(kr.rule)}</code> in ${esc(kr.path.split('/').slice(-2).join('/'))}</a>` : '';
-  let measure = 'share', chart = null;
-
-  const renderExplain = () => {
-    const gaps = T.scorecard.filter(s => s.gecko.share - s.gecko.default_share > 10);
-    document.getElementById('th-explain').innerHTML = measure === 'share'
-      ? `<b>Any CI job:</b> a test counts as running if at least one CI job on the platform runs it. This includes <b>variant</b> jobs. A variant job changes one setting from what users have: for example Fission off, software WebRender, or a GPU-only test set.`
-      : `<b>Normal job only:</b> a test counts as running only if a normal job (no variant) runs it. The normal job is the setup closest to what users run. A test that runs only in variant jobs is not checked in the user setup, so a bug that shows only there can pass CI.`
-      + (gaps.length ? ` ${gaps.map(s => `<b>${esc(s.label)}</b>: ${s.gecko.share}% in any job, ${s.gecko.default_share}% in the normal job.`).join(' ')} ${ruleLink ? `Why: the rule ${ruleLink} removes the normal mochitest-media job from platforms whose name has no <code>-qr</code>.` : ''} Open "CI jobs" on a card to see the jobs in Treeherder.` : '');
-  };
-
-  const jobsFor = p => {
-    const all = (T.ci_jobs || {})[p] || [];
-    const shown = measure === 'share' ? all : all.filter(e => e.default);
-    const suites = [...new Set(all.map(e => e.suite))];
-    const noNormal = suites.filter(su => !all.some(e => e.suite === su && e.default));
-    const row = e => `<li>${e.labels.slice(0, 6).map(l => `<a href="${escA(th(l))}" target="_blank" rel="noopener">${esc(l.replace(/^test-/, ''))}</a>`).join('<br>')}${e.labels.length > 6 ? `<br><small>+${e.labels.length - 6} more</small>` : ''}</li>`;
-    const groups = suites.map(su => {
-      const es = shown.filter(e => e.suite === su);
-      const tests = (all.find(e => e.suite === su) || {}).tests;
-      const miss = measure === 'default_share' && noNormal.includes(su)
-        ? `<li class="th-bad">No normal job: every ${esc(su)} job here has a variant suffix. Check in Treeherder: ${[...new Set(all.filter(e => e.suite === su).flatMap(e => e.searches))].slice(0, 3).map(q => `<a href="${escA(th(q))}" target="_blank" rel="noopener">${esc(q.replace(/^test-/, ''))}</a>`).join(', ')}.</li>` : '';
-      return es.length || miss ? `<div class="th-jobs-s"><b>${esc(su)}</b> <small>${fmt(tests)} tests</small><ul>${miss}${es.map(row).join('')}</ul></div>` : '';
-    }).join('');
-    return `<details class="th-jobs"><summary>CI jobs (${shown.reduce((n, e) => n + e.labels.length, 0)})</summary>${groups}
-      <p class="footer-note">Jobs of mozilla-central push <a href="https://treeherder.mozilla.org/jobs?repo=mozilla-central&revision=${encodeURIComponent(T.decision_revision || '')}" target="_blank" rel="noopener"><code>${esc((T.decision_revision || '').slice(0, 12))}</code></a>. Sanitizer and coverage jobs are not counted.</p></details>`;
-  };
-
-  const renderCards = () => {
-    document.getElementById('th-score').innerHTML = T.scorecard.map(s => {
-      const g = s.gecko, w = s.wpt, v = g[measure], o = g[OTHER[measure]];
+  const GCOL = {linux: '#257de0', win: '#f47230', mac1015: '#00b894', mac: '#f2a600', android: '#ee7fac'};
+  if (TK) {
+    const G = Object.keys(TK.groups), GL = TK.labels, SYM = TK.tasks, TASKS = Object.keys(SYM);
+    const total = Object.values(TK.tests).reduce((a, b) => a + b, 0);
+    document.getElementById('th-why').innerHTML = `The ${TASKS.length} CI tasks that run only media tests: ${TASKS.map(t => `<b>${esc(SYM[t])}</b> <small>(${esc(t)}, ${fmt(TK.tests[t])})</small>`).join(', ')}. ${fmt(total)} tests. A test counts when the platform's <b>normal job</b> (no variant suffix) runs it: the normal job has the settings users have.`;
+    document.getElementById('th-score').innerHTML = G.map(g => {
+      const d = TK.groups[g];
       return `<div class="th-tile">
-        <div class="th-tile-h"><span class="th-dot" style="background:${PCOL[s.platform]}"></span>${esc(s.label)}</div>
-        <div class="th-tile-v">${v == null ? '—' : v + '%'}</div>
-        <div class="th-track"><div class="th-fill" style="width:${v || 0}%"></div></div>
+        <div class="th-tile-h"><span class="th-dot" style="background:${GCOL[g]}"></span>${esc(GL[g])}</div>
+        <div class="th-tile-v">${d.rate == null ? '—' : d.rate + '%'}</div>
+        <div class="th-track"><div class="th-fill" style="width:${d.rate || 0}%"></div></div>
         <dl class="th-kv">
-          <dt>${esc(MEAS[OTHER[measure]])}</dt><dd class="${Math.abs(g.share - g.default_share) > 10 ? 'th-bad' : ''}">${o == null ? '—' : o + '%'}</dd>
-          <dt>Disabled</dt><dd>${fmt(g.disabled)} of ${fmt(g.counted)}</dd>
-          <dt>WPT runs</dt><dd>${w && w.share != null ? w.share + '%' : '—'}</dd>
-        </dl>${jobsFor(s.platform)}</div>`;
+          <dt>Run in normal job</dt><dd>${fmt(d.normal)} of ${fmt(d.applicable)}</dd>
+          <dt>Disabled</dt><dd>${fmt(d.disabled)}</dd>
+          <dt>No normal job</dt><dd class="${d.not_scheduled ? 'th-bad' : ''}">${fmt(d.not_scheduled)}</dd>
+        </dl></div>`;
     }).join('');
-  };
 
-  // Weekly trend, same rules as today's numbers.
-  const H = (T.history || []).filter(h => h.platforms);
-  const wrap = document.getElementById('th-trend-wrap');
-  const drawTrend = () => {
-    if (H.length < 2) { wrap.hidden = true; return; }
-    const labels = H.map(h => h.date);
-    const sets = PLATS.map(p => ({label: LABEL[p], platform: p, data: H.map(h => h.platforms[p]?.[measure] ?? null),
-      borderColor: PCOL[p], backgroundColor: PCOL[p], borderWidth: 2, tension: 0, pointRadius: 0,
-      pointHoverRadius: 5, pointHoverBorderColor: '#FFFFFF', pointHoverBorderWidth: 2, spanGaps: true}));
-    const vals = sets.flatMap(d => d.data).filter(v => v != null);
-    const endLabels = {id: 'thEnd', afterDatasetsDraw(c) {
-      const ctx = c.ctx; ctx.save(); ctx.font = '11px system-ui, sans-serif'; ctx.fillStyle = '#3B342D'; ctx.textBaseline = 'middle';
-      const placed = [];
-      c.data.datasets.forEach((d, i) => {
-        const pts = c.getDatasetMeta(i).data; const last = pts[pts.length - 1];
-        if (!last || d.data[d.data.length - 1] == null) return;
-        let y = last.y; while (placed.some(q => Math.abs(q - y) < 12)) y += 12; placed.push(y);
-        ctx.fillText(d.label, last.x + 6, y);
+    // Trend: the mochitest tasks only, because old weeks have no WPT metadata.
+    const H = (T.tasks_history || []).filter(h => h.groups);
+    const wrap = document.getElementById('th-trend-wrap');
+    if (H.length < 2) wrap.hidden = true;
+    else {
+      const sets = G.map(g => ({label: GL[g], data: H.map(h => h.groups[g]?.rate ?? null),
+        borderColor: GCOL[g], backgroundColor: GCOL[g], borderWidth: 2, tension: 0, pointRadius: 0,
+        pointHoverRadius: 5, pointHoverBorderColor: '#FFFFFF', pointHoverBorderWidth: 2, spanGaps: true}));
+      const vals = sets.flatMap(d => d.data).filter(v => v != null);
+      const endLabels = {id: 'thEnd', afterDatasetsDraw(c) {
+        const ctx = c.ctx; ctx.save(); ctx.font = '11px system-ui, sans-serif'; ctx.fillStyle = '#3B342D'; ctx.textBaseline = 'middle';
+        const placed = [];
+        c.data.datasets.forEach((d, i) => {
+          const pts = c.getDatasetMeta(i).data; const last = pts[pts.length - 1];
+          if (!last || d.data[d.data.length - 1] == null) return;
+          let y = last.y; while (placed.some(q => Math.abs(q - y) < 12)) y += 12; placed.push(y);
+          ctx.fillText(d.label.replace(' (Apple Silicon)', ' AS'), last.x + 6, y);
+        });
+        ctx.restore();
+      }};
+      new Chart(document.getElementById('th-trend'), {
+        type: 'line', data: {labels: H.map(h => h.date), datasets: sets}, plugins: [endLabels],
+        options: {maintainAspectRatio: false, layout: {padding: {right: 92, top: 6}},
+          interaction: {mode: 'index', intersect: false},
+          plugins: {legend: {display: true, position: 'top', align: 'start', labels: {boxWidth: 14, boxHeight: 3, color: '#3B342D'}},
+                    tooltip: {callbacks: {label: ctx => `${ctx.dataset.label}: ${ctx.parsed.y}%`}}},
+          scales: {x: {grid: {display: false}, ticks: {maxTicksLimit: 8, color: '#6B635A'}},
+                   y: {min: Math.max(0, Math.floor(Math.min(...vals) / 10) * 10), max: 100, grid: {color: 'rgba(0,0,0,0.06)'},
+                       border: {display: false}, ticks: {callback: v => v + '%', color: '#6B635A', maxTicksLimit: 6}}}},
       });
-      ctx.restore();
-    }};
-    if (chart) chart.destroy();
-    chart = new Chart(document.getElementById('th-trend'), {
-      type: 'line', data: {labels, datasets: sets}, plugins: [endLabels],
-      options: {maintainAspectRatio: false, layout: {padding: {right: 64, top: 6}},
-        interaction: {mode: 'index', intersect: false},
-        plugins: {legend: {display: true, position: 'top', align: 'start',
-                           labels: {boxWidth: 14, boxHeight: 3, color: '#3B342D'}},
-                  tooltip: {callbacks: {label: ctx => `${ctx.dataset.label}: ${ctx.parsed.y}%`}}},
-        scales: {x: {grid: {display: false}, ticks: {maxTicksLimit: 8, color: '#6B635A'}},
-                 y: {min: Math.max(0, Math.floor(Math.min(...vals) / 5) * 5), max: 100,
-                     grid: {color: 'rgba(0,0,0,0.06)'}, border: {display: false},
-                     ticks: {callback: v => v + '%', color: '#6B635A', maxTicksLimit: 5}}}},
-    });
-    document.getElementById('th-trend-note').textContent = `${MEAS[measure]}: one point a week, ${H[0].date} to ${H[H.length - 1].date}, with today's rules.`;
-  };
+      document.getElementById('th-trend-note').textContent = `mda and mda-bc only: there is no dated copy of the WPT metadata. One point a week, ${H[0].date} to ${H[H.length - 1].date}, with today's rules.`;
+    }
 
-  const renderMeasure = () => {
-    document.querySelectorAll('#th-trend-pick button').forEach(b => b.setAttribute('aria-selected', String(b.dataset.m === measure)));
-    renderExplain(); renderCards(); drawTrend();
-  };
-  document.getElementById('th-trend-pick').innerHTML = Object.entries(MEAS).map(([m, l]) =>
-    `<button type="button" role="tab" data-m="${m}">${l}</button>`).join('');
-  document.querySelectorAll('#th-trend-pick button').forEach(b => b.addEventListener('click', () => { measure = b.dataset.m; renderMeasure(); }));
-  renderMeasure();
+    // Grid: the normal job of each task on each platform.
+    const why = (g, t) => {
+      const x = TK.groups[g].tasks[t];
+      const q = [...new Set(x.jobs.flatMap(j => j.searches))].slice(0, 2);
+      return `<p><b>${esc(SYM[t])} on ${esc(GL[g])}:</b> CI has only variant jobs here (${x.jobs.map(j => `<code>-${esc(j.variant)}</code>`).join(' ')}), so ${fmt(x.applicable)} tests never run with the default settings.
+        ${t === 'mochitest-media' && ruleLink ? `Cause: ${ruleLink} gives no branch to the normal job on platforms whose name has no <code>-qr</code>.` : ''}
+        Check in Treeherder: ${q.map(s => `<a href="${escA(th(s))}" target="_blank" rel="noopener">${esc(s.replace(/^test-/, ''))}</a>`).join(', ')}.</p>`;
+    };
+    const gcell = (g, t) => {
+      const x = TK.groups[g].tasks[t];
+      if (x.state === 'absent') return '<td class="num th-na" title="This task does not run on this platform">n/a</td>';
+      if (x.state === 'variants_only') return `<td class="num th-bad"><button type="button" class="th-why-btn" data-g="${g}" data-t="${t}">⚠ variants only</button></td>`;
+      const miss = 100 - (x.rate ?? 100);
+      return `<td class="num" style="background:color-mix(in srgb, var(--pm-behind) ${Math.round(Math.min(1, miss / 30) * 70)}%, transparent)" title="${x.normal} of ${x.applicable} run in the normal job">${x.rate}%</td>`;
+    };
+    document.getElementById('th-grid').innerHTML = `<thead><tr><th>Task</th><th class="num">Tests</th>${G.map(g => `<th class="num">${esc(GL[g])}</th>`).join('')}</tr></thead><tbody>
+      ${TASKS.map(t => `<tr><td><b>${esc(SYM[t])}</b> <small>${esc(t)}</small></td><td class="num">${fmt(TK.tests[t])}</td>${G.map(g => gcell(g, t)).join('')}</tr>`).join('')}</tbody>`;
+    const box = document.getElementById('th-why-box');
+    document.querySelectorAll('.th-why-btn').forEach(b => b.addEventListener('click', () => {
+      box.innerHTML = `<div class="th-explain">${why(b.dataset.g, b.dataset.t)}</div>`;
+    }));
+
+    // Jobs per platform: normal jobs first, then variants against the normal job.
+    let pick = G[0];
+    const renderJobs = () => {
+      document.querySelectorAll('#th-job-pick button').forEach(b => b.setAttribute('aria-selected', String(b.dataset.g === pick)));
+      const tasks = TK.groups[pick].tasks;
+      const rows = [], lists = [];
+      for (const t of TASKS) {
+        const x = tasks[t];
+        if (x.state === 'absent') continue;
+        const bar = n => `<div class="th-track" style="width:90px;display:inline-block;vertical-align:middle"><div class="th-fill" style="width:${x.applicable ? 100 * n / x.applicable : 0}%"></div></div>`;
+        if (x.state === 'variants_only')
+          rows.push(`<tr><td>normal</td><td><b>${esc(SYM[t])}</b></td><td class="num">0 / ${fmt(x.applicable)}</td><td>${bar(0)}</td><td class="th-bad">no normal job</td></tr>`);
+        for (const j of x.jobs) {
+          const link = j.labels[0] ? `<a href="${escA(th(j.searches[0] || j.labels[0]))}" target="_blank" rel="noopener">${j.variant ? '-' + esc(j.variant) : 'normal'}</a>` : (j.variant || 'normal');
+          let vs = '';
+          if (j.variant) {
+            const d = j.vs_normal;
+            vs = (j.tags || []).length ? `<small>only tests tagged ${j.tags.map(esc).join(', ')}</small>`
+              : d > 0 ? `<span class="th-bad">⚠ +${fmt(d)} more than normal</span>` : d < 0 ? `${fmt(d)}` : '=';
+          }
+          rows.push(`<tr><td>${link}</td><td><b>${esc(SYM[t])}</b></td><td class="num">${fmt(j.run)} / ${fmt(x.applicable)}</td><td>${bar(j.run)}</td><td>${vs}</td></tr>`);
+        }
+        const li = arr => arr.map(p => `<li>${sfx(p.startsWith('dom/') ? p : 'testing/web-platform/tests/' + p)}</li>`).join('');
+        if (x.only_variant) lists.push(`<details class="sub-details"><summary>${esc(SYM[t])}: tests a variant runs but the normal job does not (${fmt(x.only_variant)})</summary><ul>${li(x.only_variant_list)}</ul>${x.only_variant > x.only_variant_list.length ? '<small>First ' + x.only_variant_list.length + ' shown.</small>' : ''}</details>`);
+        if (x.skipped_in_variant) lists.push(`<details class="sub-details"><summary>${esc(SYM[t])}: tests a variant skips but the normal job runs (${fmt(x.skipped_in_variant)})</summary><ul>${li(x.skipped_in_variant_list)}</ul>${x.skipped_in_variant > x.skipped_in_variant_list.length ? '<small>First ' + x.skipped_in_variant_list.length + ' shown.</small>' : ''}</details>`);
+      }
+      document.getElementById('th-jobs').innerHTML = `<div class="table-wrap"><table class="th-list"><thead><tr><th>Job</th><th>Task</th><th class="num">Tests run</th><th></th><th>vs normal</th></tr></thead><tbody>${rows.join('')}</tbody></table></div>${lists.join('')}
+        <p class="footer-note">Jobs of mozilla-central push <a href="https://treeherder.mozilla.org/jobs?repo=mozilla-central&revision=${encodeURIComponent(T.decision_revision || '')}" target="_blank" rel="noopener"><code>${esc((T.decision_revision || '').slice(0, 12))}</code></a>. Sanitizer and coverage jobs are not counted. "vs normal": tests the variant runs minus tests the normal job runs.</p>`;
+    };
+    document.getElementById('th-job-pick').innerHTML = G.map(g => `<button type="button" role="tab" data-g="${g}">${esc(GL[g])}</button>`).join('');
+    document.querySelectorAll('#th-job-pick button').forEach(b => b.addEventListener('click', () => { pick = b.dataset.g; renderJobs(); }));
+    renderJobs();
+  }
 
   // Heat table: disabled count per suite or area; shade = share disabled.
   const cell = r => {

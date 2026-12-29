@@ -43,6 +43,11 @@ from reviewstats.commit_files import fetch_commit_files_cached
 from reviewstats.github_commits import _get_auth_token
 from reviewstats.github_http import NETWORK_ERRORS
 from reviewstats.testhealth import (
+    TASK_WPT_DIRS,
+    gecko_task_entries,
+    summarize_tasks,
+    tasks_point,
+    wpt_task_entries,
     coverage_depth,
     fix_commits,
     fuzz_targets,
@@ -370,10 +375,32 @@ def gecko_snapshot(tests, rev, labels, src=None):
     reftests = _section("reftests", lambda: summarize_reftests(
         parse_reftest_lists({k: v for k, v in texts.items() if k.endswith(".list")}),
         configs))
-    return texts, manifest, reftests
+    return texts, manifest, reftests, configs
 
 
 HISTORY = Path("playback/data_testhealth_history.json")
+TASKS_HISTORY = Path("playback/data_tasks_history.json")
+
+
+def media_tasks(tests, texts, configs, wpt_summary):
+    """The normal-job view of the 4 media-only tasks.
+
+    WPT metadata has no dated copy, so `wpt_summary` is None for old
+    revisions and only the mochitest tasks are counted then.
+    """
+    metas = {k: manifest_meta(v) for k, v in texts.items() if k.endswith(".toml")}
+    entries = gecko_task_entries(tests, metas)
+    if wpt_summary is not None:
+        files = {d: sorted({t["test"][len(WPT_ROOT):] for t in tests
+                            if t["test"].startswith(f"{WPT_ROOT}{d}/")}) for d in TASK_WPT_DIRS}
+        entries += wpt_task_entries(wpt_summary, files)
+    return summarize_tasks(entries, configs)
+
+
+def update_tasks_history(date, rev, tasks, path=TASKS_HISTORY):
+    history = json.loads(path.read_text(encoding="utf-8")) if path.exists() else []
+    history = upsert_point(history, tasks_point(date, rev, tasks))
+    path.write_text(json.dumps(history, indent=1) + "\n", encoding="utf-8")
 
 
 def update_history(date, rev, manifest, reftests, path=HISTORY):
@@ -428,7 +455,7 @@ def main(argv: list[str] | None = None) -> int:
     configs = configs_from_tasks(labels, variants)
     print(f"{len(configs)} CI configurations from the task graph", file=sys.stderr)
 
-    texts, manifest, reftests_snapshot = gecko_snapshot(tests, rev, labels, a.src)
+    texts, manifest, reftests_snapshot, _ = gecko_snapshot(tests, rev, labels, a.src)
     print(f"manifest tests in scope: {manifest['total']} at {rev[:12]}", file=sys.stderr)
     for c in manifest["unparsed"]:
         warnings.append(f"unparsed condition counted as unknown: {c!r}")
@@ -466,6 +493,7 @@ def main(argv: list[str] | None = None) -> int:
         for name in sorted(unknown_identifiers(wpt_conditions(wpt_summary, wpt_dirs), known)):
             warnings.append(f"WPT metadata identifier {name!r} is not modeled; it reads as false")
 
+    tasks = _section("media tasks", media_tasks, tests, texts, configs, wpt_summary)
     stale_and_anns = _section("staleness", fetch_staleness, texts, wpt or {}, now)
     stale, anns = stale_and_anns if stale_and_anns else (None, [])
     attach_skip_reasons(manifest["listed"], anns)
@@ -507,6 +535,7 @@ def main(argv: list[str] | None = None) -> int:
         "coverage_depth": depth,
         "regressions": regressions,
         "fuzz": fuzz,
+        "tasks": tasks,
     }
     for w in warnings:
         print(f"WARNING {w}", file=sys.stderr)
@@ -520,6 +549,10 @@ def main(argv: list[str] | None = None) -> int:
     date = sources["test_info"]["date"][:10]
     update_history(date, rev, manifest, reftests, Path(a.team) / HISTORY.name)
     print(f"trend point {date} written", file=sys.stderr)
+    # The trend counts the mochitest tasks only: old weeks have no WPT metadata.
+    trend = _section("media tasks trend", media_tasks, tests, texts, configs, None)
+    if trend:
+        update_tasks_history(date, rev, trend, Path(a.team) / TASKS_HISTORY.name)
     return 0
 
 
