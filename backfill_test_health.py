@@ -66,6 +66,8 @@ def main(argv=None) -> int:
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--weeks", type=int, default=52)
     ap.add_argument("--team", default="playback")
+    ap.add_argument("--redo", action="store_true",
+                    help="Recompute weeks that the history already has.")
     a = ap.parse_args(argv)
     # Mondays, oldest first; the weekly refresh adds the newest point.
     start = date.today() - timedelta(days=date.today().weekday())
@@ -74,7 +76,7 @@ def main(argv=None) -> int:
     done = {h["date"] for h in F.json.loads(hist.read_text())} if hist.exists() else set()
     for w in range(a.weeks, 0, -1):
         day = start - timedelta(weeks=w)
-        if day.isoformat() in done:
+        if day.isoformat() in done and not a.redo:
             continue
         try:
             rev = point_for(day, a.team)
