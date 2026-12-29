@@ -1270,6 +1270,8 @@
   .th-score-auto { grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); }
   .th-why-btn { font: inherit; background: none; border: 0; padding: 0; color: var(--red-deep); cursor: pointer; text-decoration: underline dotted; }
   td.th-bad { color: var(--red-deep); }
+  #th-interop .th-better { color: #1E6B3A; font-weight: 600; }
+  #th-interop .th-worse { color: var(--red-deep); font-weight: 600; }
   td.th-indent { padding-left: 22px; }
   .th-explain { font-size: 12.5px; line-height: 1.5; max-width: 900px; margin: 0 0 12px; padding: 8px 12px;
     border-left: 3px solid var(--rule); background: var(--card); }
@@ -4098,16 +4100,22 @@ function renderTestHealth() {
     }).sort((x, y) => y.r.firefox - x.r.firefox || x.d.localeCompare(y.d));
     const st = r => r.subtests && r.subtests.firefox ? `${fmt(r.subtests.firefox[0])} / ${fmt(r.subtests.firefox[1])}` : `${r.firefox}%`;
     const diff = x => x.diff == null ? '—'
-      : `<span${x.diff < 0 ? ' class="th-bad"' : ''} title="Firefox ${x.r.firefox}%, ${NAMES[x.other]} ${x.r[x.other]}%">${x.diff > 0 ? '+' : x.diff < 0 ? '−' : ''}${Math.abs(x.diff)}</span> <small>${NAMES[x.other]}</small>`;
-    const ffOnly = ({d, r}) => r.firefox_only ? `<details><summary>${r.firefox_only}</summary><small>${(r.firefox_only_tests || []).slice(0, 30).map(t => `<a href="https://wpt.fyi/results${escA(t)}?label=experimental&label=master&aligned" target="_blank" rel="noopener">${esc(t.replace('/' + d + '/', ''))}</a>`).join('<br>')}</small></details>` : '0';
+      : `<span class="${x.diff < 0 ? 'th-worse' : x.diff > 0 ? 'th-better' : ''}" title="Firefox ${x.r.firefox}%, ${NAMES[x.other]} ${x.r[x.other]}%">${x.diff > 0 ? '+' : x.diff < 0 ? '−' : ''}${Math.abs(x.diff)}</span> <small>${NAMES[x.other]}</small>`;
+    const ffOnly = (x, i) => x.r.firefox_only ? `<button type="button" class="th-expand" aria-expanded="false" aria-controls="th-ffonly-${i}">${fmt(x.r.firefox_only)}</button>` : '0';
+    const ffList = (x, i) => x.r.firefox_only ? `<tr id="th-ffonly-${i}" class="th-lists" hidden><td colspan="4"><ul class="th-why-list">${(x.r.firefox_only_tests || []).map(t => `<li><a href="https://wpt.fyi/results${escA(t)}?label=master&label=experimental&aligned" target="_blank" rel="noopener"><code>${esc(t.replace('/' + x.d + '/', ''))}</code></a></li>`).join('')}</ul></td></tr>` : '';
     document.getElementById('th-interop').innerHTML = `
       <h2>Media WPT: Firefox and other engines</h2>
-      <p class="th-why"><b>Firefox</b>: subtests that pass on wpt.fyi. <b>vs top engine</b>: Firefox pass rate minus the highest of Chrome, Safari and Edge, in percentage points; <b>+</b> Firefox is better, <b>−</b> Firefox is worse. <b>Only Firefox fails</b>: tests that pass in every other engine.</p>
+      <p class="th-why"><b>Firefox</b>: subtests that pass on wpt.fyi. <b>vs top engine</b>: Firefox pass rate minus the highest of Chrome, Safari and Edge, in percentage points; <b class="th-better">+</b> Firefox is better, <b class="th-worse">−</b> Firefox is worse. <b>Only Firefox fails</b>: tests that pass in every other engine.</p>
       <div class="table-wrap"><table class="th-list th-interop"><thead><tr><th>Area</th><th class="num">Firefox</th><th class="num">vs top engine</th><th class="num">Only Firefox fails</th></tr></thead><tbody>
-      ${rows.map(x => `<tr><td><a href="https://wpt.fyi/results/${x.d.split('/').map(encodeURIComponent).join('/')}?label=master&label=experimental&aligned" target="_blank" rel="noopener">${esc(short(x.d))}</a></td>
-        <td class="num">${st(x.r)}</td><td class="num">${diff(x)}</td><td class="num">${ffOnly(x)}</td></tr>`).join('')}
+      ${rows.map((x, i) => `<tr><td><a href="https://wpt.fyi/results/${x.d.split('/').map(encodeURIComponent).join('/')}?label=master&label=experimental&aligned" target="_blank" rel="noopener">${esc(short(x.d))}</a></td>
+        <td class="num">${st(x.r)}</td><td class="num">${diff(x)}</td><td class="num">${ffOnly(x, i)}</td></tr>${ffList(x, i)}`).join('')}
       </tbody></table></div>
       <p class="footer-note">${['firefox', 'chrome', 'safari', 'edge'].filter(b => runs[b]).map(b => `${esc(b[0].toUpperCase() + b.slice(1))} ${esc(runs[b].version)} (${esc(runs[b].os)}, ${esc(runs[b].date)})`).join(' · ')}. Counts as on wpt.fyi: a test with no subtests counts as one. <b>Only Firefox fails</b> uses only tests that every engine ran.</p>`;
+    document.querySelectorAll('#th-interop .th-expand').forEach(b => b.addEventListener('click', () => {
+      const open = b.getAttribute('aria-expanded') !== 'true';
+      b.setAttribute('aria-expanded', String(open));
+      document.getElementById(b.getAttribute('aria-controls')).hidden = !open;
+    }));
   }
 
   const src = T.sources || {};
