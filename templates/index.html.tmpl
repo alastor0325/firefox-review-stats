@@ -20,6 +20,8 @@
     --surface: #FFFFFF;
     --red: #FF0039;
     --red-deep: #B3002A;
+    --link: var(--ink-soft);
+    --link-visited: #6E5E50;
 
     /* legacy token aliases retained in case any inline reference uses them */
     --bg: var(--paper);
@@ -36,6 +38,12 @@
     --mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
   }
   * { box-sizing: border-box; }
+
+  /* Links: page ink with a red underline; a visited link turns warm grey. */
+  main a { color: var(--link); text-decoration: underline 1px;
+    text-decoration-color: color-mix(in srgb, var(--red) 55%, transparent); text-underline-offset: 2px; }
+  main a:visited { color: var(--link-visited); text-decoration-color: var(--rule); }
+  main a:hover, main a:focus-visible { color: var(--red-deep); text-decoration-color: currentColor; }
 
   body {
     font-family: var(--sans);
