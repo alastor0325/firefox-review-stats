@@ -354,6 +354,14 @@ class TestCIConfigs:
         assert parse_task_label("test-x/opt-mochitest-media-nosuchvariant", variants) is None
         assert parse_task_label("build-linux64/opt", variants) is None
 
+    def test_platform_env_wpt_version_matches_ci_run_info(self):
+        v = lambda key: platform_env(key)[2]["version"]  # noqa: E731
+        assert v("linux2404-64-shippable") == "Ubuntu 24.04"
+        assert v("macosx1500-aarch64-shippable") == "OS X 15.3"
+        assert v("macosx1015-64-shippable-qr") == "OS X 10.15.7"
+        assert v("windows11-64-25h2-shippable") == "10.0.26200"
+        assert v("android-em-14-x86_64-shippable") == "14"
+
     def test_platform_env(self):
         assert platform_env("linux2204-64-wayland-shippable")[2]["display"] == "wayland"
         assert platform_env("windows11-32-24h2")[2]["bits"] == 32

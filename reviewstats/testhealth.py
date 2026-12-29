@@ -276,6 +276,11 @@ def parse_variants_yml(text: str) -> dict[str, dict]:
     return out
 
 
+# The `version` string of WPT run_info per mac os_version, from the
+# wptreport.json of CI jobs (macosx1500: "OS X 15.3") and from the WPT
+# metadata that CI writes (macosx1015: "OS X 10.15.7").
+_MAC_VERSION_STRING = {"15.30": "OS X 15.3", "10.15": "OS X 10.15.7"}
+
 _MAC_OS_VERSION = {"1500": "15.30"}
 
 
@@ -291,12 +296,16 @@ def platform_env(platform_key: str) -> tuple[str, str, dict] | None:
     if m := re.match(r"linux(\d\d)(\d\d)-(64|aarch64)(-wayland)?$", name):
         arch = "x86_64" if m.group(3) == "64" else "aarch64"
         return "linux", name, dict(os="linux", os_version=f"{m.group(1)}.{m.group(2)}",
+                                   version=f"Ubuntu {m.group(1)}.{m.group(2)}",
                                    arch=arch, processor=arch,
                                    display="wayland" if m.group(4) else "x11")
     if m := re.match(r"windows(\d+)-(64|32|aarch64)-(\w+?)(-hw-ref)?$", name):
         arch = {"64": "x86_64", "32": "x86", "aarch64": "aarch64"}[m.group(2)]
         build = {"24h2": "26100", "25h2": "26200"}.get(m.group(3), m.group(3))
+        # WPT run_info reports the NT version, 10.0.<build>, on Windows 11 too.
         return "win", name, dict(os="win", os_version=f"{m.group(1)}.{build}", arch=arch,
+                                 version=f"10.0.{build}" if build.isdigit() and len(build) == 5
+                                 else None,
                                  processor=arch, bits=32 if arch == "x86" else 64)
     if m := re.match(r"macosx(\d\d)(\d\d)-(64|aarch64)(-vms)?$", name):
         arch = "x86_64" if m.group(3) == "64" else "aarch64"
@@ -305,11 +314,13 @@ def platform_env(platform_key: str) -> tuple[str, str, dict] | None:
         version = _MAC_OS_VERSION.get(m.group(1) + m.group(2),
                                       f"{int(m.group(1))}.{m.group(2)}")
         return "mac", name, dict(os="mac", os_version=version, arch=arch,
+                                 version=_MAC_VERSION_STRING.get(version),
                                  processor=arch, macos_vm=bool(m.group(4)),
                                  macosVm=bool(m.group(4)))
     if m := re.match(r"android-(em|hw-\w+)-(\d+)(?:-\d+)?-(x86_64|aarch64|arm7)$", name):
         arch = {"arm7": "arm"}.get(m.group(3), m.group(3))
-        return "android", name, dict(os="android", os_version=m.group(2), arch=arch,
+        return "android", name, dict(os="android", os_version=m.group(2), version=m.group(2),
+                                     arch=arch,
                                      processor=arch, is_emulator=m.group(1) == "em",
                                      fission=False)
     return None

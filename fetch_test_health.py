@@ -486,7 +486,8 @@ def main(argv: list[str] | None = None) -> int:
 
     info_task = _task(TEST_INFO_NS)
     rev = info_task["payload"]["env"]["GECKO_HEAD_REV"]
-    info = _cached_json(TEST_INFO, "test-info-all-tests.json", a.refresh)
+    # Cached per revision: an older cache must not pair with a newer `rev`.
+    info = _cached_json(TEST_INFO, f"test-info-all-tests-{rev[:12]}.json", a.refresh)
     tests = [t for group in info["tests"].values() for t in group]
 
     # What CI schedules, from the latest m-c decision task, read with the
@@ -534,7 +535,8 @@ def main(argv: list[str] | None = None) -> int:
     wpt_files = {d: sorted({t["test"][len(WPT_ROOT):] for t in tests
                             if t["test"].startswith(f"{WPT_ROOT}{d}/")}) for d in wpt_dirs}
     wpt_task = _section("wpt task", _task, WPT_SUMMARY_NS)
-    wpt_summary = _section("wpt summary", _cached_json, WPT_SUMMARY, "wpt-summary.json",
+    wpt_summary = _section("wpt summary", _cached_json, WPT_SUMMARY,
+                           f"wpt-summary-{re.sub(r'[^0-9]', '', (wpt_task or {}).get('created', ''))}.json",
                            a.refresh)
     if wpt_summary:
         dir_ini = upstream_dir_ini(wpt_summary, list(wpt_dirs), rev)
