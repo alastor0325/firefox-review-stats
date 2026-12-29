@@ -1827,6 +1827,7 @@ __GH_CORNER__
     <div class="th-pick" id="th-job-pick" role="tablist" aria-label="Platform"></div>
     <div id="th-jobs"></div>
   </section>
+  <section id="th-interop"></section>
   <section>
     <h2>Where the disabled tests are</h2>
     <p class="th-why">Disabled tests per suite or WPT area. <b>0</b>: none disabled. <b>n/a</b>: the suite does not run on that platform.</p>
@@ -1834,7 +1835,6 @@ __GH_CORNER__
   </section>
   <section id="th-gap"></section>
   <section id="th-strength"></section>
-  <section id="th-interop"></section>
   <p class="footer-note" id="th-sources"></p>
 </div>
 
@@ -4090,7 +4090,7 @@ function renderTestHealth() {
       ${fz ? `<p class="footer-note">Known libFuzzer targets: ${fz.targets.map(t => esc(t.name)).join(', ')}. Mozilla's DOM fuzzers also reach media, but their coverage is not public.</p>` : ''}`;
   }
 
-  // Media WPT across engines, sorted by Firefox's gap to the best engine.
+  // Media WPT across engines, sorted by Firefox's pass rate, highest first.
   const io = T.interop;
   if (io) {
     const runs = io.runs || {};
@@ -4098,14 +4098,14 @@ function renderTestHealth() {
     const rows = Object.entries(io.dirs).filter(([, r]) => r.firefox != null && r.tests).map(([d, r]) => {
       const best = Math.max(r.chrome ?? -1, r.safari ?? -1);
       return {d, r, best, gap: best >= 0 ? +(best - r.firefox).toFixed(1) : null};
-    }).sort((x, y) => (y.gap ?? -999) - (x.gap ?? -999));
+    }).sort((x, y) => y.r.firefox - x.r.firefox || x.d.localeCompare(y.d));
     const bar = (ff, best) => `<div class="th-ibar" title="Firefox ${ff}%, higher other engine ${best}%"><div class="th-ibar-ff" style="width:${ff}%"></div>${best >= 0 ? `<div class="th-ibar-best" style="left:${best}%"></div>` : ''}</div>`;
     const ffOnly = ({d, r}) => r.firefox_only ? `<details><summary>${r.firefox_only}</summary><small>${(r.firefox_only_tests || []).slice(0, 30).map(t => `<a href="https://wpt.fyi/results${escA(t)}?label=experimental&label=master&aligned" target="_blank" rel="noopener">${esc(t.replace('/' + d + '/', ''))}</a>`).join('<br>')}</small></details>` : '0';
     document.getElementById('th-interop').innerHTML = `
       <h2>Media WPT: Firefox and other engines</h2>
       <p class="th-why">Subtest pass rate on wpt.fyi. Bar: Firefox. Tick: the higher of Chrome and Safari. <b>Only Firefox fails</b>: tests that pass in both other engines. Areas: every WPT directory that <code>testing/web-platform/moz.build</code> files under a media component.</p>
       <div class="table-wrap"><table class="th-list th-interop"><thead><tr><th>Area</th><th>Component</th><th class="num">Tests</th><th>Firefox vs other engines</th><th class="num">Firefox</th><th class="num">Gap</th><th class="num">Only Firefox fails</th></tr></thead><tbody>
-      ${rows.map(x => `<tr><td>${esc(short(x.d))}</td><td><small>${esc(owner[x.d] || '')}</small></td><td class="num">${fmt(x.r.tests)}</td>
+      ${rows.map(x => `<tr><td><a href="https://wpt.fyi/results/${x.d.split('/').map(encodeURIComponent).join('/')}?label=master&label=experimental&aligned" target="_blank" rel="noopener">${esc(short(x.d))}</a></td><td><small>${esc(owner[x.d] || '')}</small></td><td class="num">${fmt(x.r.tests)}</td>
         <td>${bar(x.r.firefox, x.best)}</td><td class="num">${x.r.firefox}%</td>
         <td class="num">${x.gap == null ? '—' : x.gap > 0 ? '−' + x.gap : '+' + Math.abs(x.gap)}</td><td class="num">${ffOnly(x)}</td></tr>`).join('')}
       </tbody></table></div>
