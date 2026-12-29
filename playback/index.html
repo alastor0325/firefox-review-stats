@@ -368,9 +368,11 @@
   .th-why-list-h { margin: 10px 0 4px; font-weight: 600; }
   .th-why-list { margin: 0; padding-left: 18px; columns: 2; column-gap: 24px; font-size: 12px; }
   .th-why-list li { break-inside: avoid; }
-  /* Width 0 keeps the list out of the column-width calculation, so opening
-     it does not move the table's columns; min-width fills the row. */
-  .th-lists-box { width: 0; min-width: 100%; overflow-wrap: anywhere; }
+  .th-lists-box { overflow-wrap: anywhere; }
+  /* Fixed layout: column widths come from the colgroup, never from the
+     content, so opening a list row cannot move the columns. */
+  table.th-list.th-fixed { table-layout: fixed; width: 100%; }
+  table.th-list.th-fixed td.num { white-space: nowrap; overflow-wrap: normal; }
   .sub-details table {
     width: 100%;
     border-collapse: collapse;
@@ -3968,7 +3970,7 @@ function renderTestHealth() {
       for (const t of TASKS) {
         const x = tasks[t];
         if (x.state === 'absent') continue;
-        const bar = (n, of) => `<div class="th-track" style="width:90px;display:inline-block;vertical-align:middle"><div class="th-fill" style="width:${of ? 100 * n / of : 0}%"></div></div>`;
+        const bar = (n, of) => `<div class="th-track" style="width:100%;max-width:90px;display:inline-block;vertical-align:middle"><div class="th-fill" style="width:${of ? 100 * n / of : 0}%"></div></div>`;
         const ratio = (n, of) => `${fmt(n)} / ${fmt(of)}`;
         const TD = T.test_defs || {};
         const tlink = p => {
@@ -4003,7 +4005,7 @@ function renderTestHealth() {
           rows.push(`<tr><td class="th-indent">-${esc(j.variant)}</td><td class="num">${ratio(j.run, j.scope)}</td><td>${bar(j.run, j.scope)}</td><td>${vs}</td></tr>`);
         }
       }
-      document.getElementById('th-jobs').innerHTML = `<div class="table-wrap"><table class="th-list th-heat"><thead><tr><th>Job</th><th class="num">Tests run</th><th></th><th>Note</th></tr></thead><tbody>${rows.join('')}</tbody></table></div>
+      document.getElementById('th-jobs').innerHTML = `<div class="table-wrap"><table class="th-list th-heat th-fixed"><colgroup><col style="width:20%"><col style="width:18%"><col style="width:18%"><col style="width:44%"></colgroup><thead><tr><th>Job</th><th class="num">Tests run</th><th></th><th>Note</th></tr></thead><tbody>${rows.join('')}</tbody></table></div>
         <p class="footer-note">Jobs of mozilla-central push <code>${esc((T.decision_revision || '').slice(0, 12))}</code>. Only the normal job and media variants are listed. Sanitizer and coverage jobs are not counted.</p>`;
       document.querySelectorAll('#th-jobs .th-expand').forEach(b => b.addEventListener('click', () => {
         const open = b.getAttribute('aria-expanded') !== 'true';
@@ -4033,7 +4035,7 @@ function renderTestHealth() {
     document.getElementById('th-interop').innerHTML = `
       <h2>Media WPT: Firefox and other engines</h2>
       <p class="th-why"><b>Firefox</b>: subtests that pass on wpt.fyi. <b>vs top engine</b>: Firefox pass rate minus the highest of Chrome, Safari and Edge, in percentage points; <b class="th-better">+</b> Firefox is better, <b class="th-worse">−</b> Firefox is worse. <b>Only Firefox fails</b>: tests that pass in every other engine.</p>
-      <div class="table-wrap"><table class="th-list th-interop"><thead><tr><th>Area</th><th class="num">Firefox</th><th class="num">vs top engine</th><th class="num">Only Firefox fails</th></tr></thead><tbody>
+      <div class="table-wrap"><table class="th-list th-interop th-fixed"><colgroup><col style="width:34%"><col style="width:24%"><col style="width:22%"><col style="width:20%"></colgroup><thead><tr><th>Area</th><th class="num">Firefox</th><th class="num">vs top engine</th><th class="num">Only Firefox fails</th></tr></thead><tbody>
       ${rows.map((x, i) => `<tr><td><a href="https://wpt.fyi/results/${x.d.split('/').map(encodeURIComponent).join('/')}?label=master&label=experimental&aligned" target="_blank" rel="noopener">${esc(short(x.d))}</a></td>
         <td class="num">${st(x.r)}</td><td class="num">${diff(x)}</td><td class="num">${ffOnly(x, i)}</td></tr>${ffList(x, i)}`).join('')}
       </tbody></table></div>
