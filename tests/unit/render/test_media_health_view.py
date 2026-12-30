@@ -759,7 +759,9 @@ class TestMeasuredCaps:
         assert "pm-var-diff" in html
         assert "' differs</span>'" in html
         assert "is_nonshipping_build" not in html
-        assert "pm-var-list" in html
+        assert "pm-var-list" not in html, "the difference list was removed"
+        assert "variant_counts" in html and "pm-var-chip" in html
+        assert "x.pref.url" in html
 
     def test_a_container_level_only_probe_says_so(self):
         """HLS once had no codec combinations, and invisible is worse than labelled.

@@ -756,16 +756,45 @@ def variant_diffs(base: dict, variant: dict) -> list:
             if k in theirs and theirs[k] != v]
 
 
-def mark_variant(view: dict, target: str, short: str, diffs: list) -> None:
-    """Attach the variant's differing answers to the container view's rows.
+# The pref that turns on each known Nightly-only answer, so a Nightly "yes" on
+# the page links to the switch behind it. Curated: the probe cannot see prefs.
+# A difference with no rule here gets no link, and build_matrix.py lists it.
+_PREF_URL = ("https://searchfox.org/firefox-main/rev/"
+             "17b72f45ebe39e6fa7839f3abeedad01e197e6b8/"
+             "modules/libpref/init/StaticPrefList.yaml#")
+VARIANT_PREFS = [
+    {"surface": "streaming", "container": "MP3",
+     "pref": "media.mediasource.mp3.enabled", "url": _PREF_URL + "12981"},
+    {"surface": "streaming", "container": "ADTS/AAC",
+     "pref": "media.mediasource.aac.enabled", "url": _PREF_URL + "12987"},
+    {"surface": "wcdecode", "codec_prefix": "HEVC",
+     "pref": "dom.media.webcodecs.h265.enabled", "url": _PREF_URL + "4156"},
+]
 
-    A row gets `variant[target] = {surface: verdict}`; a container with any
-    marked cell lists the variant's short name in `variant_differs`.
+
+def pref_for(diff: dict) -> dict | None:
+    """{"pref", "url"} for the pref behind one variant difference, or None."""
+    for rule in VARIANT_PREFS:
+        if (rule["surface"] == diff["surface"]
+                and rule.get("container", diff["container"]) == diff["container"]
+                and str(diff["codec"]).startswith(rule.get("codec_prefix", ""))):
+            return {"pref": rule["pref"], "url": rule["url"]}
+    return None
+
+
+def mark_variant(view: dict, target: str, short: str, base: str,
+                 diffs: list) -> None:
+    """Attach the variant's differing answers to the container view.
+
+    A section row gets `variant[target][surface] = {"v": verdict, "pref": ...}`.
+    A surface whose X/Y would read differently with the variant's answers gets
+    `variant_counts[short] = {"ours", "supported"}`, and the container lists
+    `short` in `variant_differs`.
     """
     by_row = {}
     for d in diffs:
         by_row.setdefault((d["container"], d["kind"], d["codec"]), {})[
-            d["surface"]] = d["variant"]
+            d["surface"]] = {"v": d["variant"], "pref": pref_for(d)}
     for c in view.get("containers") or []:
         c.setdefault("variant_differs", [])
         for sec in c.get("sections") or []:
@@ -777,8 +806,21 @@ def mark_variant(view: dict, target: str, short: str, diffs: list) -> None:
                         if s in keys}
                     if got:
                         row.setdefault("variant", {})[target] = got
-                        if short not in c["variant_differs"]:
-                            c["variant_differs"].append(short)
+        for surf, st in (c.get("surfaces") or {}).items():
+            ours = supported = 0
+            for row in st["rows"]:
+                theirs = by_row.get((c["name"], row["kind"], row["codec"]),
+                                    {}).get(surf)
+                v = theirs["v"] if theirs else row["support"].get(base)
+                has = v in ("yes", "partial")
+                ours += has
+                supported += row["verdict"] != NONE or has
+            if (ours, supported) != (st["counts"]["ours"],
+                                     st["counts"]["supported"]):
+                st.setdefault("variant_counts", {})[short] = {
+                    "ours": ours, "supported": supported}
+                if short not in c["variant_differs"]:
+                    c["variant_differs"].append(short)
 
 
 def build_payload(results: list) -> dict | None:
@@ -808,12 +850,13 @@ def build_payload(results: list) -> dict | None:
             continue
         diffs = variant_diffs(base, v)
         short = v.get("channel") or short_name(v.get("label"), v.get("target"))
-        mark_variant(view, v.get("target"), short, diffs)
+        mark_variant(view, v.get("target"), short, base.get("target"), diffs)
         variants.append({
             "target": v.get("target"), "of": v.get("variant_of"),
             "name": short_name(v.get("label"), v.get("target")),
             "short": short, "base_short": base.get("channel") or "base",
-            "version": v.get("browser_version"), "diffs": diffs})
+            "version": v.get("browser_version"),
+            "diffs": [dict(d, pref=pref_for(d)) for d in diffs]})
     return {
         # Oldest, not newest -- see check_run.
         "probed_at": probed_at,

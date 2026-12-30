@@ -1288,9 +1288,10 @@ class TestNightlyVariant:
         assert len(v) == 1
         assert v[0]["of"] == "firefox" and v[0]["version"] == "163.0a1"
         assert (v[0]["short"], v[0]["base_short"]) == ("Nightly", "Release")
-        assert v[0]["diffs"] == [{
+        assert [{k: d[k] for k in d if k != "pref"} for d in v[0]["diffs"]] == [{
             "container": "MP3", "kind": "audio", "codec": "MP3",
             "surface": "streaming", "base": "no", "variant": "yes"}]
+        assert v[0]["diffs"][0]["pref"]["pref"] == "media.mediasource.mp3.enabled"
 
     def test_row_carries_the_variant_value_only_where_it_differs(self):
         from reviewstats.mediacaps import build_payload
@@ -1299,7 +1300,10 @@ class TestNightlyVariant:
         assert mp3["variant_differs"] == ["Nightly"]
         row = [r for s in mp3["sections"] for g in s["groups"]
                for r in g["rows"] if r["codec"] == "MP3"][0]
-        assert row["variant"] == {"firefox-nightly": {"streaming": "yes"}}
+        assert row["variant"] == {"firefox-nightly": {"streaming": {
+            "v": "yes", "pref": {
+                "pref": "media.mediasource.mp3.enabled",
+                "url": row["variant"]["firefox-nightly"]["streaming"]["pref"]["url"]}}}}
         assert row["cells"]["firefox"]["streaming"] == "no"
         mp4 = [c for c in cv["containers"] if c["name"] == "MP4"][0]
         assert mp4["variant_differs"] == []
@@ -1373,3 +1377,63 @@ class TestBareOnlyStreaming:
             bare={"audio/aac": {"mse": "yes"}})
         assert result_answer(r, r["combos"][0], "streaming") == "no"
         assert result_answer(r, r["combos"][1], "streaming") == "yes"
+
+
+class TestVariantChipCounts:
+    """A chip's X/Y also states the variant's count when it differs."""
+
+    def test_streaming_chip_has_the_nightly_count(self):
+        from reviewstats.mediacaps import build_payload
+        cv = build_payload(_rel_and_nightly())["by_container"]
+        mp3 = [c for c in cv["containers"] if c["name"] == "MP3"][0]
+        st = mp3["surfaces"]["streaming"]
+        assert (st["counts"]["ours"], st["counts"]["supported"]) == (0, 1)
+        assert st["variant_counts"] == {"Nightly": {"ours": 1, "supported": 1}}
+
+    def test_no_variant_count_where_it_matches(self):
+        from reviewstats.mediacaps import build_payload
+        cv = build_payload(_rel_and_nightly())["by_container"]
+        mp3 = [c for c in cv["containers"] if c["name"] == "MP3"][0]
+        assert "variant_counts" not in mp3["surfaces"]["playback"]
+        mp4 = [c for c in cv["containers"] if c["name"] == "MP4"][0]
+        assert all("variant_counts" not in st for st in mp4["surfaces"].values())
+
+    def test_variant_only_support_widens_the_denominator(self):
+        from reviewstats.mediacaps import mark_variant
+        view = {"containers": [{"name": "X", "sections": [], "surfaces": {
+            "playback": {"rows": [{"kind": "audio", "codec": "A",
+                                   "verdict": "none",
+                                   "support": {"firefox": "no"}}],
+                         "counts": {"ours": 0, "supported": 0}}}}]}
+        mark_variant(view, "firefox-nightly", "Nightly", "firefox", [
+            {"container": "X", "kind": "audio", "codec": "A",
+             "surface": "playback", "base": "no", "variant": "yes"}])
+        assert view["containers"][0]["surfaces"]["playback"][
+            "variant_counts"] == {"Nightly": {"ours": 1, "supported": 1}}
+
+
+class TestVariantPrefs:
+    """A Nightly "yes" links to the pref that turns it on."""
+
+    def _d(self, container, codec, surface):
+        return {"container": container, "kind": "audio", "codec": codec,
+                "surface": surface, "base": "no", "variant": "yes"}
+
+    def test_known_differences_map_to_their_pref(self):
+        from reviewstats.mediacaps import pref_for
+        assert pref_for(self._d("MP3", "MP3", "streaming"))["pref"] == \
+            "media.mediasource.mp3.enabled"
+        assert pref_for(self._d("ADTS/AAC", "HE-AAC", "streaming"))["pref"] == \
+            "media.mediasource.aac.enabled"
+        assert pref_for(self._d("Matroska", "HEVC main", "wcdecode"))["pref"] == \
+            "dom.media.webcodecs.h265.enabled"
+
+    def test_links_are_pinned_permalinks(self):
+        from reviewstats.mediacaps import VARIANT_PREFS
+        for r in VARIANT_PREFS:
+            assert "/rev/" in r["url"] and "#" in r["url"]
+
+    def test_unknown_difference_has_no_pref(self):
+        from reviewstats.mediacaps import pref_for
+        assert pref_for(self._d("MP3", "MP3", "playback")) is None
+        assert pref_for(self._d("MP4", "AV1", "wcdecode")) is None

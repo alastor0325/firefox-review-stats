@@ -1183,7 +1183,8 @@
     background: #FFF1CC; color: var(--ink-soft); padding: 1px 5px;
     border-radius: 3px; margin-left: 6px; white-space: nowrap;
   }
-  ul.pm-var-list { margin: 4px 0 10px; padding-left: 18px; font-size: 11.5px }
+  .pm-chip.pm-var-chip { background: #FFF1CC }
+  .pm-var-n { color: var(--ink-soft) }
   td.pm-cell { text-align: center; font-size: 13px; line-height: 1 }
   td.pm-cell.yes { color: var(--pm-ahead) }
   td.pm-cell.no { color: var(--muted) }
@@ -3736,8 +3737,17 @@ function renderMetrics() {
           ? 'we support ' + ours + ' of the ' + sup + ' combinations at least '
             + 'one engine supports'
           : 'no engine supports any codec in this container';
-        return '<span class="pm-chip ' + cls + '" title="' + escA(tip) + '">'
-          + esc(SURF[surf]) + ' <b>' + body + '</b></span>';
+        // A variant build (Nightly) whose answers change X/Y gets its own count
+        // in the same chip, so the difference shows without opening the card.
+        const vc = Object.entries(st.variant_counts || {});
+        const vtip = vc.map(([n, x]) => '; ' + n + ': ' + x.ours + ' of '
+          + x.supported).join('');
+        return '<span class="pm-chip ' + cls + (vc.length ? ' pm-var-chip' : '')
+          + '" title="' + escA(tip + vtip) + '">'
+          + esc(SURF[surf]) + ' <b>' + body + '</b>'
+          + vc.map(([n, x]) => ' <span class="pm-var-n">\u00b7 ' + esc(n)
+              + ' <b>' + x.ours + '/' + x.supported + '</b></span>').join('')
+          + '</span>';
       }).join('');
     }
 
@@ -3778,15 +3788,19 @@ function renderMetrics() {
                 vr.of === b.target
                 && (r.variant[vr.target] || {})[sf.key] !== undefined)
               .map(vr => [vr.short, r.variant[vr.target][sf.key]]);
-            const vtip = marks.map(([n, x]) => '; ' + n + ': ' + varWord(x))
-              .join('');
+            const vtip = marks.map(([n, x]) => '; ' + n + ': ' + varWord(x.v)
+              + (x.pref ? ' (pref ' + x.pref.pref + ')' : '')).join('');
             return '<td class="' + cls + (marks.length ? ' pm-var-diff' : '')
               + '" title="'
               + escA(b.label + ' \u2014 ' + sf.label + ': ' + tip + vtip) + '"'
               + (i === 0 ? ' style="border-left:1px solid var(--rule)"' : '')
               + '>' + g
-              + marks.map(([n, x]) => '<span class="pm-var">'
-                  + esc(n) + ': ' + esc(varWord(x))
+              + marks.map(([n, x]) => '<span class="pm-var">' + esc(n) + ': '
+                  + (x.pref
+                      ? '<a href="' + escA(x.pref.url) + '" target="_blank" '
+                        + 'rel="noopener" title="' + escA(x.pref.pref) + '">'
+                        + esc(varWord(x.v)) + '</a>'
+                      : esc(varWord(x.v)))
                   + '</span>').join('')
               + '</td>';
           }).join('')).join('')
@@ -3839,16 +3853,6 @@ function renderMetrics() {
           + 'the cells where it answers unlike ' + vr.base_short + '.') + '"><b>'
           + esc(vr.name) + '</b> ' + esc(vr.version) + '</li>').join('')
       + '</ul>'
-      + VARIANTS.filter(vr => vr.diffs.length).map(vr =>
-          '<p class="footer-note">' + esc(vr.name) + ' answers unlike '
-          + esc(vr.base_short) + ' in ' + vr.diffs.length + ' place'
-          + (vr.diffs.length === 1 ? '' : 's') + ':</p>'
-          + '<ul class="pm-var-list">' + vr.diffs.map(d => '<li>'
-              + esc(d.container) + ', ' + esc(d.codec) + ', '
-              + esc(SURF[d.surface] || d.surface) + ': ' + esc(vr.base_short)
-              + ' ' + esc(varWord(d.base)) + ', ' + esc(vr.short)
-              + ' ' + esc(varWord(d.variant)) + '</li>').join('')
-          + '</ul>').join('')
       // One line rather than a "How to read this" list: with the chip and badge
       // bullets removed, the heading stood over a single item. The three surface
       // names are the only part a reader cannot infer from the cards.

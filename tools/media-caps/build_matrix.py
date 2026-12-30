@@ -65,6 +65,13 @@ def main(argv: list[str] | None = None) -> int:
     print(f"  apis         {len(payload['apis'])} tracked")
     for w in payload.get("warnings") or []:
         print(f"  WARNING      {w}")
+    # Not an error: a new Nightly difference is news. But its "yes" gets no pref
+    # link on the page until a rule is added to mediacaps.VARIANT_PREFS.
+    for v in payload.get("variants") or []:
+        for d in v["diffs"]:
+            if not d.get("pref"):
+                print(f"  NO PREF      {v['short']}: {d['container']}, "
+                      f"{d['codec']}, {d['surface']} -- add a VARIANT_PREFS rule")
 
     # Reported here rather than on the dashboard, where the section was removed.
     # Still worth running: it is how the FlacDecoder::IsSupportedType bug turned
