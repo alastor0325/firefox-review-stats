@@ -1207,7 +1207,8 @@ class TestTheProbeIsRunnableInCi:
         import re
         runner = re.search(r"^\s*runs-on:\s*(\S+)", wf, re.M)
         assert runner, "no runs-on directive"
-        assert runner.group(1) == "macos-14", (
+        # macos-15 is Apple silicon (arm64), like the committed results.
+        assert runner.group(1) == "macos-15", (
             f"runner is {runner.group(1)}: an unpinned or non-arm64 image can "
             "change the platform without any warning firing"
         )

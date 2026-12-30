@@ -483,16 +483,15 @@ class TestTheWeeklyRefreshKeepsMetricsHonest:
         window = wf[max(0, i - 400):i + 200]
         assert "continue-on-error: true" in window, window
 
-    def test_the_probe_workflow_runs_rarely_not_weekly(self):
-        """Codec support moves in release cycles, and the job needs a macOS runner
-        plus three browser installs. Weekly would be waste."""
+    def test_the_probe_runs_monthly(self):
+        """Monthly keeps the matrix at most a month old while keeping the macOS
+        runner use low."""
         import pathlib
         wf = pathlib.Path(".github/workflows/media-caps.yml").read_text(
             encoding="utf-8")
         cron = [l for l in wf.splitlines() if "cron:" in l][0]
-        # Month field must not be '*': that would be monthly or more often.
-        fields = cron.split("'")[1].split()
-        assert fields[3] != "*", f"runs every month or oftener: {cron.strip()}"
+        minute, hour, dom, month, dow = cron.split("'")[1].split()
+        assert dom.isdigit() and (month, dow) == ("*", "*"), f"not monthly: {cron.strip()}"
 
 
 class TestEmptyResultsDoNotOverwriteGoodData:

@@ -500,7 +500,7 @@ different machines:
 | Job | Cadence | Runner | What it refreshes |
 |---|---|---|---|
 | `refresh.yml` | weekly (fresh by Mon 09:00 Pacific) | `ubuntu-latest` | review data, and the Perfherder **metrics** |
-| `media-caps.yml` | weekly (Sunday) + manual | `macos-15` (pinned) | the measured **codec/container matrix** |
+| `media-caps.yml` | monthly (1st) + manual | `macos-15` (pinned) | the measured **codec/container matrix** |
 
 The weekly job needs no browsers for the metrics: Perfherder is plain HTTP. It
 installs Playwright's Chromium only for the Phabricator scraping it already did.
@@ -517,8 +517,8 @@ since the weekly job commits to the same branch every Monday.
 The probe job is separate for reasons that are not preferences — it needs **real
 Chrome** (Chromium ships without H.264/AAC/HEVC) and its answers are
 platform-specific, so it must run on macOS to match the committed results. It
-runs weekly, on Sunday, so its results are on main before the Monday refresh
-renders the page; use `workflow_dispatch` to refresh at any other time.
+runs monthly, on the 1st; use `workflow_dispatch` to refresh at any other time,
+for example after a browser release.
 
 `fetch_perf_metrics.py` was in **no** workflow until this was wired up, so the
 metrics only moved when someone ran it locally — and the page showed its date,
