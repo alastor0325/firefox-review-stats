@@ -147,14 +147,13 @@ class TestEvidenceStrength:
         wk = [b for b in m["browsers"] if b["target"] == "webkit"][0]
         assert wk["is_proxy_for_safari"] is True
 
-    def test_nonshipping_build_is_flagged(self):
+    def test_nonshipping_flag_is_gone(self):
+        """Firefox is now a stock build, so the Playwright Gecko caveat went."""
         m = build_support_matrix([
-            result("firefox-playwright", "FF",
-                   [combo("MP4", "AAC", canPlayType="probably")],
-                   is_nonshipping_build=True),
+            result("firefox", "FF", [combo("MP4", "AAC", canPlayType="probably")]),
             result("chrome", "Cr", [combo("MP4", "AAC", canPlayType="no")]),
         ])
-        assert m["browsers"][0]["is_nonshipping_build"] is True
+        assert "is_nonshipping_build" not in m["browsers"][0]
 
 
 class TestSurfaces:
@@ -565,7 +564,7 @@ class TestPayloadIsDerivedNotStored:
 def _probe_result(target, label):
     return {
         "target": target, "label": label, "browser_version": "1",
-        "is_proxy_for_safari": False, "is_nonshipping_build": False,
+        "is_proxy_for_safari": False,
         "probedAt": "2026-08-10T12:00:00Z",
         "combos": [combo("MP4", "AAC-LC", kind="audio", canPlayType="probably")],
         "bare": {"video/mp4": {"canPlayType": "no", "mse": "no",
@@ -1158,7 +1157,9 @@ class TestTheProbeIsRunnableInCi:
             assert f'"{osname}"' in src, osname
 
     def test_chrome_path_can_be_overridden_by_env(self):
-        assert 'os.environ.get("CHROME_PATH")' in self._runner()
+        src = self._runner()
+        assert 'find_binary("CHROME_PATH", CHROME_CANDIDATES)' in src
+        assert "os.environ.get(env)" in src
 
     def test_chrome_is_required_not_optional(self):
         """Playwright's Chromium is not a substitute: it ships without H.264, AAC
@@ -1184,8 +1185,19 @@ class TestTheProbeIsRunnableInCi:
         text = wf.read_text(encoding="utf-8")
         assert "runs-on: macos" in text, "must be macOS to match the results"
         assert "google-chrome" in text
-        assert "playwright install firefox webkit" in text
+        assert "playwright install webkit" in text
+        assert "selenium" in text
+        assert "brew install --cask firefox\n" in text
+        assert "brew install --cask firefox@nightly" in text
         assert "chromium" not in text.split("# Chromium deliberately")[1][:200]
+
+    def test_firefox_release_and_nightly_are_stock_builds(self):
+        """Playwright can only drive its own patched Gecko, which is neither
+        Release nor Nightly, so Nightly-only features were off in it."""
+        src = self._runner()
+        assert '"name": "firefox-playwright"' not in src
+        assert '"name": "firefox", "label": "Firefox", "driver": "selenium"' in src
+        assert '"variant_of": "firefox"' in src
 
     def test_the_workflow_validates_before_committing(self):
         import pathlib
@@ -1231,3 +1243,133 @@ class TestTheProbeIsRunnableInCi:
         wf = pathlib.Path(".github/workflows/media-caps.yml").read_text(
             encoding="utf-8")
         assert "pull --rebase" in wf
+
+
+def _rel_and_nightly(nightly_mse="yes"):
+    """Release says MSE no for MP3; Nightly may say yes, as with bug 1169485."""
+    rel = result("firefox", "Firefox", [
+        combo("MP3", "MP3", mse="no", canPlayType="probably"),
+        combo("MP4", "AAC-LC", mse="yes", canPlayType="probably")],
+        probedAt="2026-12-30T10:00:00Z", channel="Release",
+        platform={"system": "Darwin", "machine": "arm64"})
+    nightly = result("firefox-nightly", "Firefox Nightly", [
+        combo("MP3", "MP3", mse=nightly_mse, canPlayType="probably"),
+        combo("MP4", "AAC-LC", mse="yes", canPlayType="probably")],
+        variant_of="firefox", browser_version="163.0a1", channel="Nightly",
+        probedAt="2026-12-30T10:05:00Z",
+        platform={"system": "Darwin", "machine": "arm64"})
+    cr = result("chrome", "Chrome", [
+        combo("MP3", "MP3", mse="yes", canPlayType="probably"),
+        combo("MP4", "AAC-LC", mse="yes", canPlayType="probably")],
+        probedAt="2026-12-30T10:10:00Z",
+        platform={"system": "Darwin", "machine": "arm64"})
+    return [rel, nightly, cr]
+
+
+class TestNightlyVariant:
+    """One table with Release values; Nightly only marks where it differs."""
+
+    def test_split_puts_variants_apart(self):
+        from reviewstats.mediacaps import split_variants
+        main, variants = split_variants(_rel_and_nightly())
+        assert [r["target"] for r in main] == ["firefox", "chrome"]
+        assert [r["target"] for r in variants] == ["firefox-nightly"]
+
+    def test_variant_is_not_a_column(self):
+        from reviewstats.mediacaps import build_payload
+        p = build_payload(_rel_and_nightly())
+        assert [b["target"] for b in p["browsers"]] == ["firefox", "chrome"]
+        assert [b["target"] for b in p["by_container"]["browsers"]] == [
+            "firefox", "chrome"]
+
+    def test_diffs_list_names_each_difference(self):
+        from reviewstats.mediacaps import build_payload
+        v = build_payload(_rel_and_nightly())["variants"]
+        assert len(v) == 1
+        assert v[0]["of"] == "firefox" and v[0]["version"] == "163.0a1"
+        assert (v[0]["short"], v[0]["base_short"]) == ("Nightly", "Release")
+        assert v[0]["diffs"] == [{
+            "container": "MP3", "kind": "audio", "codec": "MP3",
+            "surface": "streaming", "base": "no", "variant": "yes"}]
+
+    def test_row_carries_the_variant_value_only_where_it_differs(self):
+        from reviewstats.mediacaps import build_payload
+        cv = build_payload(_rel_and_nightly())["by_container"]
+        mp3 = [c for c in cv["containers"] if c["name"] == "MP3"][0]
+        assert mp3["variant_differs"] == ["Nightly"]
+        row = [r for s in mp3["sections"] for g in s["groups"]
+               for r in g["rows"] if r["codec"] == "MP3"][0]
+        assert row["variant"] == {"firefox-nightly": {"streaming": "yes"}}
+        assert row["cells"]["firefox"]["streaming"] == "no"
+        mp4 = [c for c in cv["containers"] if c["name"] == "MP4"][0]
+        assert mp4["variant_differs"] == []
+        assert all("variant" not in r for s in mp4["sections"]
+                   for g in s["groups"] for r in g["rows"])
+
+    def test_no_difference_means_no_marks(self):
+        from reviewstats.mediacaps import build_payload
+        p = build_payload(_rel_and_nightly(nightly_mse="no"))
+        assert p["variants"][0]["diffs"] == []
+
+    def test_variant_is_checked_as_part_of_the_run(self):
+        from reviewstats.mediacaps import build_payload
+        rs = _rel_and_nightly()
+        rs[1]["probedAt"] = "2026-11-01T00:00:00Z"
+        assert build_payload(rs)["warnings"]
+
+    def test_variant_without_its_base_is_dropped(self):
+        from reviewstats.mediacaps import build_payload
+        rs = _rel_and_nightly()
+        rs[1]["variant_of"] = "missing"
+        assert build_payload(rs)["variants"] == []
+
+
+class TestBareOnlyStreaming:
+    """MSE MPEG audio byte stream format: the codecs parameter MUST NOT be used
+    with audio/mpeg or audio/aac, so their Streaming cell reads the bare type."""
+
+    def _r(self, target, bare_mse, **kw):
+        return result(target, target, [
+            combo("MP3", "MP3", mse="no", decodeMse="error: x",
+                  canPlayType="probably"),
+            combo("MP4", "MP3", mse="yes", canPlayType="probably")],
+            bare={"audio/mpeg": {"mse": bare_mse, "canPlayType": "maybe"}}, **kw)
+
+    def test_mp3_streaming_uses_the_bare_answer(self):
+        from reviewstats.mediacaps import result_answer
+        r = self._r("firefox", "yes")
+        mp3 = r["combos"][0]
+        assert result_answer(r, mp3, "streaming") == "yes"
+        assert result_answer(r, mp3, "playback") == "yes"
+
+    def test_other_containers_keep_the_codec_answer(self):
+        from reviewstats.mediacaps import result_answer
+        r = self._r("firefox", "no")
+        assert result_answer(r, r["combos"][1], "streaming") == "yes"
+
+    def test_container_view_shows_the_bare_answer(self):
+        from reviewstats.mediacaps import build_container_view
+        v = build_container_view([self._r("firefox", "yes"),
+                                  self._r("chrome", "yes")])
+        mp3 = [c for c in v["containers"] if c["name"] == "MP3"][0]
+        row = [r for r in mp3["surfaces"]["streaming"]["rows"]
+               if r["codec"] == "MP3"][0]
+        assert row["support"] == {"firefox": "yes", "chrome": "yes"}
+
+    def test_variant_diff_uses_the_bare_answer(self):
+        from reviewstats.mediacaps import variant_diffs
+        d = variant_diffs(self._r("firefox", "no"),
+                          self._r("firefox-nightly", "yes"))
+        assert [(x["container"], x["surface"]) for x in d] == [
+            ("MP3", "streaming")]
+
+    def test_bare_yes_does_not_cover_a_codec_that_does_not_play(self):
+        from reviewstats.mediacaps import result_answer
+        r = result("firefox", "FF", [
+            combo("ADTS/AAC", "xHE-AAC", mse="no", canPlayType="no",
+                  wcDecode="no"),
+            combo("ADTS/AAC", "AAC-LC", mse="no", canPlayType="no",
+                  wcDecode="yes")],
+            bare={"audio/aac": {"mse": "yes"}})
+        assert result_answer(r, r["combos"][0], "streaming") == "no"
+        assert result_answer(r, r["combos"][1], "streaming") == "yes"

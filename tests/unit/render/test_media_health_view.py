@@ -708,7 +708,7 @@ class TestMeasuredCaps:
                 })
             results.append({
                 "target": target, "label": label, "browser_version": version,
-                "is_proxy_for_safari": proxy, "is_nonshipping_build": nonship,
+                "is_proxy_for_safari": proxy,
                 "probedAt": "2026-08-10T12:00:00Z",
                 "combos": combos,
                 # HLS is container-level only -- no codec combinations exist.
@@ -727,7 +727,7 @@ class TestMeasuredCaps:
         return {
             "probed_at": "2026-08-10T12:00:00Z",
             "browsers": [{"target": t, "label": lb, "version": v,
-                          "is_proxy_for_safari": p, "is_nonshipping_build": n}
+                          "is_proxy_for_safari": p}
                          for t, lb, v, p, n in engines],
             "surfaces": {},
             "by_container": build_container_view(results),
@@ -750,6 +750,16 @@ class TestMeasuredCaps:
         html = self._render_caps()
         assert "LEVEL" in html
         assert "full support" in html
+
+    def test_nightly_marks_cells_instead_of_adding_a_column(self):
+        """One table with Release answers; Nightly tints only the cells where it
+        differs, tags the card, and lists every difference."""
+        html = self._render_caps()
+        assert "caps.variants" in html
+        assert "pm-var-diff" in html
+        assert "' differs</span>'" in html
+        assert "is_nonshipping_build" not in html
+        assert "pm-var-list" in html
 
     def test_a_container_level_only_probe_says_so(self):
         """HLS once had no codec combinations, and invisible is worse than labelled.
@@ -860,7 +870,8 @@ class TestMeasuredCaps:
     def test_evidence_strength_is_stated_per_engine(self):
         html = _joined(self._render_caps())
         assert "not Safari" in html and "weaker evidence" in html
-        assert "not a shipping Firefox" in html
+        assert "not a shipping Firefox" not in html, (
+            "Firefox is a stock build now; the Playwright Gecko caveat is dead")
 
     def test_the_reason_for_measuring_is_stated(self):
         """So nobody reverts to reading source and repeats the mistake."""

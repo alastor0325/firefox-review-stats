@@ -264,8 +264,12 @@ python analyze_git.py                     # rebuilds the page from results/
   `CHROME_PATH`. A missing Chrome is an **error**, not a skip.
 - **macOS**, to match the committed results. Codec support is platform-specific (HEVC
   comes from VideoToolbox), and `check_run` rejects a matrix assembled from two
-  platforms. The workflow pins `macos-14` for the same reason.
-- `python -m playwright install firefox webkit` for the other two engines.
+  platforms. The workflow pins `macos-15` for the same reason.
+- **Firefox Release and Firefox Nightly**, driven with Selenium (`pip install
+  selenium`; Selenium Manager fetches geckodriver). Found per-OS, or set
+  `FIREFOX_RELEASE_PATH` / `FIREFOX_NIGHTLY_PATH`. Both are required. Nightly gets
+  no column: the page tints only the cells where it differs from Release.
+- `python -m playwright install webkit` for WebKit.
 
 There is **no derived file to commit**: the support table is rebuilt from
 `tools/media-caps/results/*.json` at render time. A committed derived table went

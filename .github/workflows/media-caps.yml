@@ -1,5 +1,6 @@
 # Refreshes the measured codec/container matrix by driving the published probe
-# page in three engines.
+# page in three engines, plus Firefox Nightly, which only marks the cells where
+# it differs from Firefox Release.
 #
 # Separate from the weekly refresh, and on macOS, for two reasons that are not
 # preferences:
@@ -66,11 +67,21 @@ jobs:
       - name: Install Python deps
         run: |
           python -m pip install --upgrade pip
-          pip install playwright
+          pip install playwright selenium
 
-      - name: Install Playwright's Firefox and WebKit
+      - name: Install Playwright's WebKit
         # Chromium deliberately not installed: this job must use real Chrome.
-        run: python -m playwright install firefox webkit
+        # Firefox is not Playwright's either: it can only drive its own patched
+        # Gecko, so real Release and Nightly are driven with Selenium.
+        run: python -m playwright install webkit
+
+      - name: Install real Firefox Release and Nightly
+        run: |
+          set -euo pipefail
+          [ -d "/Applications/Firefox.app" ] || brew install --cask firefox
+          [ -d "/Applications/Firefox Nightly.app" ] || brew install --cask firefox@nightly
+          "/Applications/Firefox.app/Contents/MacOS/firefox" --version
+          "/Applications/Firefox Nightly.app/Contents/MacOS/firefox" --version
 
       - name: Install real Chrome
         # Some macOS runner images ship Chrome already, and an unconditional

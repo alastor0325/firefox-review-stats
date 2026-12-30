@@ -27,9 +27,11 @@ are ahead. Ranking containers by raw difference count would put Matroska first
 when it is third, because most of its differences are our wins.
 
 **A `no` is not equally strong from every engine.** Playwright's WebKit lacks the
-platform codec integration Safari gets from the OS, and Playwright's Gecko is not
-a shipping Firefox configuration. Both are marked so a reader weighs them
-accordingly rather than treating every cell as equivalent.
+platform codec integration Safari gets from the OS, so it is marked for a reader
+to weigh accordingly.
+
+**Firefox Nightly is a variant, not a column.** The Firefox column holds Release
+answers; Nightly only marks the cells where it answers differently.
 """
 
 # canPlayType answers, ranked. "maybe" means the container is known but the codec
@@ -352,6 +354,38 @@ def answer(combo: dict, surface: str, *, bare: bool = False) -> str:
     return verdict
 
 
+# MSE MPEG Audio Byte Stream Format, "MIME-types": the codecs parameter MUST NOT
+# be used with audio/mpeg or audio/aac. So for these containers the Streaming
+# cell reads the bare type; asking with codecs="mp3" asks a question the spec
+# forbids, and Firefox (correctly) says no to it. The bare type cannot name an
+# AAC profile, so the answer is "yes" only where the engine can decode the
+# codec (file playback or WebCodecs): MSE cannot play what the decoder cannot.
+BARE_ONLY_SURFACES = {"MP3": ("streaming",), "ADTS/AAC": ("streaming",)}
+
+
+def bare_answer(result: dict, container: str, surface: str) -> str | None:
+    """The container's bare-MIME verdict on one surface, or None if not asked."""
+    bare = result.get("bare") or {}
+    got = [answer(bare[mt], surface, bare=True)
+           for mt in CONTAINER_MIMES.get(container, []) if mt in bare]
+    if not got:
+        return None
+    return "yes" if "yes" in got else ("partial" if "partial" in got else "no")
+
+
+def result_answer(result: dict, combo: dict, surface: str) -> str:
+    """`answer`, except where the spec forbids a codecs parameter."""
+    name = combo.get("container")
+    if surface in BARE_ONLY_SURFACES.get(name, ()):
+        got = bare_answer(result, name, surface)
+        if got is not None:
+            if not any(answer(combo, s) in ("yes", "partial")
+                       for s in ("playback", "wcdecode")):
+                return "no"
+            return got
+    return answer(combo, surface)
+
+
 def build_support_matrix(results: list, *, surface: str = "playback") -> dict:
     """Cross-browser support for one surface, keeping only disagreements.
 
@@ -379,7 +413,6 @@ def build_support_matrix(results: list, *, surface: str = "playback") -> dict:
         "version": r.get("browser_version", ""),
         # Weaker evidence, and the page must say so rather than imply parity.
         "is_proxy_for_safari": bool(r.get("is_proxy_for_safari")),
-        "is_nonshipping_build": bool(r.get("is_nonshipping_build")),
     } for r in usable]
 
     # Key on the combination itself so browsers line up even if their probe
@@ -393,7 +426,7 @@ def build_support_matrix(results: list, *, surface: str = "playback") -> dict:
                 "codec_string": c.get("codecString", ""),
                 "support": {},
             })
-            row["support"][r["target"]] = answer(c, surface)
+            row["support"][r["target"]] = result_answer(r, c, surface)
 
     rows, agreed, indeterminate = [], 0, 0
     targets = [b["target"] for b in browsers]
@@ -512,7 +545,6 @@ def build_container_view(results: list) -> dict:
         "name": short_name(r.get("label", ""), r.get("target", "")),
         "version": r.get("browser_version", ""),
         "is_proxy_for_safari": bool(r.get("is_proxy_for_safari")),
-        "is_nonshipping_build": bool(r.get("is_nonshipping_build")),
     } for r in usable]
     targets = [b["target"] for b in browsers]
     us = targets[0]
@@ -527,18 +559,8 @@ def build_container_view(results: list) -> dict:
         # Measured container-level answer per surface, from the bare MIME probe.
         bare = {}
         for surf in SURFACES:
-            per_browser = {}
-            for r in usable:
-                answers = [
-                    answer((r.get("bare") or {}).get(mt, {}), surf, bare=True)
-                    for mt in CONTAINER_MIMES.get(name, [])
-                    if mt in (r.get("bare") or {})
-                ]
-                if answers:
-                    per_browser[r["target"]] = (
-                        "yes" if "yes" in answers
-                        else ("partial" if "partial" in answers else "no"))
-            bare[surf] = per_browser
+            bare[surf] = {r["target"]: v for r in usable
+                          if (v := bare_answer(r, name, surf)) is not None}
 
         surfaces = {}
         for surf in SURFACES:
@@ -557,7 +579,7 @@ def build_container_view(results: list) -> dict:
                     for c in r["combos"]:
                         if (c.get("container") == name and c.get("kind") == kind
                                 and c.get("codec") == codec):
-                            support[r["target"]] = answer(c, surf)
+                            support[r["target"]] = result_answer(r, c, surf)
                             codec_string = c.get("codecString", "")
                 rows.append({
                     "kind": kind, "codec": codec, "codec_string": codec_string,
@@ -707,6 +729,58 @@ def check_run(results: list) -> tuple[str, str, list]:
     return oldest, label, warnings
 
 
+def split_variants(results: list) -> tuple[list, list]:
+    """(engines that get a column, variant builds of one of them).
+
+    A variant (Firefox Nightly) carries `variant_of` naming its base target. It
+    gets no column: the table shows the base, and the variant only marks the
+    cells where it answers differently.
+    """
+    main = [r for r in results or [] if not r.get("variant_of")]
+    return main, [r for r in results or [] if r.get("variant_of")]
+
+
+def _answers(result: dict) -> dict:
+    """{(container, kind, codec, surface): verdict} for one engine."""
+    return {(c.get("container"), c.get("kind"), c.get("codec"), s):
+            result_answer(result, c, s)
+            for c in result.get("combos") or [] for s in SURFACES}
+
+
+def variant_diffs(base: dict, variant: dict) -> list:
+    """Every combo and surface where the variant answers unlike its base."""
+    theirs = _answers(variant)
+    return [{"container": k[0], "kind": k[1], "codec": k[2], "surface": k[3],
+             "base": v, "variant": theirs[k]}
+            for k, v in _answers(base).items()
+            if k in theirs and theirs[k] != v]
+
+
+def mark_variant(view: dict, target: str, short: str, diffs: list) -> None:
+    """Attach the variant's differing answers to the container view's rows.
+
+    A row gets `variant[target] = {surface: verdict}`; a container with any
+    marked cell lists the variant's short name in `variant_differs`.
+    """
+    by_row = {}
+    for d in diffs:
+        by_row.setdefault((d["container"], d["kind"], d["codec"]), {})[
+            d["surface"]] = d["variant"]
+    for c in view.get("containers") or []:
+        c.setdefault("variant_differs", [])
+        for sec in c.get("sections") or []:
+            keys = {sf["key"] for sf in sec["surfaces"]}
+            for g in sec["groups"]:
+                for row in g["rows"]:
+                    got = {s: v for s, v in by_row.get(
+                        (c["name"], row["kind"], row["codec"]), {}).items()
+                        if s in keys}
+                    if got:
+                        row.setdefault("variant", {})[target] = got
+                        if short not in c["variant_differs"]:
+                            c["variant_differs"].append(short)
+
+
 def build_payload(results: list) -> dict | None:
     """Assemble everything the dashboard reads, from raw probe results.
 
@@ -724,6 +798,22 @@ def build_payload(results: list) -> dict | None:
     if not results:
         return None
     probed_at, plat, warnings = check_run(results)
+    results, variant_results = split_variants(results)
+    by_target = {r.get("target"): r for r in results}
+    view = build_container_view(results)
+    variants = []
+    for v in variant_results:
+        base = by_target.get(v.get("variant_of"))
+        if not base:
+            continue
+        diffs = variant_diffs(base, v)
+        short = v.get("channel") or short_name(v.get("label"), v.get("target"))
+        mark_variant(view, v.get("target"), short, diffs)
+        variants.append({
+            "target": v.get("target"), "of": v.get("variant_of"),
+            "name": short_name(v.get("label"), v.get("target")),
+            "short": short, "base_short": base.get("channel") or "base",
+            "version": v.get("browser_version"), "diffs": diffs})
     return {
         # Oldest, not newest -- see check_run.
         "probed_at": probed_at,
@@ -734,13 +824,14 @@ def build_payload(results: list) -> dict | None:
             "name": short_name(r.get("label"), r.get("target")),
             "version": r.get("browser_version"),
             "is_proxy_for_safari": bool(r.get("is_proxy_for_safari")),
-            "is_nonshipping_build": bool(r.get("is_nonshipping_build")),
         } for r in results],
         "surfaces": {s: build_support_matrix(results, surface=s)
                      for s in SURFACES},
         # Container-first grouping is what the page renders; the flat
         # disagreement lists above are kept for the counts.
-        "by_container": build_container_view(results),
+        "by_container": view,
+        # Variant builds (Firefox Nightly): no column, only the differences.
+        "variants": variants,
         # No "conformance" key: the section was removed from the dashboard, and
         # embedding data nothing renders is how it gets rendered again by
         # accident. `build_conformance` still runs -- build_matrix.py reports it

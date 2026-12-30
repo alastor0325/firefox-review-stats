@@ -29,8 +29,6 @@ HERE = Path(__file__).resolve().parent
 PAGE = (HERE.parents[1] / "media-capabilities" / "index.html").as_uri()
 OUT = HERE / "results"
 
-FF_ARGS = ["--no-remote", "--new-instance"]
-
 # Real Chrome, not Playwright's Chromium. Chromium ships without the proprietary
 # codecs -- no H.264, AAC or HEVC -- so probing it would report a Chrome that does
 # not exist. That makes the binary a hard requirement rather than a nicety, and it
@@ -54,15 +52,20 @@ CHROME_CANDIDATES = {
 }
 
 
-def find_chrome() -> str | None:
-    """Real Chrome's path, or None. `CHROME_PATH` overrides the search."""
-    override = os.environ.get("CHROME_PATH")
+def find_binary(env: str, candidates: dict) -> str | None:
+    """A browser binary for this OS, or None. `env` names an override variable."""
+    override = os.environ.get(env)
     if override:
         return override if Path(override).exists() else None
-    for cand in CHROME_CANDIDATES.get(platform.system(), []):
+    for cand in candidates.get(platform.system(), []):
         if Path(cand).exists():
             return cand
     return None
+
+
+def find_chrome() -> str | None:
+    """Real Chrome's path, or None. `CHROME_PATH` overrides the search."""
+    return find_binary("CHROME_PATH", CHROME_CANDIDATES)
 
 
 def platform_summary() -> dict:
@@ -75,17 +78,41 @@ def platform_summary() -> dict:
     return {"system": platform.system(), "release": platform.release(),
             "machine": platform.machine()}
 
-# Stock Firefox cannot be driven: Playwright launches with `-juggler-pipe`, which
-# only its own patched Gecko understands -- a stock binary sees the flag, prints
-# nothing useful and exits 0. So Firefox is probed with Playwright's bundled
-# build (path ends in Nightly.app), which IS a real Gecko but not a shipping
-# configuration. Codec support is exactly where build flags differ, so the
-# Firefox column is marked `is_nonshipping_build` and should be cross-checked
-# against the tree rather than trusted alone.
+# Firefox is driven with Selenium and geckodriver, not Playwright. Playwright
+# launches Firefox with `-juggler-pipe`, which only its own patched Gecko
+# understands, so it cannot drive a stock binary. Its patched build is neither
+# Release nor Nightly, and Nightly-only features (for example MSE audio/mpeg,
+# bug 1169485) are off in it. Selenium drives the real builds.
+FIREFOX_CANDIDATES = {
+    "release": {
+        "Darwin": ["/Applications/Firefox.app/Contents/MacOS/firefox"],
+        "Linux": ["/usr/bin/firefox"],
+        "Windows": [r"C:\Program Files\Mozilla Firefox\firefox.exe"],
+    },
+    "nightly": {
+        "Darwin": ["/Applications/Firefox Nightly.app/Contents/MacOS/firefox"],
+        "Linux": ["/usr/bin/firefox-nightly"],
+        "Windows": [r"C:\Program Files\Firefox Nightly\firefox.exe"],
+    },
+}
+
+
+def find_firefox(channel: str) -> str | None:
+    """A Firefox binary for `channel`, or None. `FIREFOX_<CHANNEL>_PATH` overrides."""
+    return find_binary(f"FIREFOX_{channel.upper()}_PATH",
+                       FIREFOX_CANDIDATES[channel])
+
+
 TARGETS = [
-    {"name": "firefox-playwright", "label": "Firefox (Playwright Gecko build)",
-     "engine": "firefox", "path": None, "args": [],
-     "nonshipping": True},
+    {"name": "firefox", "label": "Firefox", "driver": "selenium",
+     "path": None, "channel": "Release",
+     "resolve": lambda: find_firefox("release"), "required": True},
+    # A variant of "firefox": no column on the page, it only marks the cells
+    # where Nightly answers differently from Release.
+    {"name": "firefox-nightly", "label": "Firefox Nightly", "driver": "selenium",
+     "path": None, "channel": "Nightly",
+     "resolve": lambda: find_firefox("nightly"), "required": True,
+     "variant_of": "firefox"},
     {"name": "chrome", "label": "Chrome", "engine": "chromium",
      "path": None, "resolve": find_chrome, "required": True,
      "args": ["--no-first-run", "--no-default-browser-check"]},
@@ -93,8 +120,52 @@ TARGETS = [
      "engine": "webkit", "path": None, "args": [], "proxy_for_safari": True},
 ]
 
+READY_JS = "typeof window.__MEDIA_CAPS__ !== 'undefined'"
+LOAD_TIMEOUT_S = 60
+PROBE_TIMEOUT_S = 180
+
+
+def result_record(target: dict, version: str, errors: list, data: dict) -> dict:
+    """One target's JSON: what was run, where, and the page's answers."""
+    return {
+        "target": target["name"],
+        "label": target["label"],
+        "browser_version": version,
+        "is_proxy_for_safari": bool(target.get("proxy_for_safari")),
+        "executable_path": target.get("path"),
+        "channel": target.get("channel"),
+        "variant_of": target.get("variant_of"),
+        "platform": platform_summary(),
+        "console_errors": errors,
+        **(data or {}),
+    }
+
+
+def probe_selenium(target: dict) -> dict:
+    """Probe a stock Firefox build through geckodriver (Selenium Manager)."""
+    from selenium import webdriver
+    from selenium.webdriver.support.ui import WebDriverWait
+
+    opts = webdriver.FirefoxOptions()
+    opts.binary_location = target["path"]
+    opts.add_argument("-headless")
+    driver = webdriver.Firefox(options=opts)
+    try:
+        driver.set_page_load_timeout(LOAD_TIMEOUT_S)
+        driver.get(PAGE)
+        WebDriverWait(driver, PROBE_TIMEOUT_S, poll_frequency=0.5).until(
+            lambda d: d.execute_script("return " + READY_JS))
+        data = driver.execute_script("return window.__MEDIA_CAPS__")
+        # geckodriver exposes no console log, so errors are not collected here.
+        return result_record(target, driver.capabilities.get("browserVersion", ""),
+                             [], data)
+    finally:
+        driver.quit()
+
 
 def probe_one(pw, target: dict) -> dict:
+    if target.get("driver") == "selenium":
+        return probe_selenium(target)
     engine = getattr(pw, target["engine"])
     kwargs = {"headless": True, "args": target["args"]}
     if target["path"]:
@@ -108,23 +179,13 @@ def probe_one(pw, target: dict) -> dict:
                 if m.type == "error" else None)
         page.on("pageerror", lambda e: errors.append(str(e)))
 
-        page.goto(PAGE, wait_until="domcontentloaded", timeout=60_000)
+        page.goto(PAGE, wait_until="domcontentloaded",
+                  timeout=LOAD_TIMEOUT_S * 1000)
         # The page assigns __MEDIA_CAPS__ once every async probe has resolved.
-        page.wait_for_function("() => typeof window.__MEDIA_CAPS__ !== 'undefined'",
-                               timeout=180_000)
+        page.wait_for_function("() => " + READY_JS,
+                               timeout=PROBE_TIMEOUT_S * 1000)
         data = page.evaluate("() => window.__MEDIA_CAPS__")
-        version = browser.version
-        return {
-            "target": target["name"],
-            "label": target["label"],
-            "browser_version": version,
-            "is_proxy_for_safari": bool(target.get("proxy_for_safari")),
-            "is_nonshipping_build": bool(target.get("nonshipping")),
-            "executable_path": target["path"],
-            "platform": platform_summary(),
-            "console_errors": errors,
-            **(data or {}),
-        }
+        return result_record(target, browser.version, errors, data)
     finally:
         browser.close()
 
@@ -143,8 +204,8 @@ def main(argv: list[str] | None = None) -> int:
         found = sorted(Path.home().glob("firefox/obj-*/dist/bin/firefox"))
         if found:
             targets.insert(0, {"name": "firefox-own", "label": "Firefox own build",
-                               "engine": "firefox", "path": str(found[0]),
-                               "args": FF_ARGS})
+                               "driver": "selenium", "path": str(found[0]),
+                               "channel": "own build"})
     if args.only:
         targets = [t for t in targets if t["name"] == args.only]
 
@@ -162,7 +223,7 @@ def main(argv: list[str] | None = None) -> int:
                 # run's JSON on disk, and the payload would then mix a fresh
                 # date with stale answers.
                 print(f"ERROR {t['label']} — not found on "
-                      f"{platform.system()}; set CHROME_PATH")
+                      f"{platform.system()}; set its *_PATH variable")
                 summary.append({"target": t["name"], "label": t["label"],
                                 "error": "browser not found"})
                 continue
@@ -187,7 +248,7 @@ def main(argv: list[str] | None = None) -> int:
             except Exception as e:  # a missing browser download is the usual case
                 msg = str(e).split("\n")[0]
                 print(f"      FAILED — {msg}")
-                if "Executable doesn't exist" in msg:
+                if "Executable doesn't exist" in msg and t.get("engine"):
                     print(f"      fix: .venv/bin/playwright install {t['engine']}")
                 summary.append({"target": t["name"], "label": t["label"],
                                 "error": msg})

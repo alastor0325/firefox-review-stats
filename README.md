@@ -272,7 +272,7 @@ The probe does **not** run in the weekly refresh, and cannot: that job is
 - **The platform is part of the result.** HEVC decoding comes from VideoToolbox on
   macOS, and a Linux Chrome build may ship without H.264. Every result records its
   platform, the page states it, and `check_run` **rejects** a matrix assembled from
-  two platforms. The committed data is macOS, so the job runs `macos-latest`.
+  two platforms. The committed data is macOS, so the job runs on `macos-15`.
 
 Three failure modes that used to pass silently, and what now catches them:
 
@@ -293,11 +293,30 @@ moment the transform changed: regenerating the site rendered the *previous* shap
 with every test green, because no test reads on-disk JSON. `build_matrix.py` is
 now a read-only summary of the last probe.
 
-`run_probe.py` drives Playwright's Gecko, real Chrome, and Playwright's WebKit.
-Two caveats are recorded in the output and shown on the page: Playwright's WebKit
-is **not Safari** — it lacks the platform codec integration Safari gets from the
-OS — and Playwright's Gecko is not a shipping Firefox configuration. Neither
-refresh is part of the weekly run; re-run them when you want fresh answers.
+`run_probe.py` drives real Firefox Release and real Firefox Nightly (Selenium
+and geckodriver), real Chrome, and Playwright's WebKit. Playwright cannot drive a
+stock Firefox: it needs its own patched Gecko, which is neither Release nor
+Nightly, so Nightly-only features (for example MSE `audio/mpeg`, bug 1169485)
+were off in it. Set `FIREFOX_RELEASE_PATH` or `FIREFOX_NIGHTLY_PATH` to override
+the binary lookup.
+
+The table shows one Firefox column, with Release answers. Nightly is a
+*variant* (`variant_of: "firefox"` in its JSON): it gets no column, and each cell
+where Nightly answers unlike Release is tinted and reads, for example,
+`NO / Nightly: yes`. A container card with any such cell carries a
+"Nightly differs" tag, and a list above the cards names every difference.
+
+Playwright's WebKit is **not Safari** — it lacks the platform codec integration
+Safari gets from the OS — and that caveat is shown on the page. The probe is not
+part of the weekly run; re-run it when you want fresh answers.
+
+For MP3 and ADTS/AAC, the Streaming cell reads the bare type
+(`MediaSource.isTypeSupported("audio/mpeg")`), not the form with `codecs`. The
+MSE MPEG Audio Byte Stream Format ("MIME-types") says the `codecs` parameter
+MUST NOT be used with these types, so Firefox Nightly and Chrome both say no to
+`audio/mpeg; codecs="mp3"`. The bare type cannot name an AAC profile, so a cell
+reads yes only where the engine also decodes that codec (file playback or
+WebCodecs).
 
 Each of the three surfaces names the API that answered it, because they are not
 all the same generation:
