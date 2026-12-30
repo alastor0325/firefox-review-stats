@@ -15,7 +15,7 @@ The view is playback-only (`Team.has_roadmap`) and has two subviews: **Metrics**
 |---|---|---|
 | A roadmap item, rating, or wording | `python analyze_git.py` then **commit** | whenever; **local only** |
 | Nothing — just want fresh Raptor numbers | `python fetch_perf_metrics.py --days 30` | **weekly, automatic in CI** |
-| Nothing — want fresh browser codec support | `tools/media-caps/run_probe.py` then `build_matrix.py` | quarterly, or after a browser release |
+| Nothing — want fresh browser codec support | `tools/media-caps/run_probe.py` then `build_matrix.py` | weekly (Sunday), or by hand |
 
 If you changed *code* rather than data, the [dev loop](../.claude/skills/firefox-review-stats-dev/skill.md)
 applies: failing test first, `pytest tests/` green before commit.
@@ -272,9 +272,9 @@ There is **no derived file to commit**: the support table is rebuilt from
 stale the moment the transform changed and rendered the previous shape with every
 test passing.
 
-`.github/workflows/media-caps.yml` does this quarterly and on `workflow_dispatch`.
-**It has never been executed** — dispatch it manually once and read the log before
-trusting the schedule.
+`.github/workflows/media-caps.yml` does this weekly (Sunday 23:17 UTC) and on
+`workflow_dispatch`, on a pinned Apple-silicon runner (`macos-15`; `macos-14` was
+retired and cancelled every run before its first step).
 
 ### Editing the probe page
 

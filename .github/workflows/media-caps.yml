@@ -13,20 +13,16 @@
 #     exist. The weekly refresh runs on ubuntu with Chromium only, which is fine
 #     for its own scraping but wrong for this.
 #
-# Quarterly rather than weekly, and deliberately so. Browser codec support moves
-# in release cycles measured in months, the job needs a macOS runner with three
-# browser installs, and macOS runner minutes cost ten times Linux. The weekly
-# refresh handles what actually changes weekly -- review data and the Perfherder
-# metrics -- and needs no browsers for either.
-#
-# Run it by hand (workflow_dispatch) after any release that is expected to move
-# codec support; waiting for the quarter is not the only option.
+# Weekly, so the page never shows an old matrix. The repo is public, so the
+# macOS runner minutes cost nothing. It runs on Sunday so its commit is on main
+# before the Monday weekly refresh renders the page. Run it by hand
+# (workflow_dispatch) to refresh at any other time.
 name: Media capability probe
 
 on:
   schedule:
-    # 07:00 UTC on the 1st of January, April, July and October.
-    - cron: '0 7 1 1,4,7,10 *'
+    # Sunday 23:17 UTC, before the first weekly-refresh slot (Monday 04:17 UTC).
+    - cron: '17 23 * * 0'
   workflow_dispatch:
     inputs:
       commit:
@@ -56,7 +52,9 @@ jobs:
     # If this image is retired, replace it with another Apple-silicon runner. The
     # page states the platform, so a switch is visible -- but pinning means it is
     # a deliberate change rather than a surprise.
-    runs-on: macos-14
+    # macos-14 was retired ("The configuration 'macos-14-arm64-us-default' is
+    # not supported"), which cancelled every run before its first step.
+    runs-on: macos-15
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
@@ -115,9 +113,9 @@ jobs:
             d=json.loads(pathlib.Path('tools/media-caps/results/summary.json').read_text()); \
             p=d.get('platform') or {}; print(p.get('system','?'), p.get('machine','?'))")
           git commit -m "caps: refresh probe results ($PLATFORM)"
-          # The weekly refresh commits to this branch every Monday and this job
-          # runs on the 1st, so the branch can move between checkout and push.
-          # Rebasing keeps a quarter's probe from being thrown away by a race;
+          # The weekly refresh also commits to this branch, so the branch can
+          # move between checkout and push. Rebasing keeps the probe from being
+          # thrown away by a race;
           # only results/ is touched here, so there is nothing to conflict with.
           git pull --rebase --autostash origin "${GITHUB_REF_NAME}"
           git push origin "HEAD:${GITHUB_REF_NAME}"
